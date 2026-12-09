@@ -2,11 +2,11 @@
 
 Application web mobile-first pour suivre les matchs amicaux de **CLEETEAM** et **CHATEAM**.
 
-- Site public sans connexion : accueil, matchs publiés, profils simples, classements.
-- Administration protégée : gestion des équipes/joueurs/matchs, saisie des buts et passes, choix manuel du Joueur du match.
+- Site public sans connexion : accueil football, annuaire des équipes et joueurs, profils, matchs publiés et détails partageables.
+- Administration protégée : tableau de bord dédié, gestion des équipes/joueurs/matchs, saisie des buts et passes, suggestion et choix manuel du Joueur du match.
 - Score indicatif : `2 × buts + 1,5 × passes décisives`.
 - En cas d'égalité, l'administrateur choisit manuellement le Joueur du match.
-- Interface en français, thème clair/sombre, responsive et PWA de base.
+- Identité visuelle football commune au site public et à l'administration, interface responsive, thème clair/sombre et PWA de base.
 - Stack volontairement simple : HTML, CSS, JavaScript natif, Supabase et Vercel.
 
 ## 1. Ouvrir le projet
@@ -17,8 +17,9 @@ Décompressez le ZIP puis ouvrez le dossier `football-pisale` dans VS Code.
 
 1. Créez un projet Supabase.
 2. Ouvrez **SQL Editor** et exécutez tout le fichier `supabase/schema.sql`.
-3. Dans **Project Settings → API**, copiez l'URL du projet et la clé publique `anon` (ou publishable).
-4. Collez-les dans `config.js` :
+3. Exécutez ensuite chaque fichier de `supabase/migrations/` une seule fois, dans l'ordre de son nom. Pour une base existante, n'exécutez pas à nouveau `schema.sql` pour appliquer une mise à jour.
+4. Dans **Project Settings → API**, copiez l'URL du projet et la clé publique `anon` (ou publishable).
+5. Collez-les dans `config.js` :
 
 ```js
 window.APP_CONFIG = {
@@ -61,12 +62,23 @@ Le projet utilise `config.js` pour les identifiants publics Supabase. Vous pouve
 ## Fonctionnement des matchs
 
 1. Un administrateur crée un match en brouillon.
-2. Il ajoute les buts et les passes décisives en sélectionnant le joueur concerné.
-3. Le score des équipes est calculé à partir des buts saisis et de l'équipe du joueur.
-4. Il peut choisir manuellement le Joueur du match, sans automatisme imposé.
-5. Il publie le match. Le site public l'affiche et le lien direct du match peut être partagé sur WhatsApp.
+2. Les brouillons et leurs statistiques sont visibles uniquement dans l'administration. Un administrateur peut reprendre un brouillon après rechargement.
+3. Il ajoute les buts et les passes décisives en sélectionnant un joueur des deux équipes du match.
+4. Le score des équipes et les statistiques publiques sont calculés à partir des événements des matchs publiés.
+5. Le Joueur du match est facultatif pour permettre de publier un 0–0 sans statistique. S'il est choisi, il doit avoir au moins une statistique enregistrée dans ce match.
+6. Il publie le match. Le site affiche un panneau de confirmation avec l'URL permanente, les actions Copier, WhatsApp et Voir le match.
 
-**À vérifier pendant les tests :** les joueurs doivent être associés à la bonne équipe, et toutes les statistiques doivent être saisies avant publication.
+Chaque match publié est accessible par `?match=<UUID>` à la racine du site, par exemple `https://votre-site.vercel.app/?match=<UUID>`. L'UUID existant du match est stable : modifier le match ne change donc pas son lien. Les URLs `?team=<UUID>` et `?player=<UUID>` ouvrent également les profils publics correspondants. Les routes de match ne renvoient que des matchs publiés; un brouillon n'est pas accessible publiquement.
+
+La migration `20261209120000_phase1_integrity.sql` ajoute des contraintes sûres et des validations de base de données pour les doublons, les joueurs participant à un match, le POTM et les brouillons publiés. Elle vérifie les éventuels doublons/historiques invalides et s'arrête sans supprimer de données si elle en trouve. Exécutez-la dans **Supabase → SQL Editor** avant d'utiliser ces nouvelles validations.
+
+## Administration
+
+Après connexion avec un compte approuvé, l'administrateur arrive directement dans le tableau de bord. Les sections Équipes, Joueurs, Historique des matchs et Enregistrer un match utilisent les tables existantes. La gestion des accès reste réservée au propriétaire; il peut approuver les demandes et révoquer les autres accès.
+
+Les cartes et classements du tableau de bord sont calculés à partir des enregistrements Supabase. Les résultats et performances publiques excluent les brouillons. La recommandation du Joueur du match utilise `2 × buts + 1,5 × passes`; les ex æquo sont tous affichés et le choix officiel reste manuel.
+
+Le schéma actuel ne stocke ni les présences sans événement, ni l'association d'une passe à un but précis, ni les logos/biographies d'équipe, les photos de joueurs, les types de buts ou un calendrier de rencontres à venir. L'interface n'invente pas ces données : elle utilise des badges à initiales, et le profil indique que le nombre de matchs est basé sur les matchs où le joueur a un événement enregistré. Les passes restent des événements distincts et ne peuvent pas être reliées à un but individuel avec le schéma actuel.
 
 ## Structure
 
@@ -74,6 +86,8 @@ Le projet utilise `config.js` pour les identifiants publics Supabase. Vous pouve
 football-pisale/
 ├── index.html
 ├── styles.css
+├── admin.css
+├── design-system.css
 ├── app.js
 ├── config.js
 ├── manifest.webmanifest
@@ -81,12 +95,14 @@ football-pisale/
 ├── assets/
 │   └── favicon.svg
 └── supabase/
-    └── schema.sql
+    ├── schema.sql
+    └── migrations/
+        └── 20261209120000_phase1_integrity.sql
 ```
 
 ## Limites connues du starter
 
-- Le lien direct de match est partageable ; l'aperçu enrichi WhatsApp (Open Graph par match) nécessitera une route/page serveur dédiée.
+- Le lien direct de match est partageable ; l'aperçu enrichi WhatsApp (Open Graph par match) n'est pas généré par l'application statique. Il nécessitera une route/page serveur ou une fonction Vercel qui fournit des métadonnées propres au match.
 - Le service worker met en cache les fichiers de l'application, mais les données Supabase nécessitent une connexion Internet. IndexedDB/offline-first pourra être ajouté dans une prochaine étape.
 - Les demandes d'accès sont approuvées par le propriétaire, mais la création/invitation du compte Auth reste à faire dans Supabase. L'envoi automatique d'invitations nécessite une Edge Function sécurisée.
 - Les images de joueurs, les photos et les notifications ne sont pas incluses dans ce MVP.

@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101d35">
+  <meta name="theme-color" content="#123a2a">
   <meta name="description" content="CLEETEAM vs CHATEAM — résultats, joueurs et statistiques des matchs.">
   <title>Football Pisale | CLEETEAM vs CHATEAM</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="design-system.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="app.js"></script>
@@ -22,6 +24,7 @@
     <nav class="main-nav" aria-label="Navigation principale">
       <button class="nav-link active" data-view="home">Accueil</button>
       <button class="nav-link" data-view="matches">Matchs</button>
+      <button class="nav-link" data-view="teams">Équipes</button>
       <button class="nav-link" data-view="players">Joueurs</button>
       <button class="nav-link" data-view="rankings">Classements</button>
     </nav>
@@ -33,57 +36,68 @@
   </header>
 
   <main class="container">
-    <section id="hero" class="hero">
-      <div class="hero-copy">
-        <span class="eyebrow"><span class="live-dot"></span> SAISON EN COURS</span>
-        <h1>Le football.<br><span>Les moments qui comptent.</span></h1>
-        <p>Suivez les matchs, les performances et les meilleurs joueurs de CLEETEAM et CHATEAM.</p>
-        <div class="hero-meta"><span>◷ Mardi</span><span>◷ Jeudi</span><span>◷ Samedi</span></div>
-      </div>
-      <div class="hero-score-card">
-        <div class="score-card-top"><span>LES ÉQUIPES</span><span class="season-tag">MATCHS AMICAUX</span></div>
-        <div class="team-versus">
-          <div class="team-badge clee">C</div><strong>CLEETEAM</strong>
-          <span class="versus">VS</span>
-          <div class="team-badge cha">C</div><strong>CHATEAM</strong>
-        </div>
-        <p>Deux équipes. Une passion.</p>
-      </div>
-    </section>
-
-    <section class="section-heading">
-      <div><span class="eyebrow">EN UN COUP D'ŒIL</span><h2>Le tableau de bord</h2></div>
-      <span id="last-updated" class="muted small"></span>
-    </section>
-    <section class="stats-grid" id="overview-stats">
-      <article class="stat-card"><span class="stat-icon">⚽</span><span class="stat-label">Matchs joués</span><strong id="stat-matches">—</strong></article>
-      <article class="stat-card"><span class="stat-icon">🥅</span><span class="stat-label">Buts marqués</span><strong id="stat-goals">—</strong></article>
-      <article class="stat-card"><span class="stat-icon">🎯</span><span class="stat-label">Passes décisives</span><strong id="stat-assists">—</strong></article>
-      <article class="stat-card"><span class="stat-icon">🏆</span><span class="stat-label">Joueurs enregistrés</span><strong id="stat-players">—</strong></article>
-    </section>
-
     <section id="home-view" class="view active">
-      <div class="content-grid">
-        <div class="panel">
-          <div class="panel-heading"><div><span class="eyebrow">RÉCEMMENT</span><h3>Derniers matchs</h3></div><button class="text-btn" data-go="matches">Tout voir →</button></div>
-          <div id="recent-matches" class="match-list"><div class="empty-state">Chargement des matchs…</div></div>
+      <section id="hero" class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="live-dot"></span> FOOTBALL PISALE · SAISON EN COURS</span>
+          <h1>Le jeu se vit.<br><span>Les moments restent.</span></h1>
+          <p>Les résultats, les buteurs et les performances de notre communauté, réunis au même endroit.</p>
+          <div class="hero-actions"><button class="btn btn-primary" data-go="matches">Voir les résultats</button><button class="btn btn-hero-outline" data-go="teams">Découvrir les équipes</button></div>
         </div>
+        <div id="featured-match" class="featured-match-slot"><div class="hero-score-card"><span class="score-card-top">RÉSULTAT RÉCENT</span><div class="empty-state">Chargement des matchs…</div></div></div>
+      </section>
+
+      <section class="section-heading">
+        <div><span class="eyebrow">LES CHIFFRES DU TERRAIN</span><h2>La saison en un coup d'œil</h2></div>
+        <span id="last-updated" class="muted small"></span>
+      </section>
+      <section class="stats-grid" id="overview-stats">
+        <article class="stat-card"><span class="stat-icon">⚽</span><span class="stat-label">Matchs publiés</span><strong id="stat-matches">—</strong></article>
+        <article class="stat-card"><span class="stat-icon">🥅</span><span class="stat-label">Buts marqués</span><strong id="stat-goals">—</strong></article>
+        <article class="stat-card"><span class="stat-icon">🎯</span><span class="stat-label">Passes décisives</span><strong id="stat-assists">—</strong></article>
+        <article class="stat-card"><span class="stat-icon">♙</span><span class="stat-label">Joueurs actifs</span><strong id="stat-players">—</strong></article>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">COUP DE SIFFLET FINAL</span><h3>Derniers matchs</h3></div><button class="text-btn" data-go="matches">Tout voir →</button></div>
+          <div id="recent-matches" class="match-list"><div class="empty-state">Chargement des matchs…</div></div>
+        </section>
         <aside class="panel top-player-panel">
-          <div class="panel-heading"><div><span class="eyebrow">PERFORMANCE</span><h3>Meilleurs joueurs</h3></div><span class="trophy">🏆</span></div>
+          <div class="panel-heading"><div><span class="eyebrow">JOUEURS EN FORME</span><h3>Meilleurs joueurs</h3></div><span class="trophy">🏆</span></div>
           <div id="top-players" class="leader-list"><div class="empty-state">Chargement…</div></div>
           <button class="text-btn full-width" data-go="rankings">Voir le classement complet →</button>
         </aside>
       </div>
+      <section class="home-team-section">
+        <div class="section-heading"><div><span class="eyebrow">NOS CLUBS</span><h2>Les équipes</h2></div><button class="text-btn" data-go="teams">Toutes les équipes →</button></div>
+        <div id="home-teams" class="public-team-grid"></div>
+      </section>
     </section>
 
     <section id="matches-view" class="view">
-      <div class="section-heading"><div><span class="eyebrow">RÉSULTATS ET HISTORIQUE</span><h2>Tous les matchs</h2></div></div>
-      <div id="all-matches" class="match-list panel"><div class="empty-state">Chargement…</div></div>
+      <div class="section-heading"><div><span class="eyebrow">RÉSULTATS ET HISTORIQUE</span><h2>Matchs publiés</h2><p>Chaque score est calculé à partir des buts enregistrés.</p></div></div>
+      <div id="all-matches" class="public-match-grid"><div class="empty-state">Chargement…</div></div>
+    </section>
+
+    <section id="teams-view" class="view">
+      <div class="section-heading"><div><span class="eyebrow">LES CLUBS</span><h2>Nos équipes</h2><p>Effectifs, statistiques et rencontres de chaque équipe.</p></div></div>
+      <div id="all-teams" class="public-team-grid"><div class="empty-state">Chargement…</div></div>
+    </section>
+
+    <section id="team-detail-view" class="view">
+      <button class="text-btn back-btn" data-go="teams">← Retour aux équipes</button>
+      <div id="team-detail"></div>
     </section>
 
     <section id="players-view" class="view">
-      <div class="section-heading"><div><span class="eyebrow">LES EFFECTIFS</span><h2>Nos joueurs</h2></div></div>
+      <div class="section-heading"><div><span class="eyebrow">LES EFFECTIFS</span><h2>Nos joueurs</h2><p>Découvrez leurs performances sur les matchs publiés.</p></div><label class="public-search">Rechercher un joueur<input id="public-player-search" type="search" placeholder="Nom du joueur…"></label></div>
       <div id="all-players" class="players-grid"><div class="empty-state">Chargement…</div></div>
+    </section>
+
+    <section id="player-detail-view" class="view">
+      <button class="text-btn back-btn" data-go="players">← Retour aux joueurs</button>
+      <div id="player-detail"></div>
     </section>
 
     <section id="rankings-view" class="view">
@@ -102,9 +116,145 @@
 
   <footer class="site-footer"><div class="brand footer-brand"><span class="brand-mark">FP</span><span><strong>FOOTBALL PISALE</strong><small>CLEETEAM vs CHATEAM</small></span></div><p>Une passion commune. Des souvenirs à partager.</p><span>© <span id="year"></span> Football Pisale</span></footer>
 
+  <div id="admin-app" class="admin-app hidden">
+    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Navigation de l'administration">
+      <a class="admin-brand" href="?admin=dashboard" data-admin-page="dashboard">
+        <span class="brand-mark">FP</span>
+        <span><strong>FOOTBALL PISALE</strong><small>ESPACE ADMINISTRATEUR</small></span>
+      </a>
+      <span class="admin-sidebar-label">GESTION</span>
+      <nav class="admin-sidebar-nav">
+        <button data-admin-page="dashboard"><span>▦</span>Tableau de bord</button>
+        <button data-admin-page="teams"><span>◈</span>Équipes</button>
+        <button data-admin-page="players"><span>♙</span>Joueurs</button>
+        <button data-admin-page="history"><span>↔</span>Historique des matchs</button>
+        <button data-admin-page="record"><span>＋</span>Enregistrer un match</button>
+        <button class="owner-only hidden" data-admin-page="access"><span>⚙</span>Gestion des accès</button>
+      </nav>
+      <div class="admin-sidebar-footer">
+        <button id="admin-back-to-site" class="admin-side-secondary"><span>↗</span>Voir le site public</button>
+        <div class="admin-sidebar-account"><span class="admin-account-avatar">FP</span><span><strong>Administrateur</strong><small id="admin-sidebar-email"></small></span></div>
+      </div>
+    </aside>
+    <button id="admin-sidebar-backdrop" class="admin-sidebar-backdrop hidden" aria-label="Fermer le menu"></button>
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <button id="admin-sidebar-toggle" class="icon-btn admin-sidebar-toggle" aria-label="Ouvrir le menu d'administration">☰</button>
+        <div class="admin-breadcrumb"><span>Administration</span><strong id="admin-page-title">Tableau de bord</strong></div>
+        <div class="admin-topbar-actions">
+          <span class="admin-online"><i></i>Connecté</span>
+          <span id="admin-topbar-email" class="admin-topbar-email"></span>
+          <button id="logout-btn" class="btn btn-outline btn-small">Déconnexion</button>
+        </div>
+      </header>
+      <main class="admin-content">
+        <section id="admin-page-dashboard" class="admin-page">
+          <div class="admin-page-intro"><div><span class="eyebrow">VUE D'ENSEMBLE</span><h1>Tableau de bord</h1><p>Un aperçu de l'activité réelle de Football Pisale.</p></div><button class="btn btn-primary" data-admin-page="record">＋ Enregistrer un match</button></div>
+          <div class="admin-stats-grid">
+            <article class="admin-stat-card"><span class="admin-stat-icon">⚽</span><div><span>Matchs publiés</span><strong id="admin-stat-matches">—</strong></div><small>Données publiées</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon">◈</span><div><span>Équipes</span><strong id="admin-stat-teams">—</strong></div><small>Équipes enregistrées</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon">♙</span><div><span>Joueurs actifs</span><strong id="admin-stat-players">—</strong></div><small>Effectifs actuels</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon">🥅</span><div><span>Buts marqués</span><strong id="admin-stat-goals">—</strong></div><small>Matchs publiés</small></article>
+          </div>
+          <div class="admin-dashboard-grid">
+            <section class="admin-card admin-card-wide"><div class="admin-card-heading"><div><span class="eyebrow">RÉSULTATS</span><h2>Matchs récents</h2></div><button class="text-btn" data-admin-page="history">Tout l'historique →</button></div><div id="admin-recent-matches" class="admin-record-list"></div></section>
+            <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">PERFORMANCE</span><h2>Meilleurs joueurs</h2></div><span class="trophy">🏆</span></div><div id="admin-top-performers" class="admin-chart-list"></div><p class="table-note">Points calculés à partir des matchs publiés uniquement.</p></section>
+            <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">CALENDRIER</span><h2>À venir</h2></div></div><div id="admin-upcoming" class="empty-state">Aucun calendrier de matchs à venir n'est enregistré.</div></section>
+            <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">ACTIVITÉ</span><h2>État des matchs</h2></div></div><div id="admin-activity-list" class="admin-record-list"></div></section>
+          </div>
+        </section>
+
+        <section id="admin-page-teams" class="admin-page hidden">
+          <div class="admin-page-intro"><div><span class="eyebrow">CLUBS ET EFFECTIFS</span><h1>Équipes</h1><p>Consultez les effectifs et les matchs de chaque équipe.</p></div><button id="team-create-open" class="btn btn-primary">＋ Ajouter une équipe</button></div>
+          <form id="team-form" class="admin-card admin-form hidden">
+            <input name="id" type="hidden">
+            <div class="admin-card-heading"><div><span class="eyebrow">INFORMATIONS</span><h2 id="team-form-title">Ajouter une équipe</h2></div><button type="button" class="icon-btn" data-close-team-form aria-label="Fermer le formulaire">×</button></div>
+            <div class="admin-form-grid"><label>Nom de l'équipe<input name="name" maxlength="70" required></label><label>Nom court (facultatif)<input name="short_name" maxlength="12"></label></div>
+            <div class="admin-form-actions"><button type="submit" class="btn btn-primary">Enregistrer</button><p id="team-message" class="form-message"></p></div>
+          </form>
+          <div id="admin-team-directory" class="admin-team-grid"></div>
+          <section id="admin-team-profile" class="admin-card hidden"></section>
+        </section>
+
+        <section id="admin-page-players" class="admin-page hidden">
+          <div class="admin-page-intro"><div><span class="eyebrow">EFFECTIFS ET PROFILS</span><h1>Joueurs</h1><p>Recherchez, consultez et gérez les joueurs enregistrés.</p></div><button id="player-create-open" class="btn btn-primary">＋ Ajouter un joueur</button></div>
+          <form id="player-admin-form" class="admin-card admin-form hidden">
+            <input name="id" type="hidden">
+            <div class="admin-card-heading"><div><span class="eyebrow">FICHE JOUEUR</span><h2 id="player-form-title">Ajouter un joueur</h2></div><button type="button" class="icon-btn" data-close-player-form aria-label="Fermer le formulaire">×</button></div>
+            <div class="admin-form-grid"><label>Nom complet<input name="name" maxlength="70" required></label><label>Équipe<select name="team_id" required></select></label><label>Numéro de maillot<input name="number" type="number" min="0" max="99"></label><label>Statut<select name="active"><option value="true">Actif</option><option value="false">Inactif</option></select></label></div>
+            <div class="admin-form-actions"><button type="submit" class="btn btn-primary">Enregistrer</button><p id="player-message" class="form-message"></p></div>
+          </form>
+          <section id="admin-player-directory" class="admin-card">
+            <div class="admin-filter-bar"><label>Rechercher<input id="admin-player-search" type="search" placeholder="Nom du joueur…"></label><label>Équipe<select id="admin-player-team-filter"><option value="">Toutes les équipes</option></select></label><label>Statut<select id="admin-player-status-filter"><option value="">Tous</option><option value="active">Actifs</option><option value="inactive">Inactifs</option></select></label></div>
+            <div class="admin-table-wrap"><table><thead><tr><th>Joueur</th><th>Équipe</th><th>N°</th><th>Statut</th><th></th></tr></thead><tbody id="admin-player-list"></tbody></table></div>
+          </section>
+          <section id="admin-player-profile" class="admin-card hidden"></section>
+        </section>
+
+        <section id="admin-page-history" class="admin-page hidden">
+          <div class="admin-page-intro"><div><span class="eyebrow">RÉSULTATS ET BROUILLONS</span><h1>Historique des matchs</h1><p>Filtrez les matchs publiés et reprenez les brouillons.</p></div><button class="btn btn-primary" data-admin-page="record">＋ Enregistrer un match</button></div>
+          <section id="admin-history-directory" class="admin-card">
+            <div class="admin-filter-bar"><label>Équipe<select id="admin-match-team-filter"><option value="">Toutes les équipes</option></select></label><label>Statut<select id="admin-match-status-filter"><option value="">Tous les statuts</option><option value="published">Publié</option><option value="draft">Brouillon</option></select></label><label>À partir du<input id="admin-match-date-from" type="date"></label><label>Jusqu'au<input id="admin-match-date-to" type="date"></label></div>
+            <div class="admin-table-wrap"><table><thead><tr><th>Date</th><th>Rencontre</th><th>Score</th><th>Statut</th><th></th></tr></thead><tbody id="admin-match-history-list"></tbody></table></div>
+          </section>
+          <section id="admin-history-detail" class="admin-card hidden"></section>
+        </section>
+
+        <section id="admin-page-record" class="admin-page hidden">
+          <div class="admin-page-intro"><div><span class="eyebrow">FEUILLE DE MATCH</span><h1>Enregistrer un match</h1><p>Créez un brouillon, saisissez les événements, puis publiez le résultat.</p></div><button id="new-match-button" class="btn btn-primary">＋ Nouveau match</button></div>
+          <div class="admin-record-layout">
+            <section class="admin-card">
+              <div class="admin-card-heading"><div><span class="eyebrow">FEUILLE DE MATCH</span><h2 id="match-form-title">Nouveau brouillon</h2></div></div>
+              <form id="match-form" class="admin-form-stack">
+                <input name="id" type="hidden">
+                <label>Date du match<input name="played_at" type="date" required></label>
+                <label>Équipe à domicile<select name="home_team" required></select></label>
+                <label>Équipe adverse<select name="away_team" required></select></label>
+                <label>Lieu (facultatif)<input name="venue" maxlength="100" placeholder="Ex. Terrain habituel"></label>
+                <label>Résumé (facultatif)<textarea name="summary" rows="3" placeholder="Quelques mots sur le match…"></textarea></label>
+                <button class="btn btn-primary" type="submit">Créer le brouillon</button><p id="match-message" class="form-message"></p>
+              </form>
+            </section>
+            <section id="event-editor" class="admin-card event-editor hidden">
+              <div class="admin-card-heading"><div><span class="eyebrow">ÉVÉNEMENTS</span><h2>Statistiques du match</h2></div><span id="event-match-label" class="small muted"></span></div>
+              <div id="record-match-score" class="record-score-preview">0 – 0</div>
+              <form id="event-form" class="admin-event-form">
+                <label>Type<select name="event_type"><option value="goal">But (2 points)</option><option value="assist">Passe décisive (1,5 point)</option></select></label>
+                <label>Joueur<select name="player_id" required></select></label>
+                <button class="btn btn-primary" type="submit">Ajouter</button><p id="event-message" class="form-message"></p>
+              </form>
+              <div id="current-events" class="admin-record-list"></div>
+              <label class="mvp-select">Joueur du match (choix manuel)<select id="mvp-player"><option value="">Aucun joueur sélectionné</option></select></label>
+              <p id="mvp-suggestion" class="admin-mvp-suggestion"></p>
+              <div class="admin-form-actions"><button id="save-mvp" type="button" class="btn btn-outline">Enregistrer le Joueur du match</button><button id="publish-match" type="button" class="btn btn-primary">Publier le match</button></div>
+              <p class="form-hint muted small">Le Joueur du match est facultatif. S'il est choisi, il doit avoir une statistique enregistrée dans ce match.</p><p id="publish-message" class="form-message"></p>
+              <section id="publish-success" class="publish-success hidden" aria-live="polite">
+                <div class="publish-success-heading"><span class="publish-check">✓</span><div><strong>Match publié avec succès</strong><small>Votre lien permanent est prêt à être partagé.</small></div></div>
+                <label for="published-match-link">Lien du match</label>
+                <div class="publish-link-row"><input id="published-match-link" type="url" readonly><button id="copy-match-link" class="btn btn-outline" type="button">Copier le lien</button></div>
+                <div class="publish-actions"><a id="share-match-whatsapp" class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">Partager sur WhatsApp</a><button id="view-published-match" class="btn btn-primary" type="button">Voir le match</button></div>
+                <p id="copy-match-status" class="form-message" role="status"></p>
+              </section>
+            </section>
+          </div>
+          <section class="admin-card admin-drafts-card"><div class="admin-card-heading"><div><span class="eyebrow">À TERMINER</span><h2>Brouillons à reprendre</h2></div><button class="text-btn" data-admin-page="history">Voir l'historique →</button></div><div id="admin-draft-list" class="admin-record-list"></div></section>
+        </section>
+
+        <section id="admin-page-access" class="admin-page hidden">
+          <div class="admin-page-intro"><div><span class="eyebrow">SÉCURITÉ</span><h1>Gestion des accès</h1><p>Approuvez les demandes et gérez les administrateurs autorisés.</p></div></div>
+          <div class="admin-dashboard-grid">
+            <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">EN ATTENTE</span><h2>Demandes d'accès</h2></div></div><div id="access-requests" class="admin-record-list"></div></section>
+            <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">AUTORISATIONS</span><h2>Administrateurs</h2></div></div><div id="admin-user-list" class="admin-record-list"></div></section>
+          </div>
+          <p class="admin-note">Seul le propriétaire peut gérer les accès. Les comptes d'authentification doivent être créés dans Supabase Auth.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
   <div id="admin-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-title">
     <div class="modal-backdrop" data-close-modal></div>
-    <div class="modal-card admin-modal-card">
+    <div class="modal-card">
       <button class="modal-close" data-close-modal aria-label="Fermer">×</button>
       <div id="auth-panel">
         <span class="eyebrow">ESPACE RÉSERVÉ</span><h2 id="admin-title">Administration</h2>
@@ -118,42 +268,6 @@
         <div class="request-access"><strong>Pas encore autorisé ?</strong><p>Envoyez une demande d'accès. Le propriétaire devra l'approuver.</p>
           <form id="access-form" class="form-stack"><label>Votre e-mail<input name="email" type="email" required></label><button class="btn btn-outline" type="submit">Demander l'accès</button><p id="access-message" class="form-message"></p></form>
         </div>
-      </div>
-      <div id="admin-panel" class="hidden">
-        <div class="admin-head"><div><span class="eyebrow">ESPACE ADMINISTRATEUR</span><h2>Gestion du site</h2></div><button id="logout-btn" class="btn btn-outline btn-small">Déconnexion</button></div>
-        <div class="admin-tabs"><button class="admin-tab active" data-admin-tab="match">Match</button><button class="admin-tab" data-admin-tab="players">Joueurs</button><button class="admin-tab" data-admin-tab="teams">Équipes</button><button class="admin-tab owner-only hidden" data-admin-tab="access">Accès</button></div>
-        <section id="admin-match" class="admin-section">
-          <h3>Enregistrer un match</h3>
-          <form id="match-form" class="form-stack">
-            <label>Date du match<input name="played_at" type="date" required></label>
-            <label>Équipe à domicile<select name="home_team" required></select></label>
-            <label>Équipe adverse<select name="away_team" required></select></label>
-            <label>Lieu (facultatif)<input name="venue" maxlength="100" placeholder="Ex. Terrain habituel"></label>
-            <label>Résumé (facultatif)<textarea name="summary" rows="2" placeholder="Quelques mots sur le match…"></textarea></label>
-            <div class="form-actions"><button class="btn btn-primary" type="submit">Créer le match</button></div><p id="match-message" class="form-message"></p>
-          </form>
-          <div id="event-editor" class="event-editor hidden">
-            <div class="panel-heading"><div><span class="eyebrow">STATISTIQUES DU MATCH</span><h3>Ajouter les performances</h3></div><span id="event-match-label" class="small muted"></span></div>
-            <form id="event-form" class="form-stack">
-              <label>Type<select name="event_type"><option value="goal">But (2 points)</option><option value="assist">Passe décisive (1,5 point)</option></select></label>
-              <label>Joueur<select name="player_id" required></select></label>
-              <button class="btn btn-primary" type="submit">Ajouter la statistique</button><p id="event-message" class="form-message"></p>
-            </form>
-            <div id="current-events"></div>
-            <label class="mvp-select">Joueur du match (choix manuel)<select id="mvp-player"><option value="">Aucun joueur sélectionné</option></select></label>
-            <button id="save-mvp" class="btn btn-outline">Enregistrer le Joueur du match</button>
-            <button id="publish-match" class="btn btn-primary">Publier le match</button>
-            <p id="publish-message" class="form-message"></p>
-          </div>
-          <h3 class="admin-subtitle">Matchs récents</h3><div id="admin-match-list" class="admin-record-list"></div>
-        </section>
-        <section id="admin-players" class="admin-section hidden">
-          <h3>Ajouter un joueur</h3>
-          <form id="player-form" class="form-stack"><label>Nom complet<input name="name" required maxlength="70"></label><label>Équipe<select name="team_id" required></select></label><label>Numéro (facultatif)<input name="number" type="number" min="0" max="99"></label><button class="btn btn-primary" type="submit">Ajouter le joueur</button><p id="player-message" class="form-message"></p></form>
-          <h3 class="admin-subtitle">Joueurs enregistrés</h3><div id="admin-player-list" class="admin-record-list"></div>
-        </section>
-        <section id="admin-teams" class="admin-section hidden"><h3>Équipes</h3><p class="muted">Les équipes CLEETEAM et CHATEAM sont créées automatiquement par le script SQL. Les noms peuvent être modifiés dans Supabase.</p><div id="admin-team-list" class="admin-record-list"></div></section>
-        <section id="admin-access" class="admin-section hidden"><h3>Demandes d'accès</h3><p class="muted">Seul le propriétaire peut approuver de nouveaux administrateurs.</p><div id="access-requests" class="admin-record-list"></div></section>
       </div>
     </div>
   </div>
