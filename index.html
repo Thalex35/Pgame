@@ -201,33 +201,60 @@
         </section>
 
         <section id="admin-page-record" class="admin-page hidden">
-          <div class="admin-page-intro"><div><span class="eyebrow">FEUILLE DE MATCH</span><h1>Enregistrer un match</h1><p>Créez un brouillon, saisissez les événements, puis publiez le résultat.</p></div><button id="new-match-button" class="btn btn-primary">＋ Nouveau match</button></div>
-          <div class="admin-record-layout">
-            <section class="admin-card">
-              <div class="admin-card-heading"><div><span class="eyebrow">FEUILLE DE MATCH</span><h2 id="match-form-title">Nouveau brouillon</h2></div></div>
-              <form id="match-form" class="admin-form-stack">
-                <input name="id" type="hidden">
+          <div class="admin-page-intro"><div><span class="eyebrow">FEUILLE DE MATCH</span><h1>Enregistrer un match</h1><p>Suivez les étapes pour enregistrer et publier le résultat.</p></div><button id="new-match-button" class="btn btn-primary">＋ Nouveau match</button></div>
+          <nav class="match-wizard-progress" aria-label="Étapes d'enregistrement du match">
+            <button type="button" data-wizard-goto="1" class="active"><span>1</span>Informations</button>
+            <button type="button" data-wizard-goto="2"><span>2</span>Score final</button>
+            <button type="button" data-wizard-goto="3"><span>3</span>Buts</button>
+            <button type="button" data-wizard-goto="4"><span>4</span>Joueur du match</button>
+            <button type="button" data-wizard-goto="5"><span>5</span>Vérification</button>
+          </nav>
+          <section class="match-wizard-scoreboard" aria-live="polite">
+            <div class="match-wizard-team"><span id="wizard-home-badge" class="team-badge">FP</span><strong id="wizard-home-name">Première équipe</strong></div>
+            <strong id="wizard-score">— : —</strong>
+            <div class="match-wizard-team away"><span id="wizard-away-badge" class="team-badge">FP</span><strong id="wizard-away-name">Deuxième équipe</strong></div>
+            <span id="wizard-result" class="match-status-pill">Brouillon</span>
+          </section>
+          <form id="match-form" class="match-wizard">
+            <input name="id" type="hidden">
+            <section id="wizard-step-1" class="admin-card match-wizard-step">
+              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 1</span><h2 id="match-form-title">Informations du match</h2><p>Date, équipes et lieu de la rencontre.</p></div></div>
+              <div class="admin-form-grid">
                 <label>Date du match<input name="played_at" type="date" required></label>
-                <label>Équipe à domicile<select name="home_team" required></select></label>
-                <label>Équipe adverse<select name="away_team" required></select></label>
+                <label>Première équipe<select name="home_team" required></select></label>
+                <label>Deuxième équipe<select name="away_team" required></select></label>
                 <label>Lieu (facultatif)<input name="venue" maxlength="100" placeholder="Ex. Terrain habituel"></label>
-                <label>Résumé (facultatif)<textarea name="summary" rows="3" placeholder="Quelques mots sur le match…"></textarea></label>
-                <button class="btn btn-primary" type="submit">Créer le brouillon</button><p id="match-message" class="form-message"></p>
-              </form>
+                <label class="match-summary-field">Résumé (facultatif)<textarea name="summary" rows="3" placeholder="Quelques mots sur le match…"></textarea></label>
+              </div>
+              <p id="match-message" class="form-message" role="status"></p>
             </section>
-            <section id="event-editor" class="admin-card event-editor hidden">
-              <div class="admin-card-heading"><div><span class="eyebrow">ÉVÉNEMENTS</span><h2>Statistiques du match</h2></div><span id="event-match-label" class="small muted"></span></div>
-              <div id="record-match-score" class="record-score-preview">0 – 0</div>
-              <form id="event-form" class="admin-event-form">
-                <label>Type<select name="event_type"><option value="goal">But (2 points)</option><option value="assist">Passe décisive (1,5 point)</option></select></label>
-                <label>Joueur<select name="player_id" required></select></label>
-                <button class="btn btn-primary" type="submit">Ajouter</button><p id="event-message" class="form-message"></p>
-              </form>
-              <div id="current-events" class="admin-record-list"></div>
-              <label class="mvp-select">Joueur du match (choix manuel)<select id="mvp-player"><option value="">Aucun joueur sélectionné</option></select></label>
+            <section id="wizard-step-2" class="admin-card match-wizard-step hidden">
+              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 2</span><h2>Entrez le score final</h2><p>Le résultat et les buts requis sont calculés automatiquement.</p></div></div>
+              <div class="wizard-score-inputs">
+                <label><span id="score-home-label">Première équipe</span><input id="score-home" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" required></label>
+                <span aria-hidden="true">–</span>
+                <label><span id="score-away-label">Deuxième équipe</span><input id="score-away" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" required></label>
+              </div>
+              <p id="score-result" class="wizard-result-message">Match nul</p>
+              <p id="score-message" class="form-message" role="status"></p>
+            </section>
+            <section id="wizard-step-3" class="admin-card match-wizard-step hidden">
+              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 3</span><h2>Détails des buts</h2><p>Un formulaire est créé pour chaque but du score saisi.</p></div><span id="goal-count-label" class="status-pill draft"></span></div>
+              <div id="goal-entry-list" class="goal-entry-list"></div>
+              <div class="goal-overview"><div class="admin-card-heading"><div><span class="eyebrow">RÉCAPITULATIF</span><h3>Événements enregistrés</h3></div></div><div id="current-events" class="admin-record-list"></div></div>
+              <p id="goal-message" class="form-message" role="status"></p>
+            </section>
+            <section id="wizard-step-4" class="admin-card match-wizard-step hidden">
+              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 4</span><h2>Joueur du match</h2><p>Comparez les performances puis confirmez ou choisissez un autre joueur.</p></div></div>
+              <div id="potm-ranking" class="potm-ranking"></div>
+              <label class="mvp-select">Choix officiel (facultatif)<select id="mvp-player"><option value="">Aucun joueur sélectionné</option></select></label>
               <p id="mvp-suggestion" class="admin-mvp-suggestion"></p>
-              <div class="admin-form-actions"><button id="save-mvp" type="button" class="btn btn-outline">Enregistrer le Joueur du match</button><button id="publish-match" type="button" class="btn btn-primary">Publier le match</button></div>
-              <p class="form-hint muted small">Le Joueur du match est facultatif. S'il est choisi, il doit avoir une statistique enregistrée dans ce match.</p><p id="publish-message" class="form-message"></p>
+              <p id="publish-message" class="form-message" role="status"></p>
+            </section>
+            <section id="wizard-step-5" class="admin-card match-wizard-step hidden">
+              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 5</span><h2>Vérifier et publier</h2><p>Vérifiez tous les détails avant la publication.</p></div></div>
+              <div id="match-review" class="match-review"></div>
+              <p id="review-message" class="form-message" role="status"></p>
               <section id="publish-success" class="publish-success hidden" aria-live="polite">
                 <div class="publish-success-heading"><span class="publish-check">✓</span><div><strong>Match publié avec succès</strong><small>Votre lien permanent est prêt à être partagé.</small></div></div>
                 <label for="published-match-link">Lien du match</label>
@@ -236,7 +263,13 @@
                 <p id="copy-match-status" class="form-message" role="status"></p>
               </section>
             </section>
-          </div>
+            <div class="match-wizard-actions">
+              <button id="wizard-back" class="btn btn-outline" type="button">← Précédent</button>
+              <button id="save-match-draft" class="btn btn-outline" type="button">Enregistrer en brouillon</button>
+              <button id="wizard-next" class="btn btn-primary" type="button">Continuer →</button>
+              <button id="publish-match" class="btn btn-primary hidden" type="button">Publier le match</button>
+            </div>
+          </form>
           <section class="admin-card admin-drafts-card"><div class="admin-card-heading"><div><span class="eyebrow">À TERMINER</span><h2>Brouillons à reprendre</h2></div><button class="text-btn" data-admin-page="history">Voir l'historique →</button></div><div id="admin-draft-list" class="admin-record-list"></div></section>
         </section>
 
