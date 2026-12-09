@@ -4,6 +4,7 @@ Application web mobile-first pour suivre les matchs amicaux de **CLEETEAM** et *
 
 - Site public sans connexion : accueil football, annuaire des équipes et joueurs, profils, matchs publiés et détails partageables.
 - Administration protégée : tableau de bord dédié, gestion des équipes/joueurs/matchs, saisie des buts et passes, suggestion et choix manuel du Joueur du match.
+- Enregistrement des matchs guidé : informations, score, détails par but, classement POTM, révision et publication.
 - Score indicatif : `2 × buts + 1,5 × passes décisives`.
 - En cas d'égalité, l'administrateur choisit manuellement le Joueur du match.
 - Identité visuelle football commune au site public et à l'administration, interface responsive, thème clair/sombre et PWA de base.
@@ -61,16 +62,18 @@ Le projet utilise `config.js` pour les identifiants publics Supabase. Vous pouve
 
 ## Fonctionnement des matchs
 
-1. Un administrateur crée un match en brouillon.
-2. Les brouillons et leurs statistiques sont visibles uniquement dans l'administration. Un administrateur peut reprendre un brouillon après rechargement.
-3. Il ajoute les buts et les passes décisives en sélectionnant un joueur des deux équipes du match.
-4. Le score des équipes et les statistiques publiques sont calculés à partir des événements des matchs publiés.
-5. Le Joueur du match est facultatif pour permettre de publier un 0–0 sans statistique. S'il est choisi, il doit avoir au moins une statistique enregistrée dans ce match.
-6. Il publie le match. Le site affiche un panneau de confirmation avec l'URL permanente, les actions Copier, WhatsApp et Voir le match.
+1. L'administrateur crée un brouillon avec la date, les équipes distinctes et le lieu facultatif.
+2. Il saisit le score final. Le site génère exactement une fiche par but, avec joueurs de l'équipe concernée, type de but et passe facultative.
+3. Le buteur ne peut pas s'assister lui-même; une passe liée doit être faite par un autre joueur de la même équipe.
+4. Les contributions sont classées avec la formule existante (`2 × buts + 1,5 × passes`). Les égalités sont affichées et le choix officiel du Joueur du match reste manuel.
+5. L'administrateur vérifie le résumé et publie le match. Les statistiques publiques sont calculées depuis les événements publiés.
+6. Après publication, le site affiche le lien permanent et les actions Copier, WhatsApp et Voir le match.
+
+Chaque étape enregistre les changements dans le brouillon. Les brouillons et leurs statistiques restent privés; reprendre un brouillon permet de continuer à l'étape du score si ses scores n'ont pas encore été enregistrés.
 
 Chaque match publié est accessible par `?match=<UUID>` à la racine du site, par exemple `https://votre-site.vercel.app/?match=<UUID>`. L'UUID existant du match est stable : modifier le match ne change donc pas son lien. Les URLs `?team=<UUID>` et `?player=<UUID>` ouvrent également les profils publics correspondants. Les routes de match ne renvoient que des matchs publiés; un brouillon n'est pas accessible publiquement.
 
-La migration `20261209120000_phase1_integrity.sql` ajoute des contraintes sûres et des validations de base de données pour les doublons, les joueurs participant à un match, le POTM et les brouillons publiés. Elle vérifie les éventuels doublons/historiques invalides et s'arrête sans supprimer de données si elle en trouve. Exécutez-la dans **Supabase → SQL Editor** avant d'utiliser ces nouvelles validations.
+Les migrations `20261209120000_phase1_integrity.sql` puis `20261209143000_guided_match_workflow.sql` ajoutent les validations d'intégrité et les champs nécessaires au flux guidé (score attendu des brouillons, type de but et association d'une passe à un but). Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
 
 ## Administration
 
@@ -78,7 +81,7 @@ Après connexion avec un compte approuvé, l'administrateur arrive directement d
 
 Les cartes et classements du tableau de bord sont calculés à partir des enregistrements Supabase. Les résultats et performances publiques excluent les brouillons. La recommandation du Joueur du match utilise `2 × buts + 1,5 × passes`; les ex æquo sont tous affichés et le choix officiel reste manuel.
 
-Le schéma actuel ne stocke ni les présences sans événement, ni l'association d'une passe à un but précis, ni les logos/biographies d'équipe, les photos de joueurs, les types de buts ou un calendrier de rencontres à venir. L'interface n'invente pas ces données : elle utilise des badges à initiales, et le profil indique que le nombre de matchs est basé sur les matchs où le joueur a un événement enregistré. Les passes restent des événements distincts et ne peuvent pas être reliées à un but individuel avec le schéma actuel.
+Le schéma ne stocke pas les présences sans événement, les logos/biographies d'équipe, les photos de joueurs ou un calendrier de rencontres à venir. L'interface utilise des badges à initiales; les apparitions sont comptées uniquement dans les matchs où le joueur a un événement enregistré. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
 
 ## Structure
 
@@ -97,7 +100,8 @@ football-pisale/
 └── supabase/
     ├── schema.sql
     └── migrations/
-        └── 20261209120000_phase1_integrity.sql
+        ├── 20261209120000_phase1_integrity.sql
+        └── 20261209143000_guided_match_workflow.sql
 ```
 
 ## Limites connues du starter

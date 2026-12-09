@@ -1,4 +1,4 @@
-const CACHE="football-pisale-v5";
+const CACHE="football-pisale-v6";
 const CORE=["./","./index.html","./styles.css","./admin.css","./design-system.css","./config.js","./app.js","./manifest.webmanifest","./assets/favicon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
