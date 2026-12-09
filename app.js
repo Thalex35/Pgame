@@ -75,9 +75,37 @@
   }
   async function refreshUser(){
     if(!supabase)return;
-    const {data:{session}}=await supabase.auth.getSession(); state.user=session?.user||null; state.role=null;
-    if(state.user){const {data}=await supabase.from("admin_users").select("role,approved").eq("user_id",state.user.id).maybeSingle(); if(data?.approved) state.role=data.role;}
-    if(state.user&&!state.role){await supabase.auth.signOut();state.user=null;toast("Ce compte n'a pas accès à l'administration.");}
+    const {data:{session},error:sessionError}=await supabase.auth.getSession();
+    if(sessionError){
+      console.error("Unable to read Supabase session",sessionError);
+      toast("Impossible de vérifier la session Supabase.");
+      state.user=null;
+      state.role=null;
+      updateAdminUI();
+      return;
+    }
+    state.user=session?.user||null; state.role=null;
+    if(state.user){
+      const {data,error}=await supabase
+        .from("admin_users")
+        .select("role,approved")
+        .eq("user_id",state.user.id)
+        .maybeSingle();
+      if(error){
+        console.error("Unable to read administrator role",error);
+        await supabase.auth.signOut();
+        state.user=null;
+        toast("Impossible de vérifier les droits administrateur.");
+        updateAdminUI();
+        return;
+      }
+      if(data?.approved) state.role=data.role;
+    }
+    if(state.user&&!state.role){
+      await supabase.auth.signOut();
+      state.user=null;
+      toast("Ce compte n'a pas accès à l'administration.");
+    }
     updateAdminUI();
   }
   function updateAdminUI(){
@@ -138,7 +166,38 @@
     supabase.auth.onAuthStateChange(async()=>{await refreshUser();await loadAll();});
     const matchId=new URLSearchParams(location.search).get("match");if(matchId)setTimeout(()=>openMatch(matchId),500);
   }
-  async function login(e){e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});msg($("#login-message"),error?error.message:"Connexion réussie.",error?"error":"success");if(!error){await refreshUser();await loadAll();}}
+  async function login(e){
+    e.preventDefault();
+    const form=e.currentTarget;
+    const button=form.querySelector('button[type="submit"]');
+    const f=new FormData(form);
+    const email=String(f.get("email")||"").trim().toLowerCase();
+    const password=String(f.get("password")||"");
+    if(!email||!password){
+      msg($("#login-message"),"Saisissez votre adresse e-mail et votre mot de passe.","error");
+      return;
+    }
+    button.disabled=true;
+    msg($("#login-message"),"Connexion en cours…");
+    const {error}=await supabase.auth.signInWithPassword({email,password});
+    button.disabled=false;
+    if(error){
+      console.error("Supabase login failed",error);
+      msg($("#login-message"),error.message==="Invalid login credentials"
+        ?"Adresse e-mail ou mot de passe incorrect."
+        :error.message,"error");
+      return;
+    }
+    msg($("#login-message"),"Vérification des droits administrateur…");
+    await refreshUser();
+    if(state.user&&state.role){
+      msg($("#login-message"),"Connexion réussie.","success");
+      await loadAll();
+      toast(state.role==="owner"
+        ?"Connexion réussie. Compte propriétaire."
+        :"Connexion réussie. Compte administrateur.");
+    }
+  }
   async function requestAccess(e){e.preventDefault();const email=new FormData(e.currentTarget).get("email").trim().toLowerCase();const {error}=await supabase.from("access_requests").insert({email,status:"pending"});msg($("#access-message"),error?error.message:"Demande envoyée. Le propriétaire doit l'approuver.",error?"error":"success");}
   async function createPlayer(e){e.preventDefault();const f=new FormData(e.currentTarget);const payload={name:f.get("name").trim(),team_id:f.get("team_id"),number:f.get("number")?Number(f.get("number")):null};const {error}=await supabase.from("players").insert(payload);msg($("#player-message"),error?error.message:"Joueur ajouté.",error?"error":"success");if(!error){e.currentTarget.reset();await loadAll();}}
   async function createMatch(e){e.preventDefault();const f=new FormData(e.currentTarget);if(f.get("home_team")===f.get("away_team")){msg($("#match-message"),"Choisissez deux équipes différentes.","error");return;}const {data,error}=await supabase.from("matches").insert({played_at:f.get("played_at"),home_team_id:f.get("home_team"),away_team_id:f.get("away_team"),venue:f.get("venue")||null,summary:f.get("summary")||null,status:"draft",created_by:state.user.id}).select().single();msg($("#match-message"),error?error.message:"Match créé. Ajoutez les buts et passes décisives.",error?"error":"success");if(!error){await loadAll();state.currentMatch=data;$("#event-editor").classList.remove("hidden");$("#event-match-label").textContent=`${teamName(data.home_team_id)} vs ${teamName(data.away_team_id)}`;$("#mvp-player").innerHTML='<option value="">Aucun joueur sélectionné</option>'+state.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");}}
