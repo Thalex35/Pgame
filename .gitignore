@@ -1,0 +1,6 @@
+# Local/editor
+.DS_Store
+.vscode/
+.env
+.env.*
+!.env.example

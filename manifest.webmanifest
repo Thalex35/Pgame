@@ -1,0 +1,10 @@
+{
+  "name": "Football Pisale",
+  "short_name": "Football Pisale",
+  "description": "CLEETEAM vs CHATEAM — résultats et statistiques.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#101d35",
+  "icons": [{"src":"assets/favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
