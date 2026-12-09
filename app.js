@@ -6,6 +6,7 @@
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
   const state = {teams:[],players:[],matches:[],events:[],adminPlayers:[],adminMatches:[],adminEvents:[],currentMatch:null,currentTeamId:null,currentPlayerId:null,user:null,role:null};
+  let loginInProgress=false;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dateLabel = d => d ? new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}) : "Date inconnue";
   const msg = (el, text, type="") => { if(!el) return; el.textContent=text; el.className=`form-message ${type}`; };
@@ -594,7 +595,17 @@
     const requestedAdmin=new URLSearchParams(location.search).has("admin");
     await refreshUser();
     const dataLoaded=await loadAll();
-    supabase.auth.onAuthStateChange(async()=>{await refreshUser();await loadAll();});
+    supabase.auth.onAuthStateChange(event=>{
+      if(event==="SIGNED_IN"&&loginInProgress)return;
+      if(!["SIGNED_IN","SIGNED_OUT","USER_UPDATED"].includes(event))return;
+      // Supabase auth callbacks run under its lock; defer session queries until the lock is released.
+      window.setTimeout(()=>{
+        refreshUser().then(loadAll).catch(error=>{
+          console.error("Unable to refresh application after an auth state change",error);
+          toast("Impossible de mettre à jour la session. Rechargez la page.");
+        });
+      },0);
+    });
     if(requestedAdmin&&!state.user)$("#admin-modal").classList.remove("hidden");
     const params=new URLSearchParams(location.search);
     if(!params.has("admin")){
@@ -619,9 +630,19 @@
       return;
     }
     button.disabled=true;
+    loginInProgress=true;
     msg($("#login-message"),"Connexion en cours…");
-    const {error}=await supabase.auth.signInWithPassword({email,password});
-    button.disabled=false;
+    let error;
+    try{
+      ({error}=await supabase.auth.signInWithPassword({email,password}));
+    }catch(requestError){
+      console.error("Supabase login request failed",requestError);
+      msg($("#login-message"),"Impossible de contacter Supabase. Vérifiez votre connexion et réessayez.","error");
+      return;
+    }finally{
+      loginInProgress=false;
+      button.disabled=false;
+    }
     if(error){
       console.error("Supabase login failed",error);
       msg($("#login-message"),error.message==="Invalid login credentials"
