@@ -73,15 +73,15 @@ Chaque étape enregistre les changements dans le brouillon. Les brouillons et le
 
 Chaque match publié est accessible par `?match=<UUID>` à la racine du site, par exemple `https://votre-site.vercel.app/?match=<UUID>`. L'UUID existant du match est stable : modifier le match ne change donc pas son lien. Les URLs `?team=<UUID>` et `?player=<UUID>` ouvrent également les profils publics correspondants. Les routes de match ne renvoient que des matchs publiés; un brouillon n'est pas accessible publiquement.
 
-Les migrations `20261209120000_phase1_integrity.sql`, `20261209143000_guided_match_workflow.sql` puis `20261209160000_team_player_profiles.sql` ajoutent les validations d'intégrité, le flux guidé, et les champs facultatifs de logo d'équipe, photo et poste des joueurs. La dernière crée aussi le bucket public `football-media`; seuls les administrateurs approuvés peuvent y téléverser, modifier ou supprimer des fichiers. Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
+Les migrations `20261209120000_phase1_integrity.sql`, `20261209143000_guided_match_workflow.sql`, `20261209160000_team_player_profiles.sql` et `20261210153212_player_starter_flag.sql` ajoutent les validations d'intégrité, le flux guidé, les champs facultatifs de logo d'équipe, photo et poste des joueurs, puis l'attribut titulaire/remplaçant. La migration des profils crée aussi le bucket public `football-media`; seuls les administrateurs approuvés peuvent y téléverser, modifier ou supprimer des fichiers. Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
 
 ## Administration
 
-Après connexion avec un compte approuvé, l'administrateur arrive directement dans le tableau de bord. Les sections Équipes, Joueurs, Historique des matchs et Enregistrer un match utilisent les tables existantes. La gestion des accès reste réservée au propriétaire; il peut approuver les demandes et révoquer les autres accès.
+Après connexion avec un compte approuvé, l'administrateur arrive directement dans le tableau de bord. Les sections Équipes, Joueurs, Historique des matchs et Enregistrer un match utilisent les tables existantes. L'ajout et la modification des joueurs se font dans une fenêtre modale; la fiche enregistre le poste choisi et l'attribut titulaire/remplaçant. La gestion des accès reste réservée au propriétaire; il peut approuver les demandes et révoquer les autres accès.
 
 Les cartes et classements du tableau de bord sont calculés à partir des enregistrements Supabase. Les résultats et performances publiques excluent les brouillons. La recommandation du Joueur du match utilise `2 × buts + 1,5 × passes`; les ex æquo sont tous affichés et le choix officiel reste manuel.
 
-Le schéma ne stocke pas les présences sans événement, les biographies d'équipe ou un calendrier de rencontres à venir. Les logos et photos sont facultatifs; en leur absence, l'application affiche des badges d'équipe SVG d'inspiration Lucide et des avatars à initiales. Le projet est en JavaScript natif et n'ajoute pas React ni `lucide-react` comme dépendance d'exécution. Les apparitions sont comptées lorsqu'un but, une passe décisive ou un titre de joueur du match est enregistré. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
+Le schéma ne stocke pas les présences sans événement, les biographies d'équipe ou un calendrier de rencontres à venir. Les logos et photos sont facultatifs; en leur absence, l'application affiche un badge d'équipe SVG avec icône Lucide et un avatar à initiales. Les icônes d'interface réutilisent le sprite local `assets/lucide-icons.svg`; le projet est en JavaScript natif et n'ajoute pas React ni `lucide-react` comme dépendance d'exécution. Les apparitions sont comptées lorsqu'un but, une passe décisive ou un titre de joueur du match est enregistré. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
 
 ## Structure
 
@@ -98,13 +98,15 @@ football-pisale/
 ├── sw.js
 ├── assets/
 │   ├── favicon.svg
+│   ├── lucide-icons.svg
 │   └── stadium-banner.svg
 └── supabase/
     ├── schema.sql
     └── migrations/
         ├── 20261209120000_phase1_integrity.sql
         ├── 20261209143000_guided_match_workflow.sql
-        └── 20261209160000_team_player_profiles.sql
+        ├── 20261209160000_team_player_profiles.sql
+        └── 20261210153212_player_starter_flag.sql
 ```
 
 ## Limites connues du starter
@@ -112,4 +114,4 @@ football-pisale/
 - Le lien direct de match est partageable ; l'aperçu enrichi WhatsApp (Open Graph par match) n'est pas généré par l'application statique. Il nécessitera une route/page serveur ou une fonction Vercel qui fournit des métadonnées propres au match.
 - Le service worker met en cache les fichiers de l'application, mais les données Supabase nécessitent une connexion Internet. IndexedDB/offline-first pourra être ajouté dans une prochaine étape.
 - Les demandes d'accès sont approuvées par le propriétaire, mais la création/invitation du compte Auth reste à faire dans Supabase. L'envoi automatique d'invitations nécessite une Edge Function sécurisée.
-- Les images de joueurs, les photos et les notifications ne sont pas incluses dans ce MVP.
+- Les logos et photos nécessitent l'application de la migration `20261209160000_team_player_profiles.sql`; titulaire/remplaçant nécessite `20261210153212_player_starter_flag.sql`.

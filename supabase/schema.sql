@@ -33,6 +33,7 @@ create table if not exists public.players (
   name text not null,
   number integer check (number is null or number between 0 and 99),
   active boolean not null default true,
+  is_starter boolean not null default false,
   created_at timestamptz not null default now()
 );
 
