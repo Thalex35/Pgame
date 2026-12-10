@@ -7,7 +7,7 @@ Application web mobile-first pour suivre les matchs amicaux de **CLEETEAM** et *
 - Enregistrement des matchs guidé : informations, score, détails par but, classement POTM, révision et publication.
 - Score indicatif : `2 × buts + 1,5 × passes décisives`.
 - En cas d'égalité, l'administrateur choisit manuellement le Joueur du match.
-- Identité visuelle football commune au site public et à l'administration, interface responsive, thème clair/sombre et PWA de base.
+- Identité visuelle football commune au site public et à l'administration : navigation bleu marine, accents terrain verts, illustration locale de stade, interface responsive et thèmes clair/sombre sélectionnables depuis les deux interfaces.
 - Stack volontairement simple : HTML, CSS, JavaScript natif, Supabase et Vercel.
 
 ## 1. Ouvrir le projet
@@ -73,7 +73,7 @@ Chaque étape enregistre les changements dans le brouillon. Les brouillons et le
 
 Chaque match publié est accessible par `?match=<UUID>` à la racine du site, par exemple `https://votre-site.vercel.app/?match=<UUID>`. L'UUID existant du match est stable : modifier le match ne change donc pas son lien. Les URLs `?team=<UUID>` et `?player=<UUID>` ouvrent également les profils publics correspondants. Les routes de match ne renvoient que des matchs publiés; un brouillon n'est pas accessible publiquement.
 
-Les migrations `20261209120000_phase1_integrity.sql` puis `20261209143000_guided_match_workflow.sql` ajoutent les validations d'intégrité et les champs nécessaires au flux guidé (score attendu des brouillons, type de but et association d'une passe à un but). Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
+Les migrations `20261209120000_phase1_integrity.sql`, `20261209143000_guided_match_workflow.sql` puis `20261209160000_team_player_profiles.sql` ajoutent les validations d'intégrité, le flux guidé, et les champs facultatifs de logo d'équipe, photo et poste des joueurs. La dernière crée aussi le bucket public `football-media`; seuls les administrateurs approuvés peuvent y téléverser, modifier ou supprimer des fichiers. Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
 
 ## Administration
 
@@ -81,7 +81,7 @@ Après connexion avec un compte approuvé, l'administrateur arrive directement d
 
 Les cartes et classements du tableau de bord sont calculés à partir des enregistrements Supabase. Les résultats et performances publiques excluent les brouillons. La recommandation du Joueur du match utilise `2 × buts + 1,5 × passes`; les ex æquo sont tous affichés et le choix officiel reste manuel.
 
-Le schéma ne stocke pas les présences sans événement, les logos/biographies d'équipe, les photos de joueurs ou un calendrier de rencontres à venir. L'interface utilise des badges à initiales; les apparitions sont comptées uniquement dans les matchs où le joueur a un événement enregistré. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
+Le schéma ne stocke pas les présences sans événement, les biographies d'équipe ou un calendrier de rencontres à venir. Les logos et photos sont facultatifs; en leur absence, l'application affiche des badges d'équipe SVG d'inspiration Lucide et des avatars à initiales. Le projet est en JavaScript natif et n'ajoute pas React ni `lucide-react` comme dépendance d'exécution. Les apparitions sont comptées lorsqu'un but, une passe décisive ou un titre de joueur du match est enregistré. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
 
 ## Structure
 
@@ -91,17 +91,20 @@ football-pisale/
 ├── styles.css
 ├── admin.css
 ├── design-system.css
+├── football-redesign.css
 ├── app.js
 ├── config.js
 ├── manifest.webmanifest
 ├── sw.js
 ├── assets/
-│   └── favicon.svg
+│   ├── favicon.svg
+│   └── stadium-banner.svg
 └── supabase/
     ├── schema.sql
     └── migrations/
         ├── 20261209120000_phase1_integrity.sql
-        └── 20261209143000_guided_match_workflow.sql
+        ├── 20261209143000_guided_match_workflow.sql
+        └── 20261209160000_team_player_profiles.sql
 ```
 
 ## Limites connues du starter
