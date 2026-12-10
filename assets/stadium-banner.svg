@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 300" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#06162d"/>
+      <stop offset=".58" stop-color="#07345a"/>
+      <stop offset="1" stop-color="#061a31"/>
+    </linearGradient>
+    <linearGradient id="stands" x1="0" y1="72" x2="0" y2="270" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1b5b88"/>
+      <stop offset=".58" stop-color="#092b4d"/>
+      <stop offset="1" stop-color="#061d37"/>
+    </linearGradient>
+    <linearGradient id="pitch" x1="0" y1="220" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#079354"/>
+      <stop offset="1" stop-color="#034d38"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 112 -680 0 740 72)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8ecfff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#56b5ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="0" cy="0" r="1" gradientTransform="rotate(128 19 77) scale(133)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset=".7" stop-color="#e5edf5"/>
+      <stop offset="1" stop-color="#91a8ba"/>
+    </radialGradient>
+    <pattern id="seats" width="36" height="22" patternUnits="userSpaceOnUse">
+      <path d="M3 5h4v3H3zM20 14h4v3h-4z" fill="#b9e8ff" fill-opacity=".4"/>
+      <path d="M11 16h3v2h-3zM29 4h3v2h-3z" fill="#76b9df" fill-opacity=".48"/>
+    </pattern>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v300H0z"/>
+  <path fill="url(#glow)" d="M0 0h1600v180H0z"/>
+  <path d="M0 78Q200 4 421 51t431 0Q1123 3 1600 76v40H0z" fill="#0b2949" stroke="#81caff" stroke-opacity=".5" stroke-width="5"/>
+  <path d="M45 77Q262 17 458 64m96 0Q786 14 1008 63m110 0q225-58 420 4" stroke="#e4f7ff" stroke-opacity=".8" stroke-width="3"/>
+  <g fill="#eaf9ff">
+    <circle cx="125" cy="76" r="5"/><circle cx="173" cy="65" r="4"/><circle cx="228" cy="56" r="5"/>
+    <circle cx="283" cy="51" r="4"/><circle cx="343" cy="50" r="5"/><circle cx="405" cy="55" r="4"/>
+    <circle cx="622" cy="53" r="5"/><circle cx="687" cy="47" r="4"/><circle cx="751" cy="47" r="5"/>
+    <circle cx="815" cy="51" r="4"/><circle cx="880" cy="57" r="5"/><circle cx="947" cy="63" r="4"/>
+    <circle cx="1195" cy="57" r="5"/><circle cx="1261" cy="51" r="4"/><circle cx="1327" cy="52" r="5"/>
+    <circle cx="1394" cy="60" r="4"/><circle cx="1461" cy="69" r="5"/>
+  </g>
+  <g fill="#9ad7ff" opacity=".6" filter="url(#soft)">
+    <circle cx="222" cy="77" r="13"/><circle cx="750" cy="62" r="16"/><circle cx="1327" cy="69" r="16"/>
+  </g>
+  <path d="M0 104Q220 66 431 101t406 0q228-39 413-3t350-1v146H0z" fill="url(#stands)"/>
+  <path d="M0 104Q220 66 431 101t406 0q228-39 413-3t350-1v146H0z" fill="url(#seats)" opacity=".55"/>
+  <path d="M0 154q218-37 432-4t410 0q225-37 411-1t347 0M0 197q214-28 432 2t410-1q230-31 411 0t347 0" stroke="#83c5ee" stroke-opacity=".36" stroke-width="4"/>
+  <path d="M0 216q235-26 470 4t460-1q240-28 450 1t220 3v77H0z" fill="url(#pitch)"/>
+  <path d="M0 255q250-24 498 2t497-1q267-24 493 0M0 281q248-18 497 2t498-1q266-18 493 0" stroke="#a2e8bf" stroke-opacity=".24" stroke-width="2"/>
+  <path d="M365 300q21-54 57-80h760q35 24 57 80" stroke="#ddffe7" stroke-opacity=".24" stroke-width="2"/>
+  <circle cx="846" cy="271" r="47" stroke="#e0ffea" stroke-opacity=".2" stroke-width="2"/>
+  <path d="m1251 0 167 0-168 300h-167z" fill="#05a65b" fill-opacity=".84"/>
+  <path d="m1329 0 98 0-169 300h-97z" fill="#073b35" fill-opacity=".9"/>
+  <g transform="translate(1370 154) rotate(13)">
+    <circle r="118" fill="url(#ball)" stroke="#d7e2ea" stroke-width="5"/>
+    <path d="m0-45 38-27 44 14 16 43-30 38-46-5-25-40z" fill="#142338"/>
+    <path d="m0-45-39-29-39 18-10 42 34 14 29-20zM68 23l30-38 18 42-19 35-45 21-4-42zM-22 18l-46 6-14 40 31 37 47-5 15-42zM-39-74l-2-36 41-15 38 18-1 35-37 27z" fill="#142338"/>
+    <path d="m-84-56 22-38 21 20 2 36-29 19M83-15l29-21 6 39-20 21-24-1M-51 101l-5 17 40 13 32-14-6-21M72 83l19 11 19-28-12-24-22 4" fill="#142338"/>
+  </g>
+</svg>
