@@ -183,6 +183,14 @@ drop policy if exists "Admins manage matches" on public.matches;
 create policy "Admins manage matches" on public.matches for all using (public.is_approved_admin()) with check (public.is_approved_admin());
 drop policy if exists "Admins manage match events" on public.match_events;
 create policy "Admins manage match events" on public.match_events for all using (public.is_approved_admin()) with check (public.is_approved_admin());
+drop policy if exists "Public can read published match participants" on public.match_participants;
+create policy "Public can read published match participants" on public.match_participants for select using (
+  exists (
+    select 1
+    from public.matches m
+    where m.id = match_id and m.status = 'published'
+  )
+);
 drop policy if exists "Admins manage match participants" on public.match_participants;
 create policy "Admins manage match participants" on public.match_participants for all using (public.is_approved_admin()) with check (public.is_approved_admin());
 
@@ -200,6 +208,7 @@ create policy "Owner manages admin users" on public.admin_users for all using (p
 
 grant usage on schema public to anon, authenticated;
 grant select on public.teams, public.players, public.matches, public.match_events to anon, authenticated;
+grant select on public.match_participants to anon, authenticated;
 grant insert on public.access_requests to anon, authenticated;
 grant all on public.teams, public.players, public.matches, public.match_events to authenticated;
 grant select, insert, update, delete on public.match_participants to authenticated;
