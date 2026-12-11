@@ -48,6 +48,8 @@ Les demandes d'accès envoyées depuis le site sont enregistrées dans `access_r
 
 Après avoir exécuté `20261211100000_admin_access_management.sql`, le propriétaire voit l'e-mail et l'état de chaque administrateur approuvé ou suspendu. Il peut réactiver, suspendre ou supprimer définitivement un compte administrateur. La suppression passe par une fonction SQL sécurisée réservée au propriétaire.
 
+Après avoir exécuté `20261211103000_match_link_views.sql`, les fiches publiques comptabilisent les visiteurs uniques ayant ouvert le lien publié. Les administrateurs voient ce nombre dans la fiche du match et peuvent copier le lien ou le partager sur WhatsApp.
+
 ## 4. Lancer en local
 
 Utilisez l'extension **Live Server** de VS Code ou un serveur statique local. N'ouvrez pas simplement `index.html` en `file://`, car le service worker et certaines fonctionnalités du navigateur nécessitent HTTP/HTTPS.

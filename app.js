@@ -307,6 +307,7 @@
       if(pushHistory)setPublicRoute("match",id);
       return;
     }
+    recordMatchView(match.id);
     const [home,away]=scoreFor(match),events=matchEvents(id);
     const goals=events.filter(event=>event.event_type==="goal"),assists=events.filter(event=>event.event_type==="assist");
     const outcome=home===away?"Match nul":home>away?`${teamName(match.home_team_id)} remporte le match`:`${teamName(match.away_team_id)} remporte le match`;
@@ -720,23 +721,16 @@
     const [home,away]=scoreFor(match,state.adminEvents);
     const detail=$("#admin-history-detail");
     const visibleEvents=events.filter(event=>event.event_type==="goal"||!event.related_goal_id);
-    const attendeeIds=new Set(events.map(event=>event.player_id).filter(Boolean));
-    if(match.mvp_player_id)attendeeIds.add(match.mvp_player_id);
-    const attendees=[...attendeeIds].map(playerId=>{
-      const player=state.adminPlayers.find(item=>item.id===playerId);
-      if(!player)return "";
-      const playerEvents=events.filter(event=>event.player_id===playerId);
-      const goals=playerEvents.filter(event=>event.event_type==="goal").length;
-      const assists=playerEvents.filter(event=>event.event_type==="assist").length;
-      return `<article class="match-attendee ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}">${playerAvatarMarkup(player,"match-attendee-avatar")}<span><strong>${esc(player.name)}</strong><small>${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(teamName(player.team_id))} · ${goals} but${goals===1?"":"s"} · ${assists} passe${assists===1?"":"s"}${match.mvp_player_id===player.id?" · Joueur du match":""}</small></span></article>`;
-    }).join("");
     detail.dataset.matchId=id;
-    detail.innerHTML=`<button class="btn btn-outline btn-small match-detail-back" data-close-history-detail>${footballIcon("arrow-left")} Retour à l'historique</button><header class="match-admin-detail-header"><div><span class="eyebrow">${match.status==="published"?"MATCH PUBLIÉ":"BROUILLON"}</span><h2><span class="history-team-name ${teamIdentityClass(match.home_team_id)}">${teamBadgeMarkup(match.home_team_id,"team-badge-small")} ${esc(teamName(match.home_team_id))}</span><strong class="match-admin-detail-score">${home}<i aria-hidden="true">–</i>${away}</strong><span class="history-team-name ${teamIdentityClass(match.away_team_id)}">${teamBadgeMarkup(match.away_team_id,"team-badge-small")} ${esc(teamName(match.away_team_id))}</span></h2><p>${dateLabel(match.played_at)}${match.venue?" · "+esc(match.venue):" · Match amical"}</p></div><div class="match-admin-detail-actions">${match.status==="draft"?`<button class="btn btn-primary" data-edit-match="${esc(match.id)}">${footballIcon("pencil")} Modifier le brouillon</button>`:`<button class="btn btn-primary" data-reopen-match="${esc(match.id)}">${footballIcon("pencil")} Modifier</button>`}<button class="btn btn-danger" data-delete-match="${esc(match.id)}">${footballIcon("trash-2")} Supprimer le match</button></div></header>${match.summary?`<p class="match-admin-summary">${esc(match.summary)}</p>`:""}${match.mvp?.name?`<p class="detail-mvp">${footballIcon("trophy")} Joueur du match : ${esc(match.mvp.name)}</p>`:""}<section class="match-admin-detail-section"><div class="match-admin-section-heading"><div><span class="eyebrow">EFFECTIFS</span><h3>Participants enregistrés</h3></div><span>${attendeeIds.size} joueur${attendeeIds.size===1?"":"s"}</span></div><p class="match-admin-section-note">Joueurs associés à un but, une passe décisive ou au titre de joueur du match. Les présences sans événement ne sont pas suivies séparément.</p>${attendees?`<div class="match-attendee-grid">${attendees}</div>`:'<div class="empty-state">Aucun participant individuel enregistré pour ce match.</div>'}</section><section class="match-admin-detail-section"><div class="match-admin-section-heading"><div><span class="eyebrow">RÉSULTATS DU TERRAIN</span><h3>Faits du match</h3></div><span>${visibleEvents.filter(event=>event.event_type==="goal").length} buts · ${events.filter(event=>event.event_type==="assist").length} passes</span></div>${visibleEvents.length?visibleEvents.map(event=>{const assist=event.event_type==="goal"?assistsForGoal(event,events):null;const teamId=state.adminPlayers.find(player=>player.id===event.player_id)?.team_id;return `<div class="admin-record ${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><span><strong class="admin-event-title">${footballIcon(event.event_type==="goal"?"goal":"target")} ${event.event_type==="goal"?"But · "+esc(goalTypeLabel(event.goal_type)):"Passe décisive"}</strong><small>${teamBadgeMarkup(teamId,"team-badge-small")} ${esc(playerName(event.player_id))} · ${esc(teamName(teamId))}${assist?" · Passe : "+esc(playerName(assist.player_id)):""}</small></span></div>`;}).join(""):'<div class="empty-state">Aucun événement enregistré.</div>'}</section>`;
+    const shareUrl=matchUrl(id);
+    const whatsappUrl=`https://wa.me/?text=${encodeURIComponent(`${teamName(match.home_team_id)} ${home}–${away} ${teamName(match.away_team_id)} · ${shareUrl}`)}`;
+    detail.innerHTML=`<button class="btn btn-outline btn-small match-detail-back" data-close-history-detail>${footballIcon("arrow-left")} Retour à l'historique</button><header class="match-admin-detail-header"><div><span class="eyebrow">${match.status==="published"?"MATCH PUBLIÉ":"BROUILLON"}</span><h2><span class="history-team-name ${teamIdentityClass(match.home_team_id)}">${teamBadgeMarkup(match.home_team_id,"team-badge-small")} ${esc(teamName(match.home_team_id))}</span><strong class="match-admin-detail-score">${home}<i aria-hidden="true">–</i>${away}</strong><span class="history-team-name ${teamIdentityClass(match.away_team_id)}">${teamBadgeMarkup(match.away_team_id,"team-badge-small")} ${esc(teamName(match.away_team_id))}</span></h2><p>${dateLabel(match.played_at)}${match.venue?" · "+esc(match.venue):" · Match amical"}</p></div><div class="match-admin-detail-actions">${match.status==="draft"?`<button class="btn btn-primary" data-edit-match="${esc(match.id)}">${footballIcon("pencil")} Modifier le brouillon</button>`:`<button class="btn btn-primary" data-reopen-match="${esc(match.id)}">${footballIcon("pencil")} Modifier</button>`}<button class="btn btn-danger" data-delete-match="${esc(match.id)}">${footballIcon("trash-2")} Supprimer le match</button></div></header>${match.summary?`<p class="match-admin-summary">${esc(match.summary)}</p>`:""}${match.mvp?.name?`<p class="detail-mvp">${footballIcon("trophy")} Joueur du match : ${esc(match.mvp.name)}</p>`:""}<section class="match-share-card"><div class="match-view-count"><span class="match-view-icon">${footballIcon("users-round")}</span><div><strong id="match-view-count">—</strong><span>Personnes ayant ouvert ce lien</span></div></div><div class="match-share-actions"><a class="btn btn-whatsapp" href="${esc(whatsappUrl)}" target="_blank" rel="noopener noreferrer">${footballIcon("message-circle")} WhatsApp</a><button class="btn btn-outline" type="button" data-copy-match="${esc(id)}">${footballIcon("copy")} Copier le lien</button></div><p id="match-share-status" class="form-message" role="status"></p></section><section class="match-admin-detail-section"><div class="match-admin-section-heading"><div><span class="eyebrow">RÉSULTATS DU TERRAIN</span><h3>Faits du match</h3></div><span>${visibleEvents.filter(event=>event.event_type==="goal").length} buts · ${events.filter(event=>event.event_type==="assist").length} passes</span></div>${visibleEvents.length?visibleEvents.map(event=>{const assist=event.event_type==="goal"?assistsForGoal(event,events):null;const teamId=state.adminPlayers.find(player=>player.id===event.player_id)?.team_id;return `<div class="admin-record ${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><span><strong class="admin-event-title">${footballIcon(event.event_type==="goal"?"goal":"target")} ${event.event_type==="goal"?"But · "+esc(goalTypeLabel(event.goal_type)):"Passe décisive"}</strong><small>${teamBadgeMarkup(teamId,"team-badge-small")} ${esc(playerName(event.player_id))} · ${esc(teamName(teamId))}${assist?" · Passe : "+esc(playerName(assist.player_id)):""}</small></span></div>`;}).join(""):'<div class="empty-state">Aucun événement enregistré.</div>'}</section>`;
     $("#admin-history-header").classList.add("hidden");
     $("#admin-history-toolbar").classList.add("hidden");
     $("#admin-history-directory").classList.add("hidden");
     detail.classList.remove("hidden");
     $("#admin-page-title").textContent="Fiche du match";
+    loadMatchViewCount(id);
   }
   function showAdminHistoryDirectory(){
     $("#admin-history-header").classList.remove("hidden");
@@ -976,6 +970,42 @@
     openAdminMatch(matchId);
     toast("Match retiré temporairement des résultats publics. Republiez-le après vos modifications.");
   }
+  function matchVisitorId(){
+    const key="fp-match-visitor-id";
+    let visitorId="";
+    try{
+      visitorId=localStorage.getItem(key)||"";
+      if(!visitorId){
+        visitorId=typeof window.crypto?.randomUUID==="function"
+          ?window.crypto.randomUUID()
+          :([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,character=>{
+              const value=Number(character),random=Math.floor(Math.random()*16);
+              return (value&0x3|random&0x8).toString(16);
+            });
+        localStorage.setItem(key,visitorId);
+      }
+    }catch(error){
+      visitorId=typeof window.crypto?.randomUUID==="function"
+        ?window.crypto.randomUUID()
+        :([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,character=>{
+            const value=Number(character),random=Math.floor(Math.random()*16);
+            return (value&0x3|random&0x8).toString(16);
+          });
+    }
+    return visitorId;
+  }
+  async function recordMatchView(matchId){
+    if(!matchId||!supabase)return;
+    await supabase.rpc("record_match_view",{target_match_id:matchId,visitor_id:matchVisitorId()});
+  }
+  async function loadMatchViewCount(matchId){
+    if(!matchId||!supabase)return;
+    const countElement=$("#match-view-count");
+    if(!countElement)return;
+    const {data,error}=await supabase.rpc("get_match_view_count",{target_match_id:matchId});
+    if(error||typeof data!=="number"){countElement.textContent="—";return;}
+    countElement.textContent=String(data);
+  }
   async function copyMatchLink(id,statusElement=null){
     if(!id){msg(statusElement,"Lien du match indisponible.","error");return;}
     const url=matchUrl(id);
@@ -1058,7 +1088,7 @@
       const match=e.target.closest("[data-match]");if(match){e.preventDefault();openMatch(match.dataset.match);}
       const publicTeam=e.target.closest("[data-team]");if(publicTeam){e.preventDefault();openTeam(publicTeam.dataset.team);}
       const publicPlayer=e.target.closest("[data-player]");if(publicPlayer){e.preventDefault();openPlayer(publicPlayer.dataset.player);}
-      const copyPublic=e.target.closest("[data-copy-match]");if(copyPublic){e.preventDefault();copyMatchLink(copyPublic.dataset.copyMatch);}
+      const copyPublic=e.target.closest("[data-copy-match]");if(copyPublic){e.preventDefault();copyMatchLink(copyPublic.dataset.copyMatch,$("#match-share-status")||null);}
       const edit=e.target.closest("[data-edit-match]");if(edit)openAdminMatch(edit.dataset.editMatch);
       const viewMatch=e.target.closest("[data-view-match]");if(viewMatch)renderHistoryDetail(viewMatch.dataset.viewMatch);
       const team=e.target.closest("[data-open-team]");if(team){showAdminPage("teams");renderTeamProfile(team.dataset.openTeam);}
