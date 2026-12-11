@@ -52,6 +52,8 @@ Après avoir exécuté `20261211103000_match_link_views.sql`, les fiches publiqu
 
 Après avoir exécuté `20261211111500_match_participants.sql`, l'administrateur peut sélectionner les joueurs présents pour chaque équipe dans le formulaire d'un match. La sélection est enregistrée avec le brouillon et les participants doivent appartenir à l'une des deux équipes.
 
+Après avoir exécuté `20261211112000_public_match_participants.sql`, les présences des matchs publiés sont accessibles au site public et incluses dans le nombre de matchs joués de chaque joueur. Les buts, passes et points restent calculés à partir des événements du match.
+
 ## 4. Lancer en local
 
 Utilisez l'extension **Live Server** de VS Code ou un serveur statique local. N'ouvrez pas simplement `index.html` en `file://`, car le service worker et certaines fonctionnalités du navigateur nécessitent HTTP/HTTPS.
@@ -79,7 +81,7 @@ Chaque étape enregistre les changements dans le brouillon. Les brouillons et le
 
 Chaque match publié est accessible par `?match=<UUID>` à la racine du site, par exemple `https://votre-site.vercel.app/?match=<UUID>`. L'UUID existant du match est stable : modifier le match ne change donc pas son lien. Les URLs `?team=<UUID>` et `?player=<UUID>` ouvrent également les profils publics correspondants. Les routes de match ne renvoient que des matchs publiés; un brouillon n'est pas accessible publiquement.
 
-Les migrations `20261209120000_phase1_integrity.sql`, `20261209143000_guided_match_workflow.sql`, `20261209160000_team_player_profiles.sql`, `20261210153212_player_starter_flag.sql`, `20261210164500_positions_installations_match_deletion.sql`, `20261211100000_admin_access_management.sql`, `20261211103000_match_link_views.sql` et `20261211111500_match_participants.sql` ajoutent les validations d'intégrité, le flux guidé, les champs facultatifs de logo d'équipe, photo et poste des joueurs, les fonctions d'administration, le suivi des vues et la sélection des joueurs présents. La migration des profils crée aussi le bucket public `football-media`; seuls les administrateurs approuvés peuvent y téléverser, modifier ou supprimer des fichiers. Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
+Les migrations `20261209120000_phase1_integrity.sql`, `20261209143000_guided_match_workflow.sql`, `20261209160000_team_player_profiles.sql`, `20261210153212_player_starter_flag.sql`, `20261210164500_positions_installations_match_deletion.sql`, `20261211100000_admin_access_management.sql`, `20261211103000_match_link_views.sql`, `20261211111500_match_participants.sql` et `20261211112000_public_match_participants.sql` ajoutent les validations d'intégrité, le flux guidé, les champs facultatifs de logo d'équipe, photo et poste des joueurs, les fonctions d'administration, le suivi des vues, la sélection des joueurs présents et leur lecture publique sur les matchs publiés. La migration des profils crée aussi le bucket public `football-media`; seuls les administrateurs approuvés peuvent y téléverser, modifier ou supprimer des fichiers. Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
 
 ## Administration
 
@@ -87,7 +89,7 @@ Après connexion avec un compte approuvé, l'administrateur arrive directement d
 
 Les cartes et classements du tableau de bord sont calculés à partir des enregistrements Supabase. Les résultats et performances publiques excluent les brouillons. La recommandation du Joueur du match utilise `2 × buts + 1,5 × passes`; les ex æquo sont tous affichés et le choix officiel reste manuel.
 
-Le schéma enregistre les présences sans événement dans `match_participants`; les apparitions statistiques publiques continuent de reposer sur les buts, passes et choix du Joueur du match. Les biographies d'équipe et un calendrier de rencontres à venir ne sont pas pris en charge. Les logos et photos sont facultatifs; en leur absence, l'application affiche un badge d'équipe SVG avec une icône de football et un avatar à initiales. Les icônes d'interface utilisent des pictogrammes emoji natifs; le projet est en JavaScript natif et n'ajoute pas de dépendance d'icônes à l'exécution. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
+Le schéma enregistre les présences dans `match_participants`; les présences publiées alimentent le nombre de matchs joués des joueurs, tandis que les buts, passes et points sont calculés depuis les événements. Les biographies d'équipe et un calendrier de rencontres à venir ne sont pas pris en charge. Les logos et photos sont facultatifs; en leur absence, l'application affiche un badge d'équipe SVG avec une icône de football et un avatar à initiales. Les icônes d'interface utilisent des pictogrammes emoji natifs; le projet est en JavaScript natif et n'ajoute pas de dépendance d'icônes à l'exécution. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
 
 ## Structure
 
@@ -115,7 +117,8 @@ football-pisale/
         ├── 20261210164500_positions_installations_match_deletion.sql
         ├── 20261211100000_admin_access_management.sql
         ├── 20261211103000_match_link_views.sql
-        └── 20261211111500_match_participants.sql
+        ├── 20261211111500_match_participants.sql
+        └── 20261211112000_public_match_participants.sql
 ```
 
 ## Limites connues du starter

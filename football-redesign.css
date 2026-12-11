@@ -1006,8 +1006,13 @@ body {
 #wizard-step-1 .admin-form-grid .match-participant-option input,
 #wizard-step-1 .admin-form-grid .match-participant-select-all input {
   display: inline-block;
-  width: auto;
-  flex: 0 0 auto;
+  width: 16px;
+  min-width: 16px;
+  max-width: 16px;
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  flex: 0 0 16px;
   margin: 0;
   padding: 0;
   accent-color: var(--team-text, #078b50);
