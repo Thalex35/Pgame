@@ -787,7 +787,195 @@
     gap: 10px;
     padding: 0 14px;
   }
+}
 
+  #admin-history-detail {
+    padding: clamp(18px, 3vw, 30px);
+  }
+  .match-detail-back {
+    margin-bottom: 20px;
+  }
+  .match-admin-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--admin-line);
+  }
+  .match-admin-detail-header h2 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 8px 0;
+    color: var(--admin-ink);
+    font: 800 clamp(18px, 2vw, 24px) Manrope, sans-serif;
+  }
+  .match-admin-detail-header h2 .history-team-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .match-admin-detail-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--admin-line);
+    border-radius: 10px;
+    background: #f4f6fa;
+    white-space: nowrap;
+  }
+  .match-admin-detail-score i {
+    color: var(--admin-muted);
+    font-style: normal;
+  }
+  .match-admin-detail-header p {
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 13px;
+  }
+  .match-admin-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 9px;
+  }
+  .match-admin-detail-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .match-admin-detail-actions .btn-danger {
+    border: 1px solid #f1cccc;
+    background: #fff3f3;
+    color: #b42323;
+  }
+  .match-admin-summary {
+    margin: 18px 0 0;
+    color: var(--admin-ink);
+  }
+  .match-admin-detail-section {
+    margin-top: 24px;
+  }
+  .match-admin-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .match-admin-section-heading .eyebrow {
+    margin-bottom: 3px;
+  }
+  .match-admin-section-heading h3 {
+    margin: 0;
+    color: var(--admin-ink);
+    font: 800 18px Manrope, sans-serif;
+  }
+  .match-admin-section-heading > span {
+    padding: 5px 9px;
+    border: 1px solid var(--admin-line);
+    border-radius: 999px;
+    color: var(--admin-muted);
+    background: #f8faff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .match-admin-section-note {
+    margin: 0 0 12px;
+    color: var(--admin-muted);
+    font-size: 12px;
+  }
+  .match-attendee-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .match-attendee {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 11px;
+    padding: 10px;
+    border: 1px solid var(--team-border, var(--admin-line));
+    border-radius: 12px;
+    background: var(--team-tint, #f8faff);
+  }
+  .match-attendee-avatar {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+  .match-attendee > span {
+    min-width: 0;
+  }
+  .match-attendee > span > strong,
+  .match-attendee > span > small {
+    display: block;
+  }
+  .match-attendee > span > strong {
+    color: var(--team-text, var(--admin-ink));
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .match-attendee > span > small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    color: var(--admin-muted);
+    font-size: 10px;
+  }
+  .match-admin-detail-section > .admin-record {
+    margin-top: 7px;
+    padding: 12px;
+    border: 1px solid var(--team-border, var(--admin-line));
+    border-radius: 10px;
+    background: var(--team-tint, #f8faff);
+  }
+
+@media (max-width: 760px) {
+  .match-admin-detail-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .match-admin-detail-actions {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 520px) {
+  #admin-history-detail {
+    padding: 16px 12px;
+  }
+  .match-admin-detail-header h2 {
+    gap: 8px;
+    font-size: 18px;
+  }
+  .match-admin-detail-actions {
+    width: 100%;
+  }
+  .match-admin-detail-actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .match-admin-section-heading {
+    align-items: flex-start;
+  }
+  .match-admin-section-heading h3 {
+    font-size: 16px;
+  }
+  .match-attendee-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
   .admin-topbar-actions {
     gap: 9px;
   }
