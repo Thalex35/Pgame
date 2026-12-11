@@ -76,13 +76,43 @@
       </section>
     </section>
 
-    <section id="matches-view" class="view">
-      <div class="section-heading"><div><span class="eyebrow">RÉSULTATS ET HISTORIQUE</span><h2>Matchs publiés</h2><p>Chaque score est calculé à partir des buts enregistrés.</p></div></div>
+    <section id="matches-view" class="view public-directory-view public-matches-view">
+      <header class="public-directory-hero">
+        <div class="public-directory-hero-copy">
+          <span class="eyebrow">RÉSULTATS ET HISTORIQUE</span>
+          <h2>Chaque match raconte la saison.</h2>
+          <p>Retrouvez les scores, les buteurs et les distinctions de nos rencontres.</p>
+        </div>
+        <div class="public-directory-highlight" aria-label="Nombre de matchs publiés">
+          <span class="public-directory-highlight-icon" aria-hidden="true">⚽</span>
+          <div><strong id="public-match-count">—</strong><span>matchs<br>publiés</span></div>
+          <small>Les scores sont calculés à partir des buts enregistrés.</small>
+        </div>
+      </header>
+      <div class="public-directory-section-heading">
+        <div><span class="eyebrow">LES RENCONTRES</span><h3>Résultats publiés</h3></div>
+        <span class="public-directory-sort-note">Du plus récent au plus ancien</span>
+      </div>
       <div id="all-matches" class="public-match-grid"><div class="empty-state">Chargement…</div></div>
     </section>
 
-    <section id="teams-view" class="view">
-      <div class="section-heading"><div><span class="eyebrow">LES CLUBS</span><h2>Nos équipes</h2><p>Effectifs, statistiques et rencontres de chaque équipe.</p></div></div>
+    <section id="teams-view" class="view public-directory-view public-teams-view">
+      <header class="public-directory-hero">
+        <div class="public-directory-hero-copy">
+          <span class="eyebrow">LES CLUBS</span>
+          <h2>Des équipes, une même passion.</h2>
+          <p>Découvrez les effectifs, les statistiques et les rencontres de chaque club.</p>
+        </div>
+        <div class="public-directory-highlight" aria-label="Nombre d'équipes enregistrées">
+          <span class="public-directory-highlight-icon" aria-hidden="true">🏆</span>
+          <div><strong id="public-team-count">—</strong><span>équipes<br>enregistrées</span></div>
+          <small>Ouvrez une équipe pour explorer son effectif et son parcours.</small>
+        </div>
+      </header>
+      <div class="public-directory-section-heading">
+        <div><span class="eyebrow">NOS CLUBS</span><h3>À la découverte des équipes</h3></div>
+        <span class="public-directory-sort-note">Effectifs et palmarès</span>
+      </div>
       <div id="all-teams" class="public-team-grid"><div class="empty-state">Chargement…</div></div>
     </section>
 
