@@ -59,7 +59,7 @@
   const safeImageUrl=value=>{
     if(!value)return "";
     try{
-      const url=new URL(value,location.origin);
+      const url=new URL(value,location.href);
       return url.protocol==="https:"||url.origin===location.origin?url.href:"";
     }catch{return "";}
   };
@@ -96,7 +96,7 @@
   function teamBadgeMarkup(id,sizeClass=""){
     const {team,icon,logo,className,accent,text,tint,border}=teamIdentity(id);
     const logoImage=imageMarkup(logo,`${team?.name||"Équipe"} logo`,"team-badge-logo");
-    const fallback=footballIcon(icon||"shield","team-badge-icon");
+    const fallback=icon?footballIcon(icon,"team-badge-icon"):"";
     const symbol=`${fallback}${logoImage}`;
     const identityStyle=`--team-accent:${accent};--team-text:${text};--team-tint:${tint};--team-border:${border}`;
     return `<span class="team-badge ${esc(className)} ${esc(sizeClass)}" style="${identityStyle}" aria-label="${esc(team?.name||"Équipe")}">${symbol}</span>`;

@@ -4075,7 +4075,8 @@ body.player-modal-open {
   color:var(--team-text);
 }
 .match-wizard-team strong {
-  color:var(--team-text);
+  color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.4);
 }
 .team-select-control {
   border:1px solid var(--team-border);
