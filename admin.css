@@ -859,6 +859,54 @@
     background: #fff3f3;
     color: #b42323;
   }
+  .match-share-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--admin-line);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f7fbf9, #f5f7ff);
+  }
+  .match-view-count {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .match-view-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #e9f7ef;
+  }
+  .match-view-count strong,
+  .match-view-count span {
+    display: block;
+  }
+  .match-view-count strong {
+    color: var(--admin-ink);
+    font: 800 24px Manrope, sans-serif;
+  }
+  .match-view-count div > span {
+    color: var(--admin-muted);
+    font-size: 11px;
+  }
+  .match-share-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .match-share-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .match-share-card .form-message {
+    grid-column: 1 / -1;
+  }
   .match-admin-summary {
     margin: 18px 0 0;
     color: var(--admin-ink);
@@ -948,6 +996,16 @@
   }
 
 @media (max-width: 760px) {
+  .match-share-card {
+    grid-template-columns: 1fr;
+  }
+  .match-share-actions {
+    width: 100%;
+  }
+  .match-share-actions .btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
   .match-admin-detail-header {
     flex-direction: column;
     gap: 16px;
