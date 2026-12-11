@@ -5,7 +5,7 @@
   const supabase = configured && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-  const state = {teams:[],players:[],matches:[],events:[],adminPlayers:[],adminMatches:[],adminEvents:[],currentMatch:null,currentTeamId:null,currentPlayerId:null,playerFormTeamId:null,playerFormReturnTeamId:null,playerFormReturnProfileId:null,playerHistoryExpanded:false,user:null,role:null,wizardStep:1};
+  const state = {teams:[],players:[],matches:[],events:[],adminPlayers:[],adminMatches:[],adminEvents:[],adminParticipants:[],selectedMatchParticipantIds:[],currentMatch:null,currentTeamId:null,currentPlayerId:null,playerFormTeamId:null,playerFormReturnTeamId:null,playerFormReturnProfileId:null,playerHistoryExpanded:false,user:null,role:null,wizardStep:1};
   let loginInProgress=false;
   let matchCreateInProgress=false;
   let playerPhotoObjectUrl=null;
@@ -130,15 +130,68 @@
     if(error?.message?.includes("Bucket not found"))return "Appliquez la migration supabase/migrations/20261209160000_team_player_profiles.sql pour activer le téléversement des images.";
     return error?.message||"Le téléversement de l'image a échoué.";
   }
+  function canvasToBlob(canvas,type,quality){
+    return new Promise(resolve=>canvas.toBlob(resolve,type,quality));
+  }
+  async function compressProfileImage(file){
+    let image;
+    try{
+      image=await createImageBitmap(file);
+    }catch(error){
+      throw new Error("Impossible de lire cette image. Essayez un autre fichier.");
+    }
+    try{
+      const maxDimension=1280,scale=Math.min(1,maxDimension/Math.max(image.width,image.height));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(image.width*scale));
+      canvas.height=Math.max(1,Math.round(image.height*scale));
+      const context=canvas.getContext("2d");
+      if(!context)throw new Error("Impossible de préparer la compression de l'image.");
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      let blob=await canvasToBlob(canvas,"image/webp",0.82);
+      if(!blob||blob.type!=="image/webp"){
+        blob=await canvasToBlob(canvas,file.type,file.type==="image/jpeg"?0.82:undefined);
+      }
+      if(!blob)throw new Error("Impossible de compresser cette image.");
+      if(blob.size>5*1024*1024)throw new Error("L'image compressée dépasse la limite de 5 Mo.");
+      return blob;
+    }finally{
+      image.close();
+    }
+  }
+  function profileImageStoragePath(kind,id,url){
+    if(!url)return null;
+    let imageUrl;
+    try{
+      imageUrl=new URL(url);
+    }catch(error){
+      return null;
+    }
+    const storageOrigin=new URL(cfg.SUPABASE_URL).origin;
+    const prefix=`/storage/v1/object/public/football-media/${kind}/${id}/`;
+    if(imageUrl.origin!==storageOrigin||!imageUrl.pathname.startsWith(prefix))return null;
+    try{
+      return decodeURIComponent(imageUrl.pathname.slice(prefix.length));
+    }catch(error){
+      throw new Error("Le chemin de l'ancienne image est invalide.");
+    }
+  }
+  async function deleteProfileImage(kind,id,url){
+    const path=profileImageStoragePath(kind,id,url);
+    if(!path)return;
+    const {error}=await supabase.storage.from("football-media").remove([`${kind}/${id}/${path}`]);
+    if(error)throw error;
+  }
   async function uploadProfileImage(kind,id,file){
     if(!file)return null;
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
       throw new Error("Choisissez une image PNG, JPG ou WebP de 5 Mo maximum.");
     }
-    const extension=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
+    const compressed=await compressProfileImage(file);
+    const extension=compressed.type==="image/jpeg"?"jpg":compressed.type.split("/")[1];
     const suffix=typeof window.crypto?.randomUUID==="function"?window.crypto.randomUUID():Math.random().toString(36).slice(2);
     const path=`${kind}/${id}/${Date.now()}-${suffix}.${extension}`;
-    const {error}=await supabase.storage.from("football-media").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+    const {error}=await supabase.storage.from("football-media").upload(path,compressed,{cacheControl:"3600",contentType:compressed.type,upsert:false});
     if(error)throw error;
     return supabase.storage.from("football-media").getPublicUrl(path).data.publicUrl;
   }
@@ -152,6 +205,7 @@
     if(error?.message?.includes("POTM participant")) return "Le Joueur du match doit avoir au moins une statistique dans ce match.";
     if(error?.message?.includes("published match")) return "Seul un brouillon valide peut être publié.";
     if(error?.message?.includes("player with match history")) return "Un joueur ayant un historique de match ne peut pas changer d'équipe.";
+    if(/match_participants/i.test(error?.message||"")&&/does not exist|schema cache/i.test(error?.message||"")) return "Appliquez la migration supabase/migrations/20261211111500_match_participants.sql dans Supabase SQL Editor, puis réessayez.";
     if(/expected_home_score|expected_away_score|goal_type|related_goal_id/i.test(error?.message||"")) return "Appliquez la migration supabase/migrations/20261209143000_guided_match_workflow.sql dans Supabase SQL Editor, puis réessayez.";
     if(/(logo_url|photo_url|position)/i.test(error?.message||"")&&/does not exist/i.test(error?.message||"")) return "Appliquez la migration supabase/migrations/20261209160000_team_player_profiles.sql dans Supabase SQL Editor, puis réessayez.";
     return error?.message||"Une erreur est survenue. Réessayez.";
@@ -196,24 +250,28 @@
       state.events=data||[];
     }else state.events=[];
     if(state.user&&state.role){
-      const [adminMatches,adminEvents,adminPlayers]=await Promise.all([
+      const [adminMatches,adminEvents,adminPlayers,adminParticipants]=await Promise.all([
         supabase.from("matches").select("*, home:teams!matches_home_team_id_fkey(name), away:teams!matches_away_team_id_fkey(name), mvp:players!matches_mvp_player_id_fkey(name,photo_url,team_id)").order("played_at",{ascending:false}),
         supabase.from("match_events").select("*").order("created_at",{ascending:true}),
-        supabase.from("players").select("*, teams(name), player_positions(position)").order("name")
+        supabase.from("players").select("*, teams(name), player_positions(position)").order("name"),
+        supabase.from("match_participants").select("*")
       ]);
-      if(adminMatches.error||adminEvents.error||adminPlayers.error){
-        console.error(adminMatches.error,adminEvents.error,adminPlayers.error);
+      if(adminMatches.error||adminEvents.error||adminPlayers.error||adminParticipants.error){
+        console.error(adminMatches.error,adminEvents.error,adminPlayers.error,adminParticipants.error);
         renderTeamLoadError();
-        toast("Impossible de charger les données d'administration.");
+        toast(friendlyDbError(adminParticipants.error||adminMatches.error||adminEvents.error||adminPlayers.error));
         return false;
       }
       state.adminMatches=adminMatches.data||[];
       state.adminEvents=adminEvents.data||[];
       state.adminPlayers=adminPlayers.data||[];
+      state.adminParticipants=adminParticipants.data||[];
     }else{
       state.adminMatches=[];
       state.adminEvents=[];
       state.adminPlayers=[];
+      state.adminParticipants=[];
+      state.selectedMatchParticipantIds=[];
     }
     renderPublic();
     if(state.user&&state.role) renderAdminData();
@@ -397,7 +455,7 @@
       const [home,away]=scoreFor(match);
       return `<article class="player-match-row"><span>${dateLabel(match.played_at)}</span><strong>${esc(teamName(match.home_team_id))} ${home}–${away} ${esc(teamName(match.away_team_id))}</strong><small>${goals} buts · ${assists} passes · ${points} pts${isMvp?" · Joueur du match":""}</small><a class="text-btn" href="?match=${encodeURIComponent(match.id)}" data-match="${esc(match.id)}">Voir →</a></article>`;
     }).join("");
-    $("#player-detail").innerHTML=`<article class="player-profile-card ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><header class="player-profile-hero">${playerAvatarMarkup(player,"player-avatar-xl")}<div><span class="eyebrow">PROFIL JOUEUR</span><h1>${esc(player.name)}</h1><a class="player-team-link" href="?team=${encodeURIComponent(player.team_id)}" data-team="${esc(player.team_id)}">${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(teamName(player.team_id))}</a>${playerPositionLabel(player)?`<span class="player-position">${esc(playerPositionLabel(player))}</span>`:""}${player.number!==null&&player.number!==undefined?`<span class="player-number">N° ${player.number}</span>`:""}</div></header><div class="team-profile-stats player-profile-stats ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><article><strong>${appearances.length}</strong><span>Matchs répertoriés</span></article><article><strong>${performance.goals}</strong><span>Buts</span></article><article><strong>${performance.assists}</strong><span>Passes décisives</span></article><article><strong>${pointsFor(performance)}</strong><span>Points</span></article><article><strong>${performance.mvp}</strong><span>Joueur du match</span></article></div>${performance.mvp?`<div class="player-honors">${footballIcon("trophy")} Joueur du match · ${performance.mvp} fois</div>`:""}<section class="profile-section"><div class="section-heading"><div><span class="eyebrow">PARCOURS</span><h2>Historique des matchs</h2></div></div><div class="player-match-history">${matchRows||'<div class="empty-state">Aucune statistique publiée pour ce joueur.</div>'}</div><p class="table-note">Les apparitions sont comptées lorsqu'un but, une passe décisive ou un titre de joueur du match est enregistré. La présence sans événement n'est pas stockée.</p></section></article>`;
+    $("#player-detail").innerHTML=`<article class="player-profile-card ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><header class="player-profile-hero">${playerAvatarMarkup(player,"player-avatar-xl")}<div><span class="eyebrow">PROFIL JOUEUR</span><h1>${esc(player.name)}</h1><a class="player-team-link" href="?team=${encodeURIComponent(player.team_id)}" data-team="${esc(player.team_id)}">${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(teamName(player.team_id))}</a>${playerPositionLabel(player)?`<span class="player-position">${esc(playerPositionLabel(player))}</span>`:""}${player.number!==null&&player.number!==undefined?`<span class="player-number">N° ${player.number}</span>`:""}</div></header><div class="team-profile-stats player-profile-stats ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><article><strong>${appearances.length}</strong><span>Matchs répertoriés</span></article><article><strong>${performance.goals}</strong><span>Buts</span></article><article><strong>${performance.assists}</strong><span>Passes décisives</span></article><article><strong>${pointsFor(performance)}</strong><span>Points</span></article><article><strong>${performance.mvp}</strong><span>Joueur du match</span></article></div>${performance.mvp?`<div class="player-honors">${footballIcon("trophy")} Joueur du match · ${performance.mvp} fois</div>`:""}<section class="profile-section"><div class="section-heading"><div><span class="eyebrow">PARCOURS</span><h2>Historique des matchs</h2></div></div><div class="player-match-history">${matchRows||'<div class="empty-state">Aucune statistique publiée pour ce joueur.</div>'}</div><p class="table-note">Les apparitions sont comptées lorsqu'un but, une passe décisive ou un titre de joueur du match est enregistré. Les présences sont enregistrées séparément des statistiques de performance.</p></section></article>`;
     showView("player-detail");
     document.title=`${player.name} | Football Pisale`;
     $('meta[name="description"]').content=`Statistiques et matchs publiés de ${player.name}, ${teamName(player.team_id)}.`;
@@ -504,6 +562,8 @@
       state.adminPlayers=[];
       state.adminMatches=[];
       state.adminEvents=[];
+      state.adminParticipants=[];
+      state.selectedMatchParticipantIds=[];
       state.currentMatch=null;
       state.currentTeamId=null;
       state.currentPlayerId=null;
@@ -591,6 +651,7 @@
     setSelectOptions($('#player-admin-form select[name="team_id"]'),'<option value="">Choisir une équipe</option>'+options);
     setSelectOptions($("#admin-player-team-filter"),'<option value="">Toutes les équipes</option>'+options);
     setSelectOptions($("#admin-match-team-filter"),'<option value="">Toutes les équipes</option>'+options);
+    renderMatchParticipants();
   }
   function setSelectOptions(select,options){
     const previous=select.value;
@@ -705,7 +766,7 @@
       return `<button class="player-performance-row" data-view-match="${esc(match.id)}"><span class="player-performance-teams">${teamBadgeMarkup(match.home_team_id,"team-badge-small")}<strong>${esc(teamName(match.home_team_id))}</strong><span>vs</span>${teamBadgeMarkup(match.away_team_id,"team-badge-small")}<strong>${esc(teamName(match.away_team_id))}</strong></span><strong class="player-performance-score">${home}–${away}</strong><span>${dateLabel(match.played_at)}</span><span>${playerGoals} but${playerGoals===1?"":"s"}</span><span>${playerAssists} passe${playerAssists===1?"":"s"}</span><span class="player-performance-award ${isMvp?"earned":""}">${isMvp?"POTM":"—"}</span></button>`;
     }).join("");
     const profile=$("#admin-player-profile");
-    profile.innerHTML=`<div class="player-profile-page ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><button class="btn btn-outline btn-small player-profile-back" data-back-player-list><span class="football-icon" aria-hidden="true">&#x2190;</span> Retour aux joueurs</button><section class="player-profile-banner ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><div class="player-profile-banner-identity">${playerAvatarMarkup(player,"player-avatar-profile")}<div class="player-profile-name-block"><div class="player-profile-name-row"><h2>${esc(player.name)}</h2><span class="status-pill ${player.active?"published":"draft"}">${player.active?"Actif":"Inactif"}</span></div><button class="player-profile-team" data-open-team="${esc(player.team_id)}">${teamBadgeMarkup(player.team_id,"team-badge-small")}<strong>${esc(team?.name||"Équipe")}</strong></button><div class="player-profile-tags">${playerPositionLabel(player)?`<span>${esc(playerPositionLabel(player))}</span>`:""}${player.number!==null&&player.number!==undefined?`<span>${footballIcon("hash")} N° ${esc(player.number)}</span>`:""}</div></div></div><div class="player-profile-team-watermark" aria-hidden="true">${teamBadgeMarkup(player.team_id,"team-badge-watermark")}</div><button class="btn btn-outline btn-small player-profile-edit" data-edit-player="${esc(player.id)}">${footballIcon("pencil")} Modifier</button></section><div class="player-profile-stat-grid ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><article class="player-profile-stat-card">${footballIcon("activity")}<div><strong>${appearances.length}</strong><span>Matchs joués*</span></div></article><article class="player-profile-stat-card">${footballIcon("goal")}<div><strong>${goals}</strong><span>Buts</span></div></article><article class="player-profile-stat-card">${footballIcon("target")}<div><strong>${assists}</strong><span>Passes décisives</span></div></article><article class="player-profile-stat-card">${footballIcon("trophy")}<div><strong>${awards}</strong><span>POTM</span></div></article></div><div class="player-profile-content-grid"><section class="admin-card player-recent-card"><div class="player-profile-section-heading">${footballIcon("chart-no-axes-column-increasing")}<h3>Performance récente</h3></div><div class="player-performance-table"><div class="player-performance-row player-performance-head"><span>Match</span><span>Score</span><span>Date</span><span>Buts</span><span>Passes</span><span>POTM</span></div>${recentRows||'<div class="empty-state">Aucun match publié associé à ce joueur.</div>'}</div>${appearances.length>5?`<button class="text-btn player-history-toggle" data-toggle-player-history="${esc(player.id)}">${state.playerHistoryExpanded?"Afficher les matchs récents":"Voir tout l'historique"} <span class="football-icon" aria-hidden="true">&#x2192;</span></button>`:""}<p class="table-note">* Comptabilisé lorsqu'un but, une passe décisive ou un titre POTM est enregistré. Les présences sans événement ne sont pas stockées.</p></section><div class="player-profile-aside"><section class="admin-card player-about-card"><div class="player-profile-section-heading">${footballIcon("users-round")}<h3>À propos du joueur</h3></div><dl><div><dt>Équipe actuelle</dt><dd><button class="player-about-team" data-open-team="${esc(player.team_id)}">${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(team?.name||"Équipe")}</button></dd></div><div><dt>Poste</dt><dd>${playerPositionLabel(player)||"Non renseigné"}</dd></div><div><dt>Numéro</dt><dd>${player.number!==null&&player.number!==undefined?`N° ${esc(player.number)}`:"Non renseigné"}</dd></div><div><dt>Statut</dt><dd><span class="status-pill ${player.active?"published":"draft"}">${player.active?"Actif":"Inactif"}</span></dd></div></dl></section><section class="admin-card player-awards-card"><div class="player-profile-section-heading">${footballIcon("award")}<h3>Récompenses</h3></div>${awards?`<div class="player-award-item">${footballIcon("trophy")}<strong>${awards} fois Homme du match</strong></div>`:'<p class="player-no-awards">Aucune récompense enregistrée.</p>'}</section></div></div></div>`;
+    profile.innerHTML=`<div class="player-profile-page ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><button class="btn btn-outline btn-small player-profile-back" data-back-player-list><span class="football-icon" aria-hidden="true">&#x2190;</span> Retour aux joueurs</button><section class="player-profile-banner ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><div class="player-profile-banner-identity">${playerAvatarMarkup(player,"player-avatar-profile")}<div class="player-profile-name-block"><div class="player-profile-name-row"><h2>${esc(player.name)}</h2><span class="status-pill ${player.active?"published":"draft"}">${player.active?"Actif":"Inactif"}</span></div><button class="player-profile-team" data-open-team="${esc(player.team_id)}">${teamBadgeMarkup(player.team_id,"team-badge-small")}<strong>${esc(team?.name||"Équipe")}</strong></button><div class="player-profile-tags">${playerPositionLabel(player)?`<span>${esc(playerPositionLabel(player))}</span>`:""}${player.number!==null&&player.number!==undefined?`<span>${footballIcon("hash")} N° ${esc(player.number)}</span>`:""}</div></div></div><div class="player-profile-team-watermark" aria-hidden="true">${teamBadgeMarkup(player.team_id,"team-badge-watermark")}</div><button class="btn btn-outline btn-small player-profile-edit" data-edit-player="${esc(player.id)}">${footballIcon("pencil")} Modifier</button></section><div class="player-profile-stat-grid ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}"><article class="player-profile-stat-card">${footballIcon("activity")}<div><strong>${appearances.length}</strong><span>Matchs joués*</span></div></article><article class="player-profile-stat-card">${footballIcon("goal")}<div><strong>${goals}</strong><span>Buts</span></div></article><article class="player-profile-stat-card">${footballIcon("target")}<div><strong>${assists}</strong><span>Passes décisives</span></div></article><article class="player-profile-stat-card">${footballIcon("trophy")}<div><strong>${awards}</strong><span>POTM</span></div></article></div><div class="player-profile-content-grid"><section class="admin-card player-recent-card"><div class="player-profile-section-heading">${footballIcon("chart-no-axes-column-increasing")}<h3>Performance récente</h3></div><div class="player-performance-table"><div class="player-performance-row player-performance-head"><span>Match</span><span>Score</span><span>Date</span><span>Buts</span><span>Passes</span><span>POTM</span></div>${recentRows||'<div class="empty-state">Aucun match publié associé à ce joueur.</div>'}</div>${appearances.length>5?`<button class="text-btn player-history-toggle" data-toggle-player-history="${esc(player.id)}">${state.playerHistoryExpanded?"Afficher les matchs récents":"Voir tout l'historique"} <span class="football-icon" aria-hidden="true">&#x2192;</span></button>`:""}<p class="table-note">* Comptabilisé lorsqu'un but, une passe décisive ou un titre POTM est enregistré. Les présences sont enregistrées séparément et ne comptent pas dans ces statistiques.</p></section><div class="player-profile-aside"><section class="admin-card player-about-card"><div class="player-profile-section-heading">${footballIcon("users-round")}<h3>À propos du joueur</h3></div><dl><div><dt>Équipe actuelle</dt><dd><button class="player-about-team" data-open-team="${esc(player.team_id)}">${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(team?.name||"Équipe")}</button></dd></div><div><dt>Poste</dt><dd>${playerPositionLabel(player)||"Non renseigné"}</dd></div><div><dt>Numéro</dt><dd>${player.number!==null&&player.number!==undefined?`N° ${esc(player.number)}`:"Non renseigné"}</dd></div><div><dt>Statut</dt><dd><span class="status-pill ${player.active?"published":"draft"}">${player.active?"Actif":"Inactif"}</span></dd></div></dl></section><section class="admin-card player-awards-card"><div class="player-profile-section-heading">${footballIcon("award")}<h3>Récompenses</h3></div>${awards?`<div class="player-award-item">${footballIcon("trophy")}<strong>${awards} fois Homme du match</strong></div>`:'<p class="player-no-awards">Aucune récompense enregistrée.</p>'}</section></div></div></div>`;
     showPlayerProfile();
   }
   function renderAdminMatchHistory(){
@@ -768,6 +829,8 @@
     matchForm.elements.away_team.value=match.away_team_id;
     matchForm.elements.venue.value=match.venue||"";
     matchForm.elements.summary.value=match.summary||"";
+    state.selectedMatchParticipantIds=state.adminParticipants.filter(participant=>participant.match_id===match.id).map(participant=>participant.player_id);
+    renderMatchParticipants();
     $("#match-form-title").textContent="Modifier le brouillon";
     const [actualHome,actualAway]=scoreFor(match,state.adminEvents);
     $("#score-home").value=match.expected_home_score??actualHome;
@@ -825,6 +888,37 @@
     const result=!score.every(Number.isInteger)?"Score à compléter":score[0]===score[1]?"Match nul":score[0]>score[1]?`${home?.name||"Première équipe"} gagne`:`${away?.name||"Deuxième équipe"} gagne`;
     $("#wizard-result").textContent=state.currentMatch?.status==="published"?"Publié":result;
     $("#score-result").textContent=result;
+  }
+  function renderMatchParticipants(){
+    const form=$("#match-form"),container=$("#match-participant-selector");
+    if(!form||!container)return;
+    const teamIds=[form.elements.home_team.value,form.elements.away_team.value].filter(Boolean);
+    state.selectedMatchParticipantIds=state.selectedMatchParticipantIds.filter(playerId=>{
+      const player=state.adminPlayers.find(item=>item.id===playerId);
+      return player&&teamIds.includes(player.team_id);
+    });
+    const selected=new Set(state.selectedMatchParticipantIds);
+    container.innerHTML=teamIds.map(teamId=>{
+      const teamPlayers=state.adminPlayers.filter(player=>player.team_id===teamId);
+      const team=state.teams.find(item=>item.id===teamId);
+      return `<section class="match-participant-team ${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><header class="match-participant-team-header"><span class="match-participant-team-name">${teamBadgeMarkup(teamId,"team-badge-small")}<strong>${esc(team?.name||"Équipe")}</strong><small data-participant-count>${teamPlayers.filter(player=>selected.has(player.id)).length} sélectionné(s)</small></span><label class="match-participant-select-all"><input type="checkbox" data-select-all-team="${esc(teamId)}"> <span>Sélectionner toute l'équipe</span></label></header>${teamPlayers.length?`<div class="match-participant-list">${teamPlayers.map(player=>`<label class="match-participant-option"><input type="checkbox" data-match-player data-player-team="${esc(teamId)}" value="${esc(player.id)}" ${selected.has(player.id)?"checked":""}><span>${esc(player.name)}${player.active?"":" <small>(inactif)</small>"}</span></label>`).join("")}</div>`:'<p class="empty-state match-participant-empty">Aucun joueur enregistré dans cette équipe.</p>'}</section>`;
+    }).join("")||'<p class="empty-state">Choisissez les deux équipes pour afficher leurs joueurs.</p>';
+    syncMatchParticipantControls();
+  }
+  function syncMatchParticipantControls(){
+    const container=$("#match-participant-selector");
+    if(!container)return;
+    const selectedInputs=$$("[data-match-player]:checked",container);
+    state.selectedMatchParticipantIds=selectedInputs.map(input=>input.value);
+    const selected=new Set(state.selectedMatchParticipantIds);
+    container.querySelectorAll("[data-select-all-team]").forEach(control=>{
+      const teamPlayers=$$("[data-match-player]",container).filter(input=>input.dataset.playerTeam===control.dataset.selectAllTeam);
+      const selectedCount=teamPlayers.filter(input=>selected.has(input.value)).length;
+      control.checked=teamPlayers.length>0&&selectedCount===teamPlayers.length;
+      control.indeterminate=selectedCount>0&&selectedCount<teamPlayers.length;
+      const count=control.closest(".match-participant-team-header").querySelector("[data-participant-count]");
+      if(count)count.textContent=`${selectedCount} sélectionné(s)`;
+    });
   }
   function renderGoalForms(){
     const match=state.currentMatch;
@@ -901,6 +995,7 @@
   function resetMatchForm(){
     const form=$("#match-form");
     form.reset();form.elements.id.value="";$("#score-home").value="0";$("#score-away").value="0";
+    state.selectedMatchParticipantIds=[];
     const today=new Date();
     form.elements.played_at.value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
     if(state.teams[1])form.elements.away_team.value=state.teams[1].id;
@@ -914,6 +1009,7 @@
     $("#current-events").innerHTML="";
     $("#potm-ranking").innerHTML="";
     $("#match-review").innerHTML="";
+    renderMatchParticipants();
     setWizardStep(1);
   }
   function showPublishSuccess(match){
@@ -1158,13 +1254,25 @@
     $("#wizard-next").addEventListener("click",advanceWizard);
     $("#wizard-back").addEventListener("click",()=>setWizardStep(state.wizardStep-1));
     $("#save-match-draft").addEventListener("click",saveMatchDraft);
+    $("#match-participant-selector").addEventListener("change",event=>{
+      const selectAll=event.target.closest("[data-select-all-team]");
+      if(selectAll){
+        const teamPlayers=$$("[data-match-player]",$("#match-participant-selector")).filter(input=>input.dataset.playerTeam===selectAll.dataset.selectAllTeam);
+        teamPlayers.forEach(input=>{input.checked=selectAll.checked;});
+      }
+      if(selectAll||event.target.matches("[data-match-player]"))syncMatchParticipantControls();
+    });
     $("#match-form select[name=home_team]").addEventListener("change",event=>{
       const away=$("#match-form select[name=away_team]");
       away.querySelectorAll("option").forEach(option=>{option.disabled=option.value===event.currentTarget.value;});
       if(away.value===event.currentTarget.value)away.value=[...away.options].find(option=>!option.disabled)?.value||"";
       renderWizardScoreboard();
+      renderMatchParticipants();
     });
-    $("#match-form select[name=away_team]").addEventListener("change",renderWizardScoreboard);
+    $("#match-form select[name=away_team]").addEventListener("change",()=>{
+      renderWizardScoreboard();
+      renderMatchParticipants();
+    });
     ["#score-home","#score-away"].forEach(selector=>$(selector).addEventListener("input",()=>{
       renderWizardScoreboard();
       if(state.wizardStep===3)renderGoalForms();
@@ -1310,6 +1418,7 @@
   async function saveTeam(e){
     e.preventDefault();
     const form=e.currentTarget,fields=new FormData(form),id=String(fields.get("id")||"");
+    const previousLogoUrl=id?state.teams.find(team=>team.id===id)?.logo_url:null;
     const payload={name:String(fields.get("name")||"").trim(),short_name:String(fields.get("short_name")||"").trim()||null};
     let teamId=id;
     if(id){
@@ -1322,15 +1431,30 @@
     }
     const logoFile=form.elements.logo_file.files[0];
     if(logoFile){
+      let logoUrl=null;
       try{
-        const logoUrl=await uploadProfileImage("teams",teamId,logoFile);
+        logoUrl=await uploadProfileImage("teams",teamId,logoFile);
         const {error}=await supabase.from("teams").update({logo_url:logoUrl}).eq("id",teamId);
         if(error)throw error;
       }catch(error){
+        let detail=imageUploadError(error);
+        if(logoUrl){
+          try{await deleteProfileImage("teams",teamId,logoUrl);}
+          catch(cleanupError){console.error("Unable to remove an unlinked team logo",cleanupError);detail+=` Le fichier temporaire n'a pas pu être supprimé : ${imageUploadError(cleanupError)}`;}
+        }
         form.elements.id.value=teamId;
-        msg($("#team-message"),`Équipe enregistrée, mais le logo n'a pas été sauvegardé : ${imageUploadError(error)}`,"error");
+        msg($("#team-message"),`Équipe enregistrée, mais le logo n'a pas été sauvegardé : ${detail}`,"error");
         await loadAll();
         return;
+      }
+      if(previousLogoUrl){
+        try{await deleteProfileImage("teams",teamId,previousLogoUrl);}
+        catch(error){
+          form.elements.id.value=teamId;
+          msg($("#team-message"),`Logo mis à jour, mais l'ancienne image n'a pas pu être supprimée : ${imageUploadError(error)}`,"error");
+          await loadAll();
+          return;
+        }
       }
     }
     msg($("#team-message"),"Équipe enregistrée.","success");form.reset();form.classList.add("hidden");await loadAll();toast("Équipe enregistrée.");
@@ -1428,6 +1552,7 @@
     nameInput.setCustomValidity(nameInput.value.trim()?"":"Saisissez le nom complet du joueur.");
     if(!form.reportValidity())return;
     const fields=new FormData(form),id=String(fields.get("id")||""),photoFile=form.elements.photo_file.files[0];
+    const previousPhotoUrl=id?state.adminPlayers.find(player=>player.id===id)?.photo_url:null;
     if(photoFile&&(!["image/jpeg","image/png","image/webp"].includes(photoFile.type)||photoFile.size>5*1024*1024)){
       msg($("#player-message"),"Choisissez une image PNG, JPG ou WebP de 5 Mo maximum.","error");
       return;
@@ -1459,20 +1584,45 @@
     );
     if(positionInsertError){msg($("#player-message"),friendlyDbError(positionInsertError),"error");saveButton.disabled=false;return;}
     if(photoFile){
+      let photoUrl=null;
       try{
-        const photoUrl=await uploadProfileImage("players",playerId,photoFile);
+        photoUrl=await uploadProfileImage("players",playerId,photoFile);
         const {error}=await supabase.from("players").update({photo_url:photoUrl}).eq("id",playerId);
         if(error)throw error;
       }catch(error){
+        let detail=imageUploadError(error);
+        if(photoUrl){
+          try{await deleteProfileImage("players",playerId,photoUrl);}
+          catch(cleanupError){console.error("Unable to remove an unlinked player photo",cleanupError);detail+=` Le fichier temporaire n'a pas pu être supprimé : ${imageUploadError(cleanupError)}`;}
+        }
         form.elements.id.value=playerId;
         saveButton.disabled=false;
-        msg($("#player-message"),`Joueur enregistré, mais la photo n'a pas été sauvegardée : ${imageUploadError(error)}`,"error");
+        msg($("#player-message"),`Joueur enregistré, mais la photo n'a pas été sauvegardée : ${detail}`,"error");
         await loadAll();
         return;
+      }
+      if(previousPhotoUrl){
+        try{await deleteProfileImage("players",playerId,previousPhotoUrl);}
+        catch(error){
+          form.elements.id.value=playerId;
+          saveButton.disabled=false;
+          msg($("#player-message"),`Photo mise à jour, mais l'ancienne image n'a pas pu être supprimée : ${imageUploadError(error)}`,"error");
+          await loadAll();
+          return;
+        }
       }
     }else if(fields.get("remove_photo")==="true"&&id){
       const {error}=await supabase.from("players").update({photo_url:null}).eq("id",id);
       if(error){msg($("#player-message"),friendlyDbError(error),"error");saveButton.disabled=false;return;}
+      if(previousPhotoUrl){
+        try{await deleteProfileImage("players",playerId,previousPhotoUrl);}
+        catch(error){
+          saveButton.disabled=false;
+          msg($("#player-message"),`Photo retirée du profil, mais l'ancien fichier n'a pas pu être supprimé : ${imageUploadError(error)}`,"error");
+          await loadAll();
+          return;
+        }
+      }
     }
     const returnTeamId=state.playerFormReturnTeamId,returnProfileId=state.playerFormReturnProfileId;
     $("#admin-player-search").value="";$("#admin-player-team-filter").value="";$("#admin-player-status-filter").value="";
@@ -1498,25 +1648,45 @@
     const buttons=[$("#wizard-next"),$("#save-match-draft")];
     buttons.forEach(button=>button.disabled=true);
     try{
+      let matchId=id;
       if(id){
         const {data,error}=await supabase.from("matches").update(payload).eq("id",id).eq("status","draft").select("id").maybeSingle();
         if(error){msg($("#match-message"),friendlyDbError(error),"error");return false;}
         if(!data){msg($("#match-message"),"Ce brouillon n'existe plus ou a déjà été publié. Rechargez-le avant de continuer.","error");return false;}
-        await loadAll();
-        await openAdminMatch(id,false);
-        setWizardStep(2);
-        return true;
+      }else{
+        const {data,error}=await supabase.from("matches").insert({...payload,status:"draft",created_by:state.user.id}).select("id").single();
+        if(error){msg($("#match-message"),friendlyDbError(error),"error");return false;}
+        matchId=data.id;
+        form.elements.id.value=matchId;
       }
-      const {data,error}=await supabase.from("matches").insert({...payload,status:"draft",created_by:state.user.id}).select("id").single();
-      if(error){msg($("#match-message"),friendlyDbError(error),"error");return false;}
+      if(!await saveMatchParticipants(matchId)){
+        await loadAll();
+        return false;
+      }
       await loadAll();
-      await openAdminMatch(data.id,false);
+      await openAdminMatch(matchId,false);
       setWizardStep(2);
       return true;
     }finally{
       matchCreateInProgress=false;
       buttons.forEach(button=>button.disabled=false);
     }
+  }
+  async function saveMatchParticipants(matchId){
+    const form=$("#match-form"),teamIds=[form.elements.home_team.value,form.elements.away_team.value];
+    const playerIds=[...new Set(state.selectedMatchParticipantIds)];
+    const invalidPlayer=playerIds.find(playerId=>{
+      const player=state.adminPlayers.find(item=>item.id===playerId);
+      return !player||!teamIds.includes(player.team_id);
+    });
+    if(invalidPlayer){msg($("#match-message"),"Sélectionnez uniquement des joueurs appartenant aux deux équipes du match.","error");return false;}
+    const {error:deleteError}=await supabase.from("match_participants").delete().eq("match_id",matchId);
+    if(deleteError){msg($("#match-message"),friendlyDbError(deleteError),"error");return false;}
+    if(playerIds.length){
+      const {error}=await supabase.from("match_participants").insert(playerIds.map(playerId=>({match_id:matchId,player_id:playerId})));
+      if(error){msg($("#match-message"),friendlyDbError(error),"error");return false;}
+    }
+    return true;
   }
   async function saveWizardScore(){
     if(!state.currentMatch)return false;

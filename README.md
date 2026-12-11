@@ -50,6 +50,8 @@ Après avoir exécuté `20261211100000_admin_access_management.sql`, le proprié
 
 Après avoir exécuté `20261211103000_match_link_views.sql`, les fiches publiques comptabilisent les visiteurs uniques ayant ouvert le lien publié. Les administrateurs voient ce nombre dans la fiche du match et peuvent copier le lien ou le partager sur WhatsApp.
 
+Après avoir exécuté `20261211111500_match_participants.sql`, l'administrateur peut sélectionner les joueurs présents pour chaque équipe dans le formulaire d'un match. La sélection est enregistrée avec le brouillon et les participants doivent appartenir à l'une des deux équipes.
+
 ## 4. Lancer en local
 
 Utilisez l'extension **Live Server** de VS Code ou un serveur statique local. N'ouvrez pas simplement `index.html` en `file://`, car le service worker et certaines fonctionnalités du navigateur nécessitent HTTP/HTTPS.
@@ -66,7 +68,7 @@ Le projet utilise `config.js` pour les identifiants publics Supabase. Vous pouve
 
 ## Fonctionnement des matchs
 
-1. L'administrateur crée un brouillon avec la date, les équipes distinctes et le lieu facultatif.
+1. L'administrateur crée un brouillon avec la date, les équipes distinctes et le lieu facultatif, puis coche les joueurs présents pour chaque équipe.
 2. Il saisit le score final. Le site génère exactement une fiche par but, avec joueurs de l'équipe concernée, type de but et passe facultative.
 3. Le buteur ne peut pas s'assister lui-même; une passe liée doit être faite par un autre joueur de la même équipe.
 4. Les contributions sont classées avec la formule existante (`2 × buts + 1,5 × passes`). Les égalités sont affichées et le choix officiel du Joueur du match reste manuel.
@@ -77,7 +79,7 @@ Chaque étape enregistre les changements dans le brouillon. Les brouillons et le
 
 Chaque match publié est accessible par `?match=<UUID>` à la racine du site, par exemple `https://votre-site.vercel.app/?match=<UUID>`. L'UUID existant du match est stable : modifier le match ne change donc pas son lien. Les URLs `?team=<UUID>` et `?player=<UUID>` ouvrent également les profils publics correspondants. Les routes de match ne renvoient que des matchs publiés; un brouillon n'est pas accessible publiquement.
 
-Les migrations `20261209120000_phase1_integrity.sql`, `20261209143000_guided_match_workflow.sql`, `20261209160000_team_player_profiles.sql` et `20261210153212_player_starter_flag.sql` ajoutent les validations d'intégrité, le flux guidé, les champs facultatifs de logo d'équipe, photo et poste des joueurs, puis l'attribut titulaire/remplaçant. La migration des profils crée aussi le bucket public `football-media`; seuls les administrateurs approuvés peuvent y téléverser, modifier ou supprimer des fichiers. Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
+Les migrations `20261209120000_phase1_integrity.sql`, `20261209143000_guided_match_workflow.sql`, `20261209160000_team_player_profiles.sql`, `20261210153212_player_starter_flag.sql`, `20261210164500_positions_installations_match_deletion.sql`, `20261211100000_admin_access_management.sql`, `20261211103000_match_link_views.sql` et `20261211111500_match_participants.sql` ajoutent les validations d'intégrité, le flux guidé, les champs facultatifs de logo d'équipe, photo et poste des joueurs, les fonctions d'administration, le suivi des vues et la sélection des joueurs présents. La migration des profils crée aussi le bucket public `football-media`; seuls les administrateurs approuvés peuvent y téléverser, modifier ou supprimer des fichiers. Exécutez chaque migration une seule fois dans **Supabase → SQL Editor**, dans l'ordre de leur nom. Elles préservent les enregistrements existants; la première s'arrête sans supprimer de données si elle trouve des historiques invalides.
 
 ## Administration
 
@@ -85,7 +87,7 @@ Après connexion avec un compte approuvé, l'administrateur arrive directement d
 
 Les cartes et classements du tableau de bord sont calculés à partir des enregistrements Supabase. Les résultats et performances publiques excluent les brouillons. La recommandation du Joueur du match utilise `2 × buts + 1,5 × passes`; les ex æquo sont tous affichés et le choix officiel reste manuel.
 
-Le schéma ne stocke pas les présences sans événement, les biographies d'équipe ou un calendrier de rencontres à venir. Les logos et photos sont facultatifs; en leur absence, l'application affiche un badge d'équipe SVG avec une icône de football et un avatar à initiales. Les icônes d'interface utilisent des pictogrammes emoji natifs; le projet est en JavaScript natif et n'ajoute pas de dépendance d'icônes à l'exécution. Les apparitions sont comptées lorsqu'un but, une passe décisive ou un titre de joueur du match est enregistré. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
+Le schéma enregistre les présences sans événement dans `match_participants`; les apparitions statistiques publiques continuent de reposer sur les buts, passes et choix du Joueur du match. Les biographies d'équipe et un calendrier de rencontres à venir ne sont pas pris en charge. Les logos et photos sont facultatifs; en leur absence, l'application affiche un badge d'équipe SVG avec une icône de football et un avatar à initiales. Les icônes d'interface utilisent des pictogrammes emoji natifs; le projet est en JavaScript natif et n'ajoute pas de dépendance d'icônes à l'exécution. La migration du flux guidé ajoute les types de but pris en charge (jeu ouvert, penalty, coup franc et corner) et lie facultativement une passe décisive à son but, sans changer la formule de points.
 
 ## Structure
 
@@ -109,7 +111,11 @@ football-pisale/
         ├── 20261209120000_phase1_integrity.sql
         ├── 20261209143000_guided_match_workflow.sql
         ├── 20261209160000_team_player_profiles.sql
-        └── 20261210153212_player_starter_flag.sql
+        ├── 20261210153212_player_starter_flag.sql
+        ├── 20261210164500_positions_installations_match_deletion.sql
+        ├── 20261211100000_admin_access_management.sql
+        ├── 20261211103000_match_link_views.sql
+        └── 20261211111500_match_participants.sql
 ```
 
 ## Limites connues du starter
@@ -117,4 +123,4 @@ football-pisale/
 - Le lien direct de match est partageable ; l'aperçu enrichi WhatsApp (Open Graph par match) n'est pas généré par l'application statique. Il nécessitera une route/page serveur ou une fonction Vercel qui fournit des métadonnées propres au match.
 - Le service worker met en cache les fichiers de l'application, mais les données Supabase nécessitent une connexion Internet. IndexedDB/offline-first pourra être ajouté dans une prochaine étape.
 - Les demandes d'accès sont approuvées par le propriétaire, mais la création/invitation du compte Auth reste à faire dans Supabase. L'envoi automatique d'invitations nécessite une Edge Function sécurisée.
-- Les logos et photos nécessitent l'application de la migration `20261209160000_team_player_profiles.sql`; titulaire/remplaçant nécessite `20261210153212_player_starter_flag.sql`.
+- Les logos et photos nécessitent l'application de la migration `20261209160000_team_player_profiles.sql`; titulaire/remplaçant nécessite `20261210153212_player_starter_flag.sql`. Les images envoyées depuis le formulaire sont redimensionnées à 1280 pixels maximum et converties en WebP lorsque le navigateur le permet. Lorsqu'une image gérée par l'application est remplacée ou supprimée, l'ancien fichier est également supprimé du stockage.
