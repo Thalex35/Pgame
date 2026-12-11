@@ -917,6 +917,117 @@ body {
   font-size: 12px;
 }
 
+#wizard-step-1 .admin-form-grid > .match-participants-fieldset {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #e4e9f1;
+  border-radius: 11px;
+}
+
+.match-participants-fieldset legend {
+  padding: 0 5px;
+  color: #13223a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.match-participants-help {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.match-participant-selector {
+  display: grid;
+  gap: 12px;
+}
+
+.match-participant-team {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--team-border, #dce5ef);
+  border-radius: 10px;
+  background: var(--team-tint, #f8faff);
+}
+
+.match-participant-team-header,
+.match-participant-team-name,
+.match-participant-select-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.match-participant-team-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.match-participant-team-name strong {
+  color: var(--team-text, #13223a);
+  font-size: 12px;
+}
+
+.match-participant-team-name small {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.match-participant-select-all {
+  color: var(--team-text, #13223a);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.match-participant-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 7px;
+}
+
+.match-participant-option {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--team-border, #dce5ef);
+  border-radius: 8px;
+  color: var(--team-text, #13223a);
+  background: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#wizard-step-1 .admin-form-grid .match-participant-option input,
+#wizard-step-1 .admin-form-grid .match-participant-select-all input {
+  display: inline-block;
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--team-text, #078b50);
+}
+
+.match-participant-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.match-participant-option small {
+  color: #64748b;
+  font-size: 9px;
+}
+
+.match-participant-empty {
+  padding: 8px;
+  font-size: 11px;
+}
+
 .wizard-score-inputs label {
   color: #1a2a43;
 }
@@ -1072,6 +1183,27 @@ body {
 
 [data-theme="dark"] .match-wizard-step .admin-card-heading p {
   color: #a4b4c8;
+}
+
+[data-theme="dark"] #wizard-step-1 .match-participants-fieldset {
+  border-color: #2a3d55;
+}
+
+[data-theme="dark"] .match-participants-fieldset legend,
+[data-theme="dark"] .match-participant-select-all {
+  color: #edf4fb;
+}
+
+[data-theme="dark"] .match-participants-help,
+[data-theme="dark"] .match-participant-team-name small,
+[data-theme="dark"] .match-participant-option small {
+  color: #a4b4c8;
+}
+
+[data-theme="dark"] .match-participant-option {
+  border-color: #344a64;
+  color: #edf4fb;
+  background: #192b43;
 }
 
 [data-theme="dark"] .goal-entry-card,
@@ -1317,6 +1449,16 @@ body {
   #wizard-step-1 .admin-form-grid > .match-extra-details {
     grid-column: 1;
     grid-row: auto;
+  }
+
+  #wizard-step-1 .admin-form-grid > .match-participants-fieldset {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 12px;
+  }
+
+  .match-participant-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .match-wizard-actions {

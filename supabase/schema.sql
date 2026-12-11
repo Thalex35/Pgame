@@ -59,10 +59,61 @@ create table if not exists public.match_events (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.match_participants (
+  match_id uuid not null references public.matches(id) on delete cascade,
+  player_id uuid not null references public.players(id),
+  created_at timestamptz not null default now(),
+  primary key (match_id, player_id)
+);
+
 create index if not exists players_team_idx on public.players(team_id);
 create index if not exists matches_played_at_idx on public.matches(played_at desc);
 create index if not exists match_events_match_idx on public.match_events(match_id);
 create index if not exists match_events_player_idx on public.match_events(player_id);
+create index if not exists match_participants_player_idx on public.match_participants(player_id);
+
+create or replace function public.validate_match_participant()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+declare
+  home_team uuid;
+  away_team uuid;
+  player_team uuid;
+begin
+  select m.home_team_id, m.away_team_id
+    into home_team, away_team
+    from public.matches m
+    where m.id = new.match_id;
+
+  if not found then
+    raise exception 'Match does not exist.';
+  end if;
+
+  select p.team_id
+    into player_team
+    from public.players p
+    where p.id = new.player_id;
+
+  if not found then
+    raise exception 'Player does not exist.';
+  end if;
+
+  if player_team not in (home_team, away_team) then
+    raise exception 'Player is not a match participant.';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists validate_match_participant on public.match_participants;
+create trigger validate_match_participant
+  before insert or update of match_id, player_id
+  on public.match_participants
+  for each row
+  execute function public.validate_match_participant();
 
 create or replace function public.is_approved_admin()
 returns boolean language sql stable security definer set search_path = public
@@ -109,6 +160,7 @@ alter table public.access_requests enable row level security;
 alter table public.players enable row level security;
 alter table public.matches enable row level security;
 alter table public.match_events enable row level security;
+alter table public.match_participants enable row level security;
 
 -- Public read access for website content. Draft matches remain private.
 drop policy if exists "Public can read teams" on public.teams;
@@ -131,6 +183,8 @@ drop policy if exists "Admins manage matches" on public.matches;
 create policy "Admins manage matches" on public.matches for all using (public.is_approved_admin()) with check (public.is_approved_admin());
 drop policy if exists "Admins manage match events" on public.match_events;
 create policy "Admins manage match events" on public.match_events for all using (public.is_approved_admin()) with check (public.is_approved_admin());
+drop policy if exists "Admins manage match participants" on public.match_participants;
+create policy "Admins manage match participants" on public.match_participants for all using (public.is_approved_admin()) with check (public.is_approved_admin());
 
 -- A visitor may submit an access request. Only owner can read/manage requests.
 drop policy if exists "Anyone can request access" on public.access_requests;
@@ -148,6 +202,7 @@ grant usage on schema public to anon, authenticated;
 grant select on public.teams, public.players, public.matches, public.match_events to anon, authenticated;
 grant insert on public.access_requests to anon, authenticated;
 grant all on public.teams, public.players, public.matches, public.match_events to authenticated;
+grant select, insert, update, delete on public.match_participants to authenticated;
 grant select, insert, update, delete on public.access_requests, public.admin_users to authenticated;
 grant execute on function public.is_approved_admin() to anon, authenticated;
 grant execute on function public.is_owner() to anon, authenticated;
