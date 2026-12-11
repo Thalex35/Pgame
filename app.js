@@ -136,8 +136,9 @@
       throw new Error("Choisissez une image PNG, JPG ou WebP de 5 Mo maximum.");
     }
     const extension=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
-    const path=`${kind}/${id}/${Date.now()}.${extension}`;
-    const {error}=await supabase.storage.from("football-media").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:true});
+    const suffix=typeof window.crypto?.randomUUID==="function"?window.crypto.randomUUID():Math.random().toString(36).slice(2);
+    const path=`${kind}/${id}/${Date.now()}-${suffix}.${extension}`;
+    const {error}=await supabase.storage.from("football-media").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
     if(error)throw error;
     return supabase.storage.from("football-media").getPublicUrl(path).data.publicUrl;
   }
