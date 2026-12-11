@@ -96,7 +96,7 @@
   function teamBadgeMarkup(id,sizeClass=""){
     const {team,icon,logo,className,accent,text,tint,border}=teamIdentity(id);
     const logoImage=imageMarkup(logo,`${team?.name||"Équipe"} logo`,"team-badge-logo");
-    const fallback=icon?footballIcon(icon,"team-badge-icon"):"";
+    const fallback=footballIcon(icon||"shield","team-badge-icon");
     const symbol=`${fallback}${logoImage}`;
     const identityStyle=`--team-accent:${accent};--team-text:${text};--team-tint:${tint};--team-border:${border}`;
     return `<span class="team-badge ${esc(className)} ${esc(sizeClass)}" style="${identityStyle}" aria-label="${esc(team?.name||"Équipe")}">${symbol}</span>`;
@@ -664,6 +664,7 @@
     setSelectOptions($("#admin-player-team-filter"),'<option value="">Toutes les équipes</option>'+options);
     setSelectOptions($("#admin-match-team-filter"),'<option value="">Toutes les équipes</option>'+options);
     renderMatchParticipants();
+    renderWizardScoreboard();
   }
   function setSelectOptions(select,options){
     const previous=select.value;
@@ -885,19 +886,21 @@
     const form=$("#match-form");
     const homeId=form.elements.home_team.value,awayId=form.elements.away_team.value;
     const home=state.teams.find(team=>team.id===homeId),away=state.teams.find(team=>team.id===awayId);
+    const homeName=home?.name||form.elements.home_team.selectedOptions[0]?.textContent.trim()||"Première équipe";
+    const awayName=away?.name||form.elements.away_team.selectedOptions[0]?.textContent.trim()||"Deuxième équipe";
     const score=wizardScore();
-    $("#wizard-home-name").textContent=home?.name||"Première équipe";
-    $("#wizard-away-name").textContent=away?.name||"Deuxième équipe";
+    $("#wizard-home-name").textContent=homeName;
+    $("#wizard-away-name").textContent=awayName;
     applyTeamIdentity($("#wizard-home-name").parentElement,homeId);
     applyTeamIdentity($("#wizard-away-name").parentElement,awayId);
-    $("#wizard-home-badge").innerHTML=home?teamBadgeMarkup(homeId,"team-badge-large"):"";
-    $("#wizard-away-badge").innerHTML=away?teamBadgeMarkup(awayId,"team-badge-large"):"";
+    $("#wizard-home-badge").innerHTML=homeId?teamBadgeMarkup(homeId,"team-badge-large"):"";
+    $("#wizard-away-badge").innerHTML=awayId?teamBadgeMarkup(awayId,"team-badge-large"):"";
     renderSelectedTeamBadge(form.elements.home_team,"home");
     renderSelectedTeamBadge(form.elements.away_team,"away");
-    $("#score-home-label").textContent=home?.name||"Première équipe";
-    $("#score-away-label").textContent=away?.name||"Deuxième équipe";
+    $("#score-home-label").textContent=homeName;
+    $("#score-away-label").textContent=awayName;
     $("#wizard-score").textContent=score.every(Number.isFinite)?`${score[0]} : ${score[1]}`:"— : —";
-    const result=!score.every(Number.isInteger)?"Score à compléter":score[0]===score[1]?"Match nul":score[0]>score[1]?`${home?.name||"Première équipe"} gagne`:`${away?.name||"Deuxième équipe"} gagne`;
+    const result=!score.every(Number.isInteger)?"Score à compléter":score[0]===score[1]?"Match nul":score[0]>score[1]?`${homeName} gagne`:`${awayName} gagne`;
     $("#wizard-result").textContent=state.currentMatch?.status==="published"?"Publié":result;
     $("#score-result").textContent=result;
   }
@@ -1245,6 +1248,10 @@
     $("#player-create-open").addEventListener("click",()=>openPlayerForm());
     $("#new-match-button").addEventListener("click",()=>{
       if($("#match-form").elements.id.value&&!confirm("Abandonner les modifications non enregistrées de ce brouillon ?"))return;
+      resetMatchForm();
+    });
+    $("#cancel-match").addEventListener("click",()=>{
+      if(!confirm("Annuler cette saisie ? Les modifications non enregistrées seront perdues. Le brouillon déjà enregistré sera conservé."))return;
       resetMatchForm();
     });
     $("#team-form").addEventListener("submit",saveTeam);
