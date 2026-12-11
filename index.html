@@ -9,12 +9,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin.css?v=match-detail-20261210">
   <link rel="stylesheet" href="design-system.css">
-  <link rel="stylesheet" href="football-redesign.css?v=team-identities-20261210">
+  <link rel="stylesheet" href="football-redesign.css?v=match-summary-clarity-20261210">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=team-identities-20261210"></script>
+  <script defer src="app.js?v=match-detail-20261210"></script>
 </head>
 <body>
   <header class="site-header">
@@ -207,11 +207,11 @@
         </section>
 
         <section id="admin-page-history" class="admin-page hidden">
-          <div class="admin-page-intro"><div><span class="eyebrow">RÉSULTATS ET BROUILLONS</span><h1>Historique des matchs</h1><p>Filtrez les matchs publiés et reprenez les brouillons.</p></div></div>
-          <div class="admin-page-toolbar"><span>Créez un brouillon ou consultez les résultats précédents</span><button class="btn btn-primary" data-admin-page="record">＋ Enregistrer un match</button></div>
+          <div id="admin-history-header" class="admin-page-intro"><div><span class="eyebrow">RÉSULTATS ET BROUILLONS</span><h1>Historique des matchs</h1><p>Filtrez les matchs publiés et reprenez les brouillons.</p></div></div>
+          <div id="admin-history-toolbar" class="admin-page-toolbar"><span>Créez un brouillon ou consultez les résultats précédents</span><button class="btn btn-primary" data-admin-page="record">＋ Enregistrer un match</button></div>
           <section id="admin-history-directory" class="admin-card">
             <div class="admin-filter-bar"><label>Équipe<select id="admin-match-team-filter"><option value="">Toutes les équipes</option></select></label><label>Statut<select id="admin-match-status-filter"><option value="">Tous les statuts</option><option value="published">Publié</option><option value="draft">Brouillon</option></select></label><label>À partir du<input id="admin-match-date-from" type="date"></label><label>Jusqu'au<input id="admin-match-date-to" type="date"></label></div>
-            <div class="admin-table-wrap"><table><thead><tr><th>Date</th><th>Rencontre</th><th>Score</th><th>Statut</th><th></th></tr></thead><tbody id="admin-match-history-list"></tbody></table></div>
+            <div class="admin-table-wrap"><table><thead><tr><th>Date</th><th>Rencontre</th><th>Score</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="admin-match-history-list"></tbody></table></div>
           </section>
           <section id="admin-history-detail" class="admin-card hidden"></section>
         </section>
@@ -375,16 +375,6 @@
           <form id="access-form" class="form-stack"><label>Votre e-mail<input name="email" type="email" required></label><button class="btn btn-outline" type="submit">Demander l'accès</button><p id="access-message" class="form-message"></p></form>
         </div>
 
-        <div id="match-delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="match-delete-title">
-          <div class="modal-backdrop" data-close-match-delete></div>
-          <div class="modal-card delete-match-card">
-            <span class="delete-match-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#trash-2"></use></svg></span>
-            <h2 id="match-delete-title">Supprimer ce match ?</h2>
-            <p>Cette action supprimera définitivement le match et ses événements associés. Cette opération est irréversible.</p>
-            <div class="delete-match-actions"><button type="button" class="btn btn-outline" data-close-match-delete>Annuler</button><button id="confirm-match-delete" type="button" class="btn btn-danger">Supprimer définitivement</button></div>
-          </div>
-        </div>
-
         <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
           <div class="modal-backdrop" data-close-install></div>
           <div class="modal-card install-modal-card">
@@ -397,6 +387,24 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="match-delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="match-delete-title">
+    <div class="modal-backdrop" data-close-match-delete></div>
+    <div class="modal-card delete-match-card">
+      <span class="delete-match-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#trash-2"></use></svg></span>
+      <h2 id="match-delete-title">Supprimer ce match ?</h2>
+      <p>Cette action supprimera définitivement le match et ses événements associés. Cette opération est irréversible.</p>
+      <div class="delete-match-actions"><button type="button" class="btn btn-outline" data-close-match-delete>Annuler</button><button id="confirm-match-delete" type="button" class="btn btn-danger">Supprimer définitivement</button></div>
+    </div>
+  </div>
+  <div id="match-edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="match-edit-title">
+    <div class="modal-backdrop" data-close-match-edit></div>
+    <div class="modal-card">
+      <h2 id="match-edit-title">Modifier un match publié ?</h2>
+      <p>Le match sera temporairement retiré des résultats publics. Vous pourrez le republier après vos modifications.</p>
+      <div class="delete-match-actions"><button type="button" class="btn btn-outline" data-close-match-edit>Annuler</button><button id="confirm-match-edit" type="button" class="btn btn-primary">Continuer</button></div>
     </div>
   </div>
 
