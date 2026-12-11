@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css?v=match-detail-20261210">
   <link rel="stylesheet" href="design-system.css">
-  <link rel="stylesheet" href="football-redesign.css?v=match-summary-clarity-20261210">
+  <link rel="stylesheet" href="football-redesign.css?v=football-icons-20261210">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=match-detail-20261210"></script>
+  <script defer src="app.js?v=football-icons-20261210"></script>
 </head>
 <body>
   <header class="site-header">
@@ -53,10 +53,10 @@
         <span id="last-updated" class="muted small"></span>
       </section>
       <section class="stats-grid" id="overview-stats">
-        <article class="stat-card"><span class="stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#activity"></use></svg></span><span class="stat-label">Matchs publiés</span><strong id="stat-matches">—</strong></article>
-        <article class="stat-card"><span class="stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#goal"></use></svg></span><span class="stat-label">Buts marqués</span><strong id="stat-goals">—</strong></article>
-        <article class="stat-card"><span class="stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#target"></use></svg></span><span class="stat-label">Passes décisives</span><strong id="stat-assists">—</strong></article>
-        <article class="stat-card"><span class="stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#users-round"></use></svg></span><span class="stat-label">Joueurs actifs</span><strong id="stat-players">—</strong></article>
+        <article class="stat-card"><span class="stat-icon"><span class="football-icon" aria-hidden="true">&#x26BD;</span></span><span class="stat-label">Matchs publiés</span><strong id="stat-matches">—</strong></article>
+        <article class="stat-card"><span class="stat-icon"><span class="football-icon" aria-hidden="true">&#x26BD;</span></span><span class="stat-label">Buts marqués</span><strong id="stat-goals">—</strong></article>
+        <article class="stat-card"><span class="stat-icon"><span class="football-icon" aria-hidden="true">&#x1F3AF;</span></span><span class="stat-label">Passes décisives</span><strong id="stat-assists">—</strong></article>
+        <article class="stat-card"><span class="stat-icon"><span class="football-icon" aria-hidden="true">&#x1F465;</span></span><span class="stat-label">Joueurs actifs</span><strong id="stat-players">—</strong></article>
       </section>
 
       <div class="content-grid">
@@ -65,7 +65,7 @@
           <div id="recent-matches" class="match-list"><div class="empty-state">Chargement des matchs…</div></div>
         </section>
         <aside class="panel top-player-panel">
-          <div class="panel-heading"><div><span class="eyebrow">JOUEURS EN FORME</span><h3>Meilleurs joueurs</h3></div><svg class="lucide-icon admin-heading-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#trophy"></use></svg></div>
+          <div class="panel-heading"><div><span class="eyebrow">JOUEURS EN FORME</span><h3>Meilleurs joueurs</h3></div><span class="football-icon admin-heading-icon" aria-hidden="true">&#x1F3C6;</span></div>
           <div id="top-players" class="leader-list"><div class="empty-state">Chargement…</div></div>
           <button class="text-btn full-width" data-go="rankings">Voir le classement complet →</button>
         </aside>
@@ -155,17 +155,17 @@
           <div class="admin-page-intro"><div><span class="eyebrow">VUE D'ENSEMBLE</span><h1>Tableau de bord</h1><p>Un aperçu de l'activité réelle de Football Pisale.</p></div></div>
           <div class="admin-page-toolbar"><span>Prêt à documenter une nouvelle rencontre ?</span><button class="btn btn-primary" data-admin-page="record">＋ Enregistrer un match</button></div>
           <div class="admin-stats-grid">
-            <article class="admin-stat-card"><span class="admin-stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#activity"></use></svg></span><div><span>Matchs publiés</span><strong id="admin-stat-matches">—</strong></div><small>Données publiées</small></article>
-            <article class="admin-stat-card"><span class="admin-stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#shield"></use></svg></span><div><span>Équipes</span><strong id="admin-stat-teams">—</strong></div><small>Équipes enregistrées</small></article>
-            <article class="admin-stat-card"><span class="admin-stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#users-round"></use></svg></span><div><span>Joueurs actifs</span><strong id="admin-stat-players">—</strong></div><small>Effectifs actuels</small></article>
-            <article class="admin-stat-card"><span class="admin-stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#goal"></use></svg></span><div><span>Buts marqués</span><strong id="admin-stat-goals">—</strong></div><small>Matchs publiés</small></article>
-            <article class="admin-stat-card"><span class="admin-stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#download"></use></svg></span><div><span>Installations confirmées</span><strong id="admin-stat-install-total">—</strong></div><small>Depuis le début</small></article>
-            <article class="admin-stat-card"><span class="admin-stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#calendar-days"></use></svg></span><div><span>Installations / 7 jours</span><strong id="admin-stat-install-7d">—</strong></div><small>Confirmées</small></article>
-            <article class="admin-stat-card"><span class="admin-stat-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#calendar-range"></use></svg></span><div><span>Installations / 30 jours</span><strong id="admin-stat-install-30d">—</strong></div><small>Confirmées</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon"><span class="football-icon" aria-hidden="true">&#x26BD;</span></span><div><span>Matchs publiés</span><strong id="admin-stat-matches">—</strong></div><small>Données publiées</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon"><span class="football-icon" aria-hidden="true">&#x1F6E1;&#xFE0F;</span></span><div><span>Équipes</span><strong id="admin-stat-teams">—</strong></div><small>Équipes enregistrées</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon"><span class="football-icon" aria-hidden="true">&#x1F465;</span></span><div><span>Joueurs actifs</span><strong id="admin-stat-players">—</strong></div><small>Effectifs actuels</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon"><span class="football-icon" aria-hidden="true">&#x26BD;</span></span><div><span>Buts marqués</span><strong id="admin-stat-goals">—</strong></div><small>Matchs publiés</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon"><span class="football-icon" aria-hidden="true">&#x2B07;&#xFE0F;</span></span><div><span>Installations confirmées</span><strong id="admin-stat-install-total">—</strong></div><small>Depuis le début</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon"><span class="football-icon" aria-hidden="true">&#x1F4C5;</span></span><div><span>Installations / 7 jours</span><strong id="admin-stat-install-7d">—</strong></div><small>Confirmées</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon"><span class="football-icon" aria-hidden="true">&#x1F5D3;&#xFE0F;</span></span><div><span>Installations / 30 jours</span><strong id="admin-stat-install-30d">—</strong></div><small>Confirmées</small></article>
           </div>
           <div class="admin-dashboard-grid">
             <section class="admin-card admin-card-wide"><div class="admin-card-heading"><div><span class="eyebrow">RÉSULTATS</span><h2>Matchs récents</h2></div><button class="text-btn" data-admin-page="history">Tout l'historique →</button></div><div id="admin-recent-matches" class="admin-record-list"></div></section>
-            <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">PERFORMANCE</span><h2>Meilleurs joueurs</h2></div><svg class="lucide-icon admin-heading-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#trophy"></use></svg></div><div id="admin-top-performers" class="admin-chart-list"></div><p class="table-note">Points calculés à partir des matchs publiés uniquement.</p></section>
+            <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">PERFORMANCE</span><h2>Meilleurs joueurs</h2></div><span class="football-icon admin-heading-icon" aria-hidden="true">&#x1F3C6;</span></div><div id="admin-top-performers" class="admin-chart-list"></div><p class="table-note">Points calculés à partir des matchs publiés uniquement.</p></section>
             <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">CALENDRIER</span><h2>À venir</h2></div></div><div id="admin-upcoming" class="empty-state">Aucun calendrier de matchs à venir n'est enregistré.</div></section>
             <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">ACTIVITÉ</span><h2>État des matchs</h2></div></div><div id="admin-activity-list" class="admin-record-list"></div></section>
           </div>
@@ -174,7 +174,7 @@
         <section id="admin-page-teams" class="admin-page admin-teams-page hidden">
           <div id="admin-team-directory-header">
             <div class="admin-page-intro admin-teams-intro"><div><span class="eyebrow">CLUBS ET EFFECTIFS</span><h1>Équipes</h1><p>Consultez les effectifs et les matchs de chaque équipe.</p></div></div>
-            <div class="admin-page-toolbar teams-toolbar"><span>Gestion des identités et des effectifs</span><button id="team-create-open" class="btn btn-primary"><svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="assets/lucide-icons.svg#plus"></use></svg> Ajouter une équipe</button></div>
+            <div class="admin-page-toolbar teams-toolbar"><span>Gestion des identités et des effectifs</span><button id="team-create-open" class="btn btn-primary"><span class="football-icon" aria-hidden="true">+</span> Ajouter une équipe</button></div>
           </div>
           <form id="team-form" class="admin-card admin-form hidden">
             <input name="id" type="hidden">
@@ -184,7 +184,7 @@
           </form>
           <div id="admin-team-directory-list">
             <div class="admin-card team-directory-tools">
-              <label class="team-search-control"><svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="assets/lucide-icons.svg#search"></use></svg><span class="visually-hidden">Rechercher une équipe</span><input id="admin-team-search" type="search" placeholder="Rechercher une équipe…"></label>
+              <label class="team-search-control"><span class="football-icon" aria-hidden="true">&#x1F50D;</span><span class="visually-hidden">Rechercher une équipe</span><input id="admin-team-search" type="search" placeholder="Rechercher une équipe…"></label>
               <span id="admin-team-result-count" class="team-directory-count"></span>
             </div>
             <div id="admin-team-directory" class="admin-team-grid" aria-live="polite"><div class="empty-state" role="status">Chargement des équipes…</div></div>
@@ -199,7 +199,7 @@
           </div>
           <section id="admin-player-directory" class="player-directory">
             <div id="admin-player-stats" class="admin-stats-grid player-directory-stats"></div>
-            <div class="admin-card player-directory-controls"><label class="player-search-control"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#search"></use></svg><span class="visually-hidden">Rechercher un joueur</span><input id="admin-player-search" type="search" placeholder="Rechercher un joueur…"></label><label>Filtrer par équipe<select id="admin-player-team-filter"><option value="">Toutes les équipes</option></select></label><label>Statut<select id="admin-player-status-filter"><option value="">Tous les statuts</option><option value="active">Actifs</option><option value="inactive">Inactifs</option></select></label></div>
+            <div class="admin-card player-directory-controls"><label class="player-search-control"><span class="football-icon" aria-hidden="true">&#x1F50D;</span><span class="visually-hidden">Rechercher un joueur</span><input id="admin-player-search" type="search" placeholder="Rechercher un joueur…"></label><label>Filtrer par équipe<select id="admin-player-team-filter"><option value="">Toutes les équipes</option></select></label><label>Statut<select id="admin-player-status-filter"><option value="">Tous les statuts</option><option value="active">Actifs</option><option value="inactive">Inactifs</option></select></label></div>
             <p id="admin-player-result-count" class="player-directory-result-count"></p>
             <div id="admin-player-list" class="player-directory-grid"></div>
           </section>
@@ -311,7 +311,7 @@
         <input name="id" type="hidden">
         <input name="remove_photo" type="hidden" value="false">
         <header class="player-modal-header">
-          <span class="player-modal-icon"><svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="assets/lucide-icons.svg#users-round"></use></svg></span>
+          <span class="player-modal-icon"><span class="football-icon" aria-hidden="true">&#x1F465;</span></span>
           <div><h2 id="player-form-title">Ajouter un joueur</h2><p id="player-form-description">Enregistrez un nouveau joueur dans l'équipe.</p></div>
           <button type="button" class="player-modal-close" data-close-player-form aria-label="Fermer">×</button>
         </header>
@@ -334,7 +334,7 @@
             <span class="player-modal-field-label">Photo du joueur <span>(optionnel)</span></span>
             <input id="player-photo-input" name="photo_file" type="file" accept="image/png,image/jpeg,image/webp">
             <label id="player-photo-dropzone" class="player-photo-dropzone" for="player-photo-input">
-              <svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="assets/lucide-icons.svg#image"></use></svg>
+              <span class="football-icon" aria-hidden="true">&#x1F5BC;&#xFE0F;</span>
               <strong>Choisir une photo</strong><small>PNG, JPG ou WebP · 5 Mo maximum</small>
             </label>
             <div id="player-photo-preview" class="player-photo-preview hidden">
@@ -352,7 +352,7 @@
         </div>
         <div class="player-modal-footer">
           <p id="player-message" class="form-message" role="status"></p>
-          <div><button type="button" class="btn btn-outline" data-close-player-form>Annuler</button><button type="submit" class="btn btn-primary player-modal-save"><svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="assets/lucide-icons.svg#save"></use></svg><span>Enregistrer le joueur</span></button></div>
+          <div><button type="button" class="btn btn-outline" data-close-player-form>Annuler</button><button type="submit" class="btn btn-primary player-modal-save"><span class="football-icon" aria-hidden="true">&#x1F4BE;</span><span>Enregistrer le joueur</span></button></div>
         </div>
       </form>
     </div>
@@ -393,7 +393,7 @@
   <div id="match-delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="match-delete-title">
     <div class="modal-backdrop" data-close-match-delete></div>
     <div class="modal-card delete-match-card">
-      <span class="delete-match-icon"><svg class="lucide-icon" aria-hidden="true"><use href="assets/lucide-icons.svg#trash-2"></use></svg></span>
+      <span class="delete-match-icon"><span class="football-icon" aria-hidden="true">&#x1F5D1;&#xFE0F;</span></span>
       <h2 id="match-delete-title">Supprimer ce match ?</h2>
       <p>Cette action supprimera définitivement le match et ses événements associés. Cette opération est irréversible.</p>
       <div class="delete-match-actions"><button type="button" class="btn btn-outline" data-close-match-delete>Annuler</button><button id="confirm-match-delete" type="button" class="btn btn-danger">Supprimer définitivement</button></div>

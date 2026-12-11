@@ -1598,15 +1598,19 @@ body {
   }
 }
 
-.lucide-icon {
-  display: inline-block;
+.football-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
   vertical-align: middle;
+  line-height: 1;
+  text-align: center;
 }
 
-.team-badge-icon.lucide-icon {
+.team-badge-icon.football-icon {
   width: 58%;
   height: 58%;
 }
@@ -1624,7 +1628,7 @@ body {
   gap: 6px;
 }
 
-.admin-event-title .lucide-icon {
+.admin-event-title .football-icon {
   width: 16px;
   height: 16px;
   color: #078b50;
@@ -1640,7 +1644,7 @@ body {
   clip-path: inset(50%);
 }
 
-.admin-stat-icon .lucide-icon {
+.admin-stat-icon .football-icon {
   width: 22px;
   height: 22px;
 }
@@ -1679,7 +1683,7 @@ body {
   position: relative;
 }
 
-.player-search-control > .lucide-icon {
+.player-search-control > .football-icon {
   position: absolute;
   top: 50%;
   left: 12px;
@@ -1817,7 +1821,7 @@ body {
   font-size: 10px;
 }
 
-.player-directory-card-actions .lucide-icon {
+.player-directory-card-actions .football-icon {
   width: 14px;
   height: 14px;
 }
@@ -1943,7 +1947,7 @@ body {
   font-weight: 700;
 }
 
-.player-profile-tags .lucide-icon {
+.player-profile-tags .football-icon {
   width: 15px;
   height: 15px;
 }
@@ -2002,7 +2006,7 @@ body {
   box-shadow: 0 4px 14px rgba(14, 35, 62, .04);
 }
 
-.player-profile-stat-card > .lucide-icon {
+.player-profile-stat-card > .football-icon {
   width: 34px;
   height: 34px;
   color: #087c49;
@@ -2046,7 +2050,7 @@ body {
   margin-bottom: 15px;
 }
 
-.player-profile-section-heading > .lucide-icon {
+.player-profile-section-heading > .football-icon {
   width: 20px;
   height: 20px;
   color: #078b50;
@@ -2129,7 +2133,7 @@ button.player-performance-row:hover {
   margin-top: 10px;
 }
 
-.player-history-toggle .lucide-icon {
+.player-history-toggle .football-icon {
   width: 15px;
   height: 15px;
 }
@@ -2183,7 +2187,7 @@ button.player-performance-row:hover {
   font-size: 11px;
 }
 
-.player-award-item > .lucide-icon {
+.player-award-item > .football-icon {
   width: 21px;
   height: 21px;
   color: #b58109;
@@ -2316,7 +2320,7 @@ button.player-performance-row:hover {
     padding: 10px;
   }
 
-  .player-profile-stat-card > .lucide-icon {
+  .player-profile-stat-card > .football-icon {
     width: 25px;
     height: 25px;
   }
@@ -2345,7 +2349,7 @@ button.player-performance-row:hover {
   gap: 7px;
 }
 
-.teams-toolbar .btn .lucide-icon {
+.teams-toolbar .btn .football-icon {
   width: 17px;
   height: 17px;
 }
@@ -2367,7 +2371,7 @@ button.player-performance-row:hover {
   color: #152b47;
 }
 
-.team-search-control > .lucide-icon {
+.team-search-control > .football-icon {
   width: 20px;
   height: 20px;
 }
@@ -2479,7 +2483,7 @@ button.player-performance-row:hover {
   text-align: center;
 }
 
-.team-directory-card-stats .lucide-icon {
+.team-directory-card-stats .football-icon {
   width: 16px;
   height: 16px;
 }
@@ -2510,8 +2514,8 @@ button.player-performance-row:hover {
   gap: 7px;
 }
 
-.team-directory-card-actions .lucide-icon,
-.admin-team-profile-actions .lucide-icon {
+.team-directory-card-actions .football-icon,
+.admin-team-profile-actions .football-icon {
   width: 16px;
   height: 16px;
 }
@@ -2535,7 +2539,7 @@ button.player-performance-row:hover {
   margin-bottom: 13px;
 }
 
-.team-profile-back .lucide-icon {
+.team-profile-back .football-icon {
   width: 16px;
   height: 16px;
 }
@@ -2663,7 +2667,7 @@ button.player-performance-row:hover {
   box-shadow: 0 4px 14px rgba(14, 35, 62, .035);
 }
 
-.team-overview-stat .lucide-icon {
+.team-overview-stat .football-icon {
   width: 26px;
   height: 26px;
   grid-row: span 2;
@@ -2681,15 +2685,15 @@ button.player-performance-row:hover {
   line-height: 1.25;
 }
 
-.team-overview-stat.red .lucide-icon {
+.team-overview-stat.red .football-icon {
   color: #d84c52;
 }
 
-.team-overview-stat.gold .lucide-icon {
+.team-overview-stat.gold .football-icon {
   color: #b88720;
 }
 
-.team-overview-stat.navy .lucide-icon {
+.team-overview-stat.navy .football-icon {
   color: #28608e;
 }
 
@@ -2725,7 +2729,7 @@ button.player-performance-row:hover {
   gap: 9px;
 }
 
-.team-profile-section-heading > div > .lucide-icon {
+.team-profile-section-heading > div > .football-icon {
   width: 29px;
   height: 29px;
   flex: 0 0 29px;
@@ -2759,7 +2763,7 @@ button.player-performance-row:hover {
   white-space: nowrap;
 }
 
-.team-profile-section-heading > .text-btn .lucide-icon {
+.team-profile-section-heading > .text-btn .football-icon {
   width: 14px;
   height: 14px;
 }
@@ -3019,7 +3023,7 @@ button.player-performance-row:hover {
   background: #193a2b;
 }
 
-[data-theme="dark"] .team-profile-section-heading > div > .lucide-icon {
+[data-theme="dark"] .team-profile-section-heading > div > .football-icon {
   color: #58d993;
   background: #193a2b;
 }
@@ -3233,7 +3237,7 @@ button.player-performance-row:hover {
   background: #e7f6ed;
 }
 
-.player-modal-icon .lucide-icon {
+.player-modal-icon .football-icon {
   width: 27px;
   height: 27px;
 }
@@ -3361,7 +3365,7 @@ button.player-performance-row:hover {
   background: #f5fbf7;
 }
 
-.player-photo-dropzone .lucide-icon {
+.player-photo-dropzone .football-icon {
   width: 26px;
   height: 26px;
   margin-bottom: 2px;
@@ -3496,7 +3500,7 @@ button.player-performance-row:hover {
   opacity: .7;
 }
 
-.player-modal-save .lucide-icon {
+.player-modal-save .football-icon {
   width: 17px;
   height: 17px;
 }
@@ -3541,7 +3545,7 @@ body.player-modal-open {
   background: #101f33;
 }
 
-[data-theme="dark"] .player-photo-dropzone .lucide-icon,
+[data-theme="dark"] .player-photo-dropzone .football-icon,
 [data-theme="dark"] .player-photo-preview .text-btn {
   color: #58d993;
 }
@@ -3575,7 +3579,7 @@ body.player-modal-open {
     border-radius: 12px;
   }
 
-  .player-modal-icon .lucide-icon {
+  .player-modal-icon .football-icon {
     width: 23px;
     height: 23px;
   }
@@ -3819,13 +3823,13 @@ body.player-modal-open {
 .team-card-main strong,
 .team-card-arrow,
 .team-directory-card-heading h2,
-.team-directory-card-stats .lucide-icon,
+.team-directory-card-stats .football-icon,
 .team-directory-card-stats strong {
   color:var(--team-text);
 }
 .team-card-stats strong,
 .team-profile-stats strong,
-.team-profile-stats .lucide-icon {
+.team-profile-stats .football-icon {
   color:var(--team-accent) !important;
 }
 .team-profile-hero,
@@ -3870,11 +3874,11 @@ body.player-modal-open {
 .player-profile-stat-card strong,
 .player-profile-name-row h2,
 .player-profile-team,
-.player-profile-section-heading .lucide-icon {
+.player-profile-section-heading .football-icon {
   color:var(--team-text);
 }
 .player-card-points,
-.player-profile-stat-card > .lucide-icon,
+.player-profile-stat-card > .football-icon,
 .player-profile-tags > span,
 .player-directory-card-meta > span,
 .player-position {
@@ -4212,6 +4216,13 @@ body.player-modal-open {
     grid-column: 2;
     justify-self: start;
   }
+}
+
+.player-of-match-copy .mvp-match-points {
+  margin-top: 4px;
+  color: var(--team-text);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 /* Give the score and match events clear visual hierarchy */
