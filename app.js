@@ -748,10 +748,19 @@
     if(state.role!=="owner")return;
     const [requests,admins]=await Promise.all([
       supabase.from("access_requests").select("*").eq("status","pending").order("created_at"),
-      supabase.from("admin_users").select("user_id,role,approved").order("role")
+      supabase.rpc("get_admin_accounts")
     ]);
     $("#access-requests").innerHTML=requests.error?'<p class="empty-state">Impossible de charger les demandes.</p>':(requests.data||[]).map(request=>`<div class="admin-record"><span><strong>${esc(request.email)}</strong><small>Demande du ${new Date(request.created_at).toLocaleDateString("fr-FR")}</small></span><button class="btn btn-primary btn-small" data-approve="${esc(request.id)}" data-email="${esc(request.email)}">Approuver</button></div>`).join("")||'<div class="empty-state">Aucune demande en attente.</div>';
-    $("#admin-user-list").innerHTML=admins.error?'<p class="empty-state">Impossible de charger les administrateurs.</p>':(admins.data||[]).filter(admin=>admin.approved).map(admin=>`<div class="admin-record"><span><strong>${admin.role==="owner"?"Propriétaire":"Administrateur"}</strong><small>${esc(admin.user_id)}${admin.user_id===state.user.id?" · Vous":""}</small></span>${admin.user_id===state.user.id?'<span class="status-pill published">Compte actuel</span>':`<button class="danger-btn" data-revoke-admin="${esc(admin.user_id)}">Révoquer</button>`}</div>`).join("")||'<div class="empty-state">Aucun administrateur autorisé.</div>';
+    $("#admin-user-list").innerHTML=admins.error?'<p class="empty-state">Impossible de charger les administrateurs.</p>':(admins.data||[]).map(admin=>{
+      const isOwner=admin.role==="owner";
+      const isCurrent=admin.user_id===state.user.id;
+      const status=admin.approved?'status-pill published':'status-pill draft';
+      const statusText=admin.approved?'Actif':'Suspendu';
+      const actions=isOwner||isCurrent
+        ?isCurrent?' <span class="status-pill published">Compte actuel</span>':''
+        :`<span class="admin-user-actions"><button class="btn btn-outline btn-small" data-set-admin-status="${esc(admin.user_id)}" data-approved="${admin.approved?"false":"true"}">${admin.approved?"Suspendre":"Réactiver"}</button><button class="danger-btn" data-delete-admin="${esc(admin.user_id)}">Supprimer</button></span>`;
+      return `<div class="admin-record"><span><strong>${esc(admin.email||"E-mail indisponible")}</strong><small>${isOwner?"Propriétaire":"Administrateur"} · ${esc(admin.user_id)}</small></span><span class="${status}">${statusText}</span>${actions}</div>`;
+    }).join("")||'<div class="empty-state">Aucun administrateur autorisé.</div>';
   }
   async function openAdminMatch(id,changePage=true){
     const match=state.adminMatches.find(item=>item.id===id);if(!match)return;
@@ -1037,8 +1046,8 @@
     $("#admin-theme-toggle").addEventListener("click",toggleTheme);
     $("#mobile-menu").addEventListener("click",()=>$(".main-nav").classList.toggle("open"));
     $$(".nav-link").forEach(b=>b.addEventListener("click",()=>navigatePublicView(b.dataset.view)));
-    $("#admin-open").addEventListener("click",()=>state.user&&state.role?showAdminPage("dashboard"):$("#admin-modal").classList.remove("hidden"));
-    $$("[data-close-modal]").forEach(b=>b.addEventListener("click",()=>$("#admin-modal").classList.add("hidden")));
+    $("#admin-open").addEventListener("click",()=>state.user&&state.role?showAdminPage("dashboard"):openAdminModal());
+    $$("[data-close-modal]").forEach(b=>b.addEventListener("click",closeAdminModal));
     $("#admin-sidebar-toggle").addEventListener("click",()=>{$("#admin-sidebar").classList.toggle("open");$("#admin-sidebar-backdrop").classList.toggle("hidden");});
     $("#admin-sidebar-backdrop").addEventListener("click",()=>{$("#admin-sidebar").classList.remove("open");$("#admin-sidebar-backdrop").classList.add("hidden");});
     $("#admin-back-to-site").addEventListener("click",showPublicSite);
@@ -1083,7 +1092,8 @@
       const chooseMvp=e.target.closest("[data-select-mvp]");if(chooseMvp){$("#mvp-player").value=chooseMvp.dataset.selectMvp;renderMatchReview();msg($("#publish-message"),"Sélection enregistrée dans le brouillon. Confirmez à l'étape suivante.","success");}
       const wizardStep=e.target.closest("[data-wizard-goto]");if(wizardStep)navigateWizardTo(Number(wizardStep.dataset.wizardGoto));
       const approve=e.target.closest("[data-approve]");if(approve)approveRequest(approve.dataset.approve,approve.dataset.email);
-      const revoke=e.target.closest("[data-revoke-admin]");if(revoke)revokeAdmin(revoke.dataset.revokeAdmin);
+      const statusButton=e.target.closest("[data-set-admin-status]");if(statusButton)setAdminStatus(statusButton.dataset.setAdminStatus,statusButton.dataset.approved==="true");
+      const deleteAdmin=e.target.closest("[data-delete-admin]");if(deleteAdmin)deleteAdminAccount(deleteAdmin.dataset.deleteAdmin);
       if(e.target.closest("[data-close-history-detail]")){showAdminHistoryDirectory();$("#admin-page-title").textContent="Historique des matchs";}
       if(e.target.closest("[data-close-team-form]"))$("#team-form").classList.add("hidden");
       if(e.target.closest("[data-close-player-form]"))closePlayerModal();
@@ -1176,7 +1186,7 @@
         });
       },0);
     });
-    if(requestedAdmin&&!state.user)$("#admin-modal").classList.remove("hidden");
+    if(requestedAdmin&&!state.user)openAdminModal();
     const params=new URLSearchParams(location.search);
     if(!params.has("admin")){
       const route=params.has("match")?"match":params.has("team")?"team":params.has("player")?"player":null;
@@ -1233,7 +1243,32 @@
       msg($("#login-message"),"Ce compte ne dispose pas d'un accès administrateur approuvé.","error");
     }
   }
-  async function requestAccess(e){e.preventDefault();const email=new FormData(e.currentTarget).get("email").trim().toLowerCase();const {error}=await supabase.from("access_requests").insert({email,status:"pending"});msg($("#access-message"),error?error.message:"Demande envoyée. Le propriétaire doit l'approuver.",error?"error":"success");}
+  function openAdminModal(){
+    $("#login-form").reset();
+    $("#access-form").reset();
+    msg($("#login-message"),"");
+    msg($("#access-message"),"");
+    $("#admin-modal").classList.remove("hidden");
+  }
+  function closeAdminModal(){
+    $("#login-form").reset();
+    $("#access-form").reset();
+    msg($("#login-message"),"");
+    msg($("#access-message"),"");
+    $("#admin-modal").classList.add("hidden");
+  }
+  async function requestAccess(e){
+    e.preventDefault();
+    const email=new FormData(e.currentTarget).get("email").trim().toLowerCase();
+    if(!email){msg($("#access-message"),"Saisissez une adresse e-mail.","error");return;}
+    const button=e.currentTarget.querySelector('button[type="submit"]');
+    button.disabled=true;
+    const {data,error}=await supabase.rpc("submit_admin_access_request",{requested_email:email});
+    button.disabled=false;
+    if(error){msg($("#access-message"),friendlyDbError(error),"error");return;}
+    if(data==="approved")msg($("#access-message"),"Cette adresse est déjà approuvée.","success");
+    else msg($("#access-message"),"Demande envoyée. Le propriétaire doit l'approuver.", "success");
+  }
   function openTeamForm(team=null){
     const form=$("#team-form");form.reset();form.elements.id.value=team?.id||"";
     form.elements.name.value=team?.name||"";form.elements.short_name.value=team?.short_name||"";
@@ -1469,7 +1504,7 @@
   }
   async function saveGoalDetails(){
     const match=state.currentMatch;if(!match)return false;
-    const entries=$$("[data-goal-entry]",$("#goal-entry-list")),goals=matchGoalEvents(match.id),[homeCount,awayCount]=wizardScore();
+    const entries=$$("[data-goal-entry]",$("#goal-entry-list")),[homeCount,awayCount]=wizardScore();
     const reloadGoalStep=async errorMessage=>{
       await loadAll();
       await openAdminMatch(match.id,false);
@@ -1494,37 +1529,13 @@
     });
     const invalid=desired.find(item=>item.error);
     if(invalid){msg($("#goal-message"),invalid.error,"error");return false;}
-    const keepByTeam=new Map([[match.home_team_id,0],[match.away_team_id,0]]);
+    const deleteResult=await supabase.from("match_events").delete().eq("match_id",match.id);
+    if(deleteResult.error)return reloadGoalStep(friendlyDbError(deleteResult.error));
     for(const entry of desired){
-      const goalId=entry.card.dataset.goalId;
-      let goal=goalId?goals.find(item=>item.id===goalId):null;
-      if(goal){
-        const {error}=await supabase.from("match_events").update({player_id:entry.scorerId,goal_type:entry.goalType}).eq("id",goal.id);
-        if(error)return reloadGoalStep(friendlyDbError(error));
-      }else{
-        const {data,error}=await supabase.from("match_events").insert({match_id:match.id,player_id:entry.scorerId,event_type:"goal",goal_type:entry.goalType}).select("id").single();
-        if(error)return reloadGoalStep(friendlyDbError(error));
-        goal={id:data.id,match_id:match.id,player_id:entry.scorerId,event_type:"goal",goal_type:entry.goalType};
-      }
-      keepByTeam.set(entry.teamId,(keepByTeam.get(entry.teamId)||0)+1);
-      const assist=assistsForGoal(goal);
+      const {data:goal,error}=await supabase.from("match_events").insert({match_id:match.id,player_id:entry.scorerId,event_type:"goal",goal_type:entry.goalType}).select("id").single();
+      if(error)return reloadGoalStep(friendlyDbError(error));
       if(entry.assistId){
-        if(assist){
-          const {error}=await supabase.from("match_events").update({player_id:entry.assistId,related_goal_id:goal.id}).eq("id",assist.id);
-          if(error)return reloadGoalStep(friendlyDbError(error));
-        }else{
-          const {error}=await supabase.from("match_events").insert({match_id:match.id,player_id:entry.assistId,event_type:"assist",related_goal_id:goal.id});
-          if(error)return reloadGoalStep(friendlyDbError(error));
-        }
-      }else if(assist){
-        const {error}=await supabase.from("match_events").delete().eq("id",assist.id);
-        if(error)return reloadGoalStep(friendlyDbError(error));
-      }
-    }
-    for(const teamId of [match.home_team_id,match.away_team_id]){
-      const teamGoals=goals.filter(goal=>state.adminPlayers.find(player=>player.id===goal.player_id)?.team_id===teamId);
-      for(const surplus of teamGoals.slice(keepByTeam.get(teamId)||0)){
-        const {error}=await supabase.from("match_events").delete().eq("id",surplus.id);
+        const {error}=await supabase.from("match_events").insert({match_id:match.id,player_id:entry.assistId,event_type:"assist",related_goal_id:goal.id});
         if(error)return reloadGoalStep(friendlyDbError(error));
       }
     }
@@ -1606,8 +1617,8 @@
       saved=!!state.currentMatch;
     }
     if(saved&&state.currentMatch){
-      toast("Brouillon enregistré. Vous pourrez le reprendre plus tard.");
-      msg($("#review-message"),"Brouillon enregistré. Les données restent privées jusqu'à publication.","success");
+      toast("Brouillon enregistré. Nouveau match prêt.");
+      resetMatchForm();
     }
   }
   async function publishMatch(){
@@ -1651,13 +1662,21 @@
     toast("Match publié. Votre lien permanent est prêt.");
   }
   async function approveRequest(id,email){const {data,error}=await supabase.rpc("approve_admin_request",{request_id:id,requested_email:email});if(error)toast(error.message);else{toast("Accès approuvé. L'utilisateur doit créer son compte avec cet e-mail.");await loadAccessRequests();}}
-  async function revokeAdmin(id){
+  async function setAdminStatus(id,approved){
     if(state.role!=="owner"||id===state.user?.id)return;
-    if(!confirm("Révoquer l'accès de cet administrateur ?"))return;
-    const {data,error}=await supabase.from("admin_users").update({approved:false}).eq("user_id",id).select("user_id").maybeSingle();
+    if(!confirm(approved?"Réactiver cet administrateur ?":"Suspendre cet administrateur ?"))return;
+    const {error}=await supabase.rpc("set_admin_account_status",{target_user_id:id,should_be_approved:approved});
     if(error){toast(friendlyDbError(error));return;}
-    if(!data){toast("Cet accès n'existe plus ou a déjà été révoqué.");return;}
-    toast("Accès administrateur révoqué.");await loadAccessRequests();
+    toast(approved?"Administrateur réactivé.":"Administrateur suspendu.");
+    await loadAccessRequests();
+  }
+  async function deleteAdminAccount(id){
+    if(state.role!=="owner"||id===state.user?.id)return;
+    if(!confirm("Supprimer définitivement ce compte administrateur ? Cette action supprime aussi son compte d'authentification."))return;
+    const {error}=await supabase.rpc("delete_admin_account",{target_user_id:id});
+    if(error){toast(friendlyDbError(error));return;}
+    toast("Compte administrateur supprimé.");
+    await loadAccessRequests();
   }
   window.addEventListener("popstate",()=>{
     const params=new URLSearchParams(location.search),adminPage=params.get("admin"),matchId=params.get("match");

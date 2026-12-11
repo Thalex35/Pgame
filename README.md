@@ -46,6 +46,8 @@ Connectez-vous ensuite dans le site avec ce compte.
 
 Les demandes d'accès envoyées depuis le site sont enregistrées dans `access_requests`. Le propriétaire peut approuver une demande depuis l'onglet **Accès**. Important : l'approbation autorise l'adresse e-mail, mais l'utilisateur doit aussi avoir un compte Supabase Auth créé avec cette adresse. Pour un premier MVP, créez/invitez les comptes depuis Supabase Auth.
 
+Après avoir exécuté `20261211100000_admin_access_management.sql`, le propriétaire voit l'e-mail et l'état de chaque administrateur approuvé ou suspendu. Il peut réactiver, suspendre ou supprimer définitivement un compte administrateur. La suppression passe par une fonction SQL sécurisée réservée au propriétaire.
+
 ## 4. Lancer en local
 
 Utilisez l'extension **Live Server** de VS Code ou un serveur statique local. N'ouvrez pas simplement `index.html` en `file://`, car le service worker et certaines fonctionnalités du navigateur nécessitent HTTP/HTTPS.
