@@ -1362,6 +1362,15 @@ th {
   white-space: nowrap;
 }
 
+.potm-points-breakdown {
+  display: block;
+  margin-top: 3px;
+  color: #77857a;
+  font: 500 9px Inter, sans-serif;
+  line-height: 1.4;
+  white-space: normal;
+}
+
 .match-review {
   display: grid;
   gap: 14px;
@@ -1441,7 +1450,8 @@ th {
 }
 
 .match-review-potential,
-.match-review-confirmed {
+.match-review-confirmed,
+.match-review-points {
   margin: 0;
   border-radius: 8px;
   padding: 11px;
@@ -1451,6 +1461,10 @@ th {
 }
 
 .match-review-confirmed strong {
+  color: #185b35;
+}
+
+.match-review-points strong {
   color: #185b35;
 }
 

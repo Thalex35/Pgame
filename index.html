@@ -134,8 +134,8 @@
     <section id="rankings-view" class="view">
       <div class="section-heading"><div><span class="eyebrow">STATISTIQUES INDIVIDUELLES</span><h2>Classement des joueurs</h2></div></div>
       <div class="panel table-wrap">
-        <table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes</th><th>Points POTM</th></tr></thead><tbody id="ranking-body"><tr><td colspan="6" class="empty-state">Chargement…</td></tr></tbody></table>
-        <p class="table-note">Les points suivent le barème défini par le propriétaire et sont plafonnés au maximum par joueur. Le titre de Joueur du match reste une décision de l'administrateur.</p>
+        <table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes</th><th>Points totaux</th></tr></thead><tbody id="ranking-body"><tr><td colspan="6" class="empty-state">Chargement…</td></tr></tbody></table>
+        <p class="table-note">Les points suivent le barème défini par le propriétaire et sont plafonnés au maximum par joueur. Le titre d'Homme du match reste une décision de l'administrateur.</p>
       </div>
     </section>
 
@@ -252,7 +252,7 @@
             <button type="button" data-wizard-goto="1" class="active"><span>1</span>Informations</button>
             <button type="button" data-wizard-goto="2"><span>2</span>Score final</button>
             <button type="button" data-wizard-goto="3"><span>3</span>Buts</button>
-            <button type="button" data-wizard-goto="4"><span>4</span>Joueur du match</button>
+            <button type="button" data-wizard-goto="4"><span>4</span>Homme du match</button>
             <button type="button" data-wizard-goto="5"><span>5</span>Vérification</button>
           </nav>
           <section class="match-wizard-scoreboard" aria-live="polite">
@@ -308,7 +308,7 @@
               <p id="goal-message" class="form-message" role="status"></p>
             </section>
             <section id="wizard-step-4" class="admin-card match-wizard-step hidden">
-              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 4</span><h2>Joueur du match</h2><p>Comparez les performances puis confirmez ou choisissez un autre joueur.</p></div></div>
+              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 4</span><h2>Homme du match</h2><p>Comparez les performances puis confirmez ou choisissez un autre joueur.</p></div></div>
               <div id="potm-ranking" class="potm-ranking"></div>
               <label class="mvp-select">Choix officiel (facultatif)<select id="mvp-player"><option value="">Aucun joueur sélectionné</option></select></label>
               <p id="mvp-suggestion" class="admin-mvp-suggestion"></p>
@@ -349,7 +349,7 @@
                   <label>But — coup franc<input name="free_kick_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>But — corner<input name="corner_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>Passe décisive<input name="assist_points" type="number" min="-1000" max="1000" step="0.1" required></label>
-                  <label>Joueur du match<input name="mvp_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>Homme du match<input name="mvp_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>Carton jaune<input name="yellow_card_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>Carton rouge<input name="red_card_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>Clean sheet<input name="clean_sheet_points" type="number" min="-1000" max="1000" step="0.1" required></label>
