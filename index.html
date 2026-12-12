@@ -135,7 +135,7 @@
       <div class="section-heading"><div><span class="eyebrow">STATISTIQUES INDIVIDUELLES</span><h2>Classement des joueurs</h2></div></div>
       <div class="panel table-wrap">
         <table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes</th><th>Points POTM</th></tr></thead><tbody id="ranking-body"><tr><td colspan="6" class="empty-state">Chargement…</td></tr></tbody></table>
-        <p class="table-note">Points indicatifs : 2 points par but et 1,5 point par passe décisive. Le titre de Joueur du match reste une décision de l'administrateur.</p>
+        <p class="table-note">Les points suivent le barème défini par le propriétaire et sont plafonnés au maximum par joueur. Le titre de Joueur du match reste une décision de l'administrateur.</p>
       </div>
     </section>
 
@@ -295,6 +295,15 @@
             <section id="wizard-step-3" class="admin-card match-wizard-step hidden">
               <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 3</span><h2>Détails des buts</h2><p>Un formulaire est créé pour chaque but du score saisi.</p></div><span id="goal-count-label" class="status-pill draft"></span></div>
               <div id="goal-entry-list" class="goal-entry-list"></div>
+              <section class="match-extra-events" aria-labelledby="extra-event-title">
+                <div class="admin-card-heading"><div><span class="eyebrow">ACTIONS COMPLÉMENTAIRES</span><h3 id="extra-event-title">Cartons et clean sheets</h3><p>Ajoutez les cartons reçus et les joueurs récompensés pour un clean sheet.</p></div></div>
+                <div class="admin-event-form">
+                  <label>Événement<select id="extra-event-type"><option value="yellow_card">Carton jaune</option><option value="red_card">Carton rouge</option><option value="clean_sheet">Clean sheet</option></select></label>
+                  <label>Joueur<select id="extra-event-player"><option value="">Choisir un joueur</option></select></label>
+                  <button id="add-match-extra-event" class="btn btn-outline btn-small" type="button">Ajouter</button>
+                </div>
+                <p id="extra-event-message" class="form-message" role="status"></p>
+              </section>
               <div class="goal-overview"><div class="admin-card-heading"><div><span class="eyebrow">RÉCAPITULATIF</span><h3>Événements enregistrés</h3></div></div><div id="current-events" class="admin-record-list"></div></div>
               <p id="goal-message" class="form-message" role="status"></p>
             </section>
@@ -329,12 +338,39 @@
         </section>
 
         <section id="admin-page-access" class="admin-page hidden">
-          <div class="admin-page-intro"><div><span class="eyebrow">SÉCURITÉ</span><h1>Gestion des accès</h1><p>Approuvez les demandes et gérez les administrateurs autorisés.</p></div></div>
+          <div class="admin-page-intro"><div><span class="eyebrow">SÉCURITÉ ET BARÈMES</span><h1>Gestion des accès</h1><p>Invitez des administrateurs et définissez les points attribués aux performances.</p></div></div>
           <div class="admin-dashboard-grid">
+            <section class="admin-card">
+              <div class="admin-card-heading"><div><span class="eyebrow">BARÈME DES POINTS</span><h2>Règles de notation</h2><p>Les points des classements et profils sont plafonnés au maximum par joueur.</p></div></div>
+              <form id="scoring-settings-form">
+                <div class="scoring-settings-grid">
+                  <label>But — jeu ouvert<input name="goal_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>But — penalty<input name="penalty_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>But — coup franc<input name="free_kick_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>But — corner<input name="corner_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>Passe décisive<input name="assist_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>Joueur du match<input name="mvp_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>Carton jaune<input name="yellow_card_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>Carton rouge<input name="red_card_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>Clean sheet<input name="clean_sheet_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>Maximum de points par joueur<input name="max_points" type="number" min="0" max="1000" step="0.1" required></label>
+                </div>
+                <div class="admin-form-actions"><button class="btn btn-primary" type="submit">Enregistrer le barème</button><p id="scoring-settings-message" class="form-message" role="status"></p></div>
+              </form>
+            </section>
+            <section class="admin-card">
+              <div class="admin-card-heading"><div><span class="eyebrow">INVITATION SÉCURISÉE</span><h2>Inviter un administrateur</h2><p>La personne recevra un lien pour créer son mot de passe.</p></div></div>
+              <form id="admin-invite-form" class="admin-invite-form">
+                <label>Adresse e-mail<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="nom@exemple.com"></label>
+                <div class="admin-invite-role"><span>Rôle attribué</span><strong>Administrateur</strong><small>Les invitations ne peuvent pas accorder le rôle propriétaire.</small></div>
+                <button class="btn btn-primary" type="submit">Envoyer l'invitation</button>
+                <p id="admin-invite-message" class="form-message" role="status"></p>
+              </form>
+            </section>
             <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">EN ATTENTE</span><h2>Demandes d'accès</h2></div></div><div id="access-requests" class="admin-record-list"></div></section>
             <section class="admin-card"><div class="admin-card-heading"><div><span class="eyebrow">AUTORISATIONS</span><h2>Administrateurs</h2></div></div><div id="admin-user-list" class="admin-record-list"></div></section>
           </div>
-          <p class="admin-note">Seul le propriétaire peut gérer les accès. Les comptes d'authentification doivent être créés dans Supabase Auth.</p>
+          <p class="admin-note">Seul le propriétaire peut modifier le barème et inviter des administrateurs. Les invitations sont envoyées par Supabase Auth.</p>
         </section>
       </main>
     </div>
@@ -410,7 +446,6 @@
         <div class="request-access"><strong>Pas encore autorisé ?</strong><p>Envoyez une demande d'accès. Le propriétaire devra l'approuver.</p>
           <form id="access-form" class="form-stack"><label>Votre e-mail<input name="email" type="email" required></label><button class="btn btn-outline" type="submit">Demander l'accès</button><p id="access-message" class="form-message"></p></form>
         </div>
-
         <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
           <div class="modal-backdrop" data-close-install></div>
           <div class="modal-card install-modal-card">
@@ -423,6 +458,17 @@
           </div>
         </div>
       </div>
+        <section id="invite-password-panel" class="hidden" aria-labelledby="invite-password-title">
+          <span class="eyebrow">INVITATION ADMINISTRATEUR</span><h2 id="invite-password-title">Créer votre mot de passe</h2>
+          <p class="muted">Choisissez un mot de passe pour terminer la création de votre compte.</p>
+          <form id="invite-password-form" class="form-stack">
+            <label>Nouveau mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <label>Confirmer le mot de passe<input name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required></label>
+            <button id="invite-password-submit" class="btn btn-primary" type="submit">Créer mon mot de passe</button>
+            <p id="invite-password-message" class="form-message" role="status"></p>
+            <button id="invite-back-to-login" class="text-btn" type="button">Retour à la connexion</button>
+          </form>
+        </section>
     </div>
   </div>
 
