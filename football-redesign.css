@@ -1278,6 +1278,10 @@ body {
     min-width: 0;
   }
 
+  .site-header .brand > span:not(.brand-mark) {
+    display: none;
+  }
+
   .site-header .brand-mark {
     width: 36px;
     height: 36px;
