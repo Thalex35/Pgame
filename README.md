@@ -4,9 +4,9 @@ Application web mobile-first pour suivre les matchs amicaux de **CLEETEAM** et *
 
 - Site public sans connexion : accueil football, annuaire des équipes et joueurs, profils, matchs publiés et détails partageables.
 - Administration protégée : tableau de bord dédié, gestion des équipes/joueurs/matchs, barème configurable, saisie des événements et invitations d'administrateurs.
-- Enregistrement des matchs guidé : informations, score, détails par but, classement POTM, révision et publication.
-- Barème configurable : buts selon leur type, passes, Joueur du match, cartons, clean sheets et plafond de points par joueur.
-- En cas d'égalité, l'administrateur choisit manuellement le Joueur du match.
+- Enregistrement des matchs guidé : informations, score, détails par but, suggestions d'Homme du match, révision et publication.
+- Barème configurable : buts selon leur type, passes, Homme du match, cartons, clean sheets et plafond de points par joueur.
+- En cas d'égalité, l'administrateur choisit manuellement l'Homme du match.
 - Identité visuelle football commune au site public et à l'administration : navigation bleu marine, accents terrain verts, illustration locale de stade, interface responsive et thèmes clair/sombre sélectionnables depuis les deux interfaces.
 - Stack volontairement simple : HTML, CSS, JavaScript natif, Supabase et Vercel.
 
@@ -75,7 +75,7 @@ Le projet utilise `config.js` pour les identifiants publics Supabase. Vous pouve
 1. L'administrateur crée un brouillon avec la date, les équipes distinctes et le lieu facultatif, puis coche les joueurs présents pour chaque équipe.
 2. Il saisit le score final. Le site génère exactement une fiche par but, avec joueurs de l'équipe concernée, type de but et passe facultative. Il peut aussi enregistrer les cartons et les joueurs récompensés pour un clean sheet.
 3. Le buteur ne peut pas s'assister lui-même; une passe liée doit être faite par un autre joueur de la même équipe.
-4. Les contributions utilisent le barème géré par le propriétaire; les égalités sont affichées et le choix officiel du Joueur du match reste manuel.
+4. Les contributions utilisent le barème géré par le propriétaire; les égalités sont affichées et le choix officiel de l'Homme du match reste manuel.
 5. L'administrateur vérifie le résumé et publie le match. Les statistiques publiques sont calculées depuis les événements publiés.
 6. Après publication, le site affiche le lien permanent et les actions Copier, WhatsApp et Voir le match.
 
@@ -91,7 +91,7 @@ Après connexion avec un compte approuvé, l'administrateur arrive directement d
 
 Les cartes et classements du tableau de bord sont calculés à partir des enregistrements Supabase. Les résultats et performances publiques excluent les brouillons. Le barème est lisible publiquement mais seul le propriétaire peut le modifier; les invitations ne peuvent attribuer que le rôle administrateur.
 
-Le schéma enregistre les présences dans `match_participants`; les présences publiées alimentent le nombre de matchs joués. Les buts, passes, cartons et clean sheets sont calculés depuis les événements. Le plafond de score s'applique au total de points affiché pour un joueur dans les classements et les profils. Un clean sheet ne peut être attribué qu'à un joueur d'une équipe qui n'a concédé aucun but. Le barème par défaut est 2 points par but en jeu ouvert ou sur penalty/coup franc, 1 pour un corner, 1,5 pour une passe et un clean sheet, 5 pour le Joueur du match, −1 pour un carton jaune, −2 pour un carton rouge, avec un maximum de 10 points. Les biographies d'équipe et un calendrier de rencontres à venir ne sont pas pris en charge.
+Le schéma enregistre les présences dans `match_participants`; les présences publiées alimentent le nombre de matchs joués. Les buts, passes, cartons et clean sheets sont calculés depuis les événements. Le plafond de score s'applique au total de points affiché pour un joueur dans les classements et les profils. Un clean sheet ne peut être attribué qu'à un joueur d'une équipe qui n'a concédé aucun but. Le barème par défaut est 2 points par but en jeu ouvert ou sur penalty/coup franc, 1 pour un corner, 1,5 pour une passe et un clean sheet, 5 pour l'Homme du match, −1 pour un carton jaune, −2 pour un carton rouge, avec un maximum de 10 points. Les biographies d'équipe et un calendrier de rencontres à venir ne sont pas pris en charge.
 
 ## Structure
 
