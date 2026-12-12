@@ -545,18 +545,19 @@ body {
   font-size: 10px;
 }
 
-.player-card-points {
+.player-card-goals {
   display: grid;
   justify-items: end;
   color: var(--green);
 }
 
-.player-card-points strong {
-  font: 800 16px Manrope, sans-serif;
+.player-card-goals strong {
+  font: 900 24px Manrope, sans-serif;
 }
 
-.player-card-points small {
+.player-card-goals small {
   font-size: 8px;
+  font-weight: 800;
 }
 
 .player-card-record {
@@ -564,10 +565,6 @@ body {
   margin-top: -6px;
   color: #3c6749;
   font-size: 9px;
-}
-
-.player-card-record span {
-  margin-left: 9px;
 }
 
 .public-search {
@@ -584,6 +581,16 @@ body {
   border-radius: 13px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.ranking-sort-control {
+  margin: 0 0 12px auto;
+}
+
+.ranking-goal-count strong {
+  color: var(--team-text, var(--green));
+  font-size: 17px;
+  font-weight: 900;
 }
 
 th {

@@ -6,6 +6,7 @@ Application web mobile-first pour suivre les matchs amicaux de **CLEETEAM** et *
 - Administration protégée : tableau de bord dédié, gestion des équipes/joueurs/matchs, barème configurable, saisie des événements et invitations d'administrateurs.
 - Enregistrement des matchs guidé : informations, score, détails par but, suggestions d'Homme du match, révision et publication.
 - Barème configurable : buts selon leur type, passes, Homme du match, cartons, clean sheets et plafond de points par joueur.
+- Classement des joueurs triable par nombre de buts ou de passes décisives; les cartes mettent les buts en évidence.
 - En cas d'égalité, l'administrateur choisit manuellement l'Homme du match.
 - Identité visuelle football commune au site public et à l'administration : navigation bleu marine, accents terrain verts, illustration locale de stade, interface responsive et thèmes clair/sombre sélectionnables depuis les deux interfaces.
 - Stack volontairement simple : HTML, CSS, JavaScript natif, Supabase et Vercel.
