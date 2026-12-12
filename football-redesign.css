@@ -17,17 +17,17 @@
 }
 
 [data-theme="dark"] {
-  --bg: #172432;
-  --surface: #202f40;
-  --surface-2: #2a3c50;
+  --bg: #1c2938;
+  --surface: #27394b;
+  --surface-2: #32485d;
   --text: #f4f7fb;
-  --muted: #b7c3d1;
-  --line: #3a4d62;
-  --navy: #132338;
-  --blue: #76d8a6;
-  --blue-soft: #2a483e;
-  --green: #76d8a6;
-  --shadow: 0 12px 30px rgba(0, 0, 0, .22);
+  --muted: #c1ccda;
+  --line: #4a6077;
+  --navy: #14283e;
+  --blue: #9ac0ff;
+  --blue-soft: #304861;
+  --green: #8bdfb0;
+  --shadow: 0 12px 30px rgba(0, 0, 0, .19);
   --match-cancel-color: #ffc2c9;
   --match-cancel-border: #9c6973;
   --match-cancel-surface: #3b303a;
@@ -1129,28 +1129,30 @@ body {
 }
 
 [data-theme="dark"] .admin-app {
-  --admin-ink: #f4f7fb;
-  --admin-muted: #b7c3d1;
-  --admin-line: #3a4d62;
-  --admin-surface: #202f40;
+  --admin-navy: var(--navy);
+  --admin-blue: var(--blue);
+  --admin-ink: var(--text);
+  --admin-muted: var(--muted);
+  --admin-line: var(--line);
+  --admin-surface: var(--surface);
   background: var(--bg);
   color: var(--text);
 }
 
 [data-theme="dark"] .admin-sidebar {
-  background: #132338;
+  background: var(--navy);
 }
 
 [data-theme="dark"] .admin-topbar,
 [data-theme="dark"] .match-wizard-actions {
-  border-color: #3a4d62;
-  background: rgba(32, 47, 64, .96);
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 [data-theme="dark"] .admin-theme-toggle {
-  border-color: #52677e;
+  border-color: var(--line);
   color: #ffe08a;
-  background: #2a3c50;
+  background: var(--surface-2);
 }
 
 [data-theme="dark"] .admin-breadcrumb span,
@@ -1168,48 +1170,48 @@ body {
 [data-theme="dark"] .team-profile-stats article strong,
 [data-theme="dark"] .player-card-points,
 [data-theme="dark"] .player-profile-hero a {
-  color: #76d8a6;
+  color: var(--green);
 }
 
 [data-theme="dark"] .admin-page-intro {
-  background-color: #24405b;
+  background-color: var(--surface-2);
 }
 
 [data-theme="dark"] .admin-stat-card,
 [data-theme="dark"] .admin-card,
 [data-theme="dark"] .admin-team-card,
 [data-theme="dark"] .match-wizard-step.admin-card {
-  border-color: #3a4d62;
-  background: #202f40;
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 [data-theme="dark"] .admin-app input,
 [data-theme="dark"] .admin-app select,
 [data-theme="dark"] .admin-app textarea,
 [data-theme="dark"] .wizard-score-inputs input {
-  border-color: #52677e;
-  color: #f4f7fb;
-  background: #2a3c50;
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--surface-2);
 }
 
 [data-theme="dark"] .match-wizard-progress {
-  background: rgba(23, 36, 50, .96);
+  background: rgba(28, 41, 56, .96);
 }
 
 [data-theme="dark"] .match-wizard-progress::before {
-  background: #52677e;
+  background: var(--line);
 }
 
 [data-theme="dark"] .match-wizard-progress button > span {
-  border-color: #172432;
+  border-color: var(--bg);
 }
 
 [data-theme="dark"] .match-wizard-step .admin-card-heading p {
-  color: #b7c3d1;
+  color: var(--muted);
 }
 
 [data-theme="dark"] #wizard-step-1 .match-participants-fieldset {
-  border-color: #3a4d62;
+  border-color: var(--line);
 }
 
 [data-theme="dark"] .match-participants-fieldset legend,
@@ -1220,20 +1222,20 @@ body {
 [data-theme="dark"] .match-participants-help,
 [data-theme="dark"] .match-participant-team-name small,
 [data-theme="dark"] .match-participant-option small {
-  color: #b7c3d1;
+  color: var(--muted);
 }
 
 [data-theme="dark"] .match-participant-option {
-  border-color: #52677e;
-  color: #f4f7fb;
-  background: #2a3c50;
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--surface-2);
 }
 
 [data-theme="dark"] .goal-entry-card,
 [data-theme="dark"] .goal-overview,
 [data-theme="dark"] .match-review {
-  border-color: #3a4d62;
-  background: #26384b;
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 @media (max-width: 1050px) {
@@ -4922,4 +4924,113 @@ body.public-site > .site-footer {
   .public-teams-view .public-team-card {
     transition: none;
   }
+}
+
+[data-theme="dark"] .admin-stat-card,
+[data-theme="dark"] .admin-card,
+[data-theme="dark"] .admin-team-card,
+[data-theme="dark"] .match-wizard-step.admin-card,
+[data-theme="dark"] .player-directory-card,
+[data-theme="dark"] .player-profile-stat-card,
+[data-theme="dark"] .player-recent-card,
+[data-theme="dark"] .player-about-card,
+[data-theme="dark"] .player-awards-card,
+[data-theme="dark"] .team-directory-tools,
+[data-theme="dark"] .team-directory-card,
+[data-theme="dark"] .team-overview-stat,
+[data-theme="dark"] .admin-team-profile-grid > .admin-card,
+[data-theme="dark"] .team-information-section,
+[data-theme="dark"] .player-modal-card {
+  border-color: var(--line);
+  background-color: var(--surface);
+}
+
+[data-theme="dark"] .admin-app input,
+[data-theme="dark"] .admin-app select,
+[data-theme="dark"] .admin-app textarea,
+[data-theme="dark"] .wizard-score-inputs input,
+[data-theme="dark"] .player-modal-field input,
+[data-theme="dark"] .player-modal-field select {
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+[data-theme="dark"] .player-performance-head,
+[data-theme="dark"] .team-information-section dl > div,
+[data-theme="dark"] .team-player-card:hover {
+  background: var(--surface-2);
+}
+
+[data-theme="dark"] .team-identity-blue {
+  --team-accent: #a9caff !important;
+  --team-text: #e6efff !important;
+  --team-tint: #2e435c !important;
+  --team-border: #718aa9 !important;
+}
+
+[data-theme="dark"] .team-identity-green {
+  --team-accent: #91e3b4 !important;
+  --team-text: #e0f6e8 !important;
+  --team-tint: #294638 !important;
+  --team-border: #668d73 !important;
+}
+
+[data-theme="dark"] .team-identity-neutral {
+  --team-accent: #d0d9e5 !important;
+  --team-text: #edf2f8 !important;
+  --team-tint: #35475b !important;
+  --team-border: #78889a !important;
+}
+
+[data-theme="dark"] .match-review-meta,
+[data-theme="dark"] .match-review-row {
+  color: var(--text);
+}
+
+[data-theme="dark"] .match-review h3,
+[data-theme="dark"] .match-review-row strong {
+  color: var(--text);
+}
+
+[data-theme="dark"] .match-review-row.heading {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+[data-theme="dark"] .match-review-potential,
+[data-theme="dark"] .match-review-confirmed {
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+[data-theme="dark"] .match-review-confirmed {
+  color: #d7f3e1;
+  background: #294638;
+}
+
+[data-theme="dark"] .match-review-confirmed strong {
+  color: #a3edbd;
+}
+
+[data-theme="dark"] .publish-success {
+  border-color: #537861;
+  color: var(--text);
+  background: #294638;
+}
+
+[data-theme="dark"] .publish-success-heading strong {
+  color: #c6f3d4;
+}
+
+[data-theme="dark"] .publish-success-heading small,
+[data-theme="dark"] .publish-success > label {
+  color: #c0d8c8;
+}
+
+[data-theme="dark"] .publish-link-row input {
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--surface-2);
 }
