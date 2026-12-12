@@ -134,8 +134,9 @@
     <section id="rankings-view" class="view">
       <div class="section-heading"><div><span class="eyebrow">STATISTIQUES INDIVIDUELLES</span><h2>Classement des joueurs</h2></div></div>
       <div class="panel table-wrap">
-        <table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes</th><th>Points totaux</th></tr></thead><tbody id="ranking-body"><tr><td colspan="6" class="empty-state">Chargement…</td></tr></tbody></table>
-        <p class="table-note">Les points suivent le barème défini par le propriétaire et sont plafonnés au maximum par joueur. Le titre d'Homme du match reste une décision de l'administrateur.</p>
+        <label class="public-search ranking-sort-control">Classer par<select id="ranking-sort"><option value="goals">Meilleurs buteurs</option><option value="assists">Meilleurs passeurs</option></select></label>
+        <table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes décisives</th></tr></thead><tbody id="ranking-body"><tr><td colspan="5" class="empty-state">Chargement…</td></tr></tbody></table>
+        <p class="table-note">Le classement se trie selon le nombre de buts ou de passes décisives.</p>
       </div>
     </section>
 

@@ -336,7 +336,7 @@
     $("#home-teams").innerHTML='<div class="empty-state">Configuration Supabase requise.</div>';
     $("#all-players").innerHTML='<div class="empty-state">Les joueurs apparaîtront ici.</div>';
     $("#top-players").innerHTML='<div class="empty-state">Aucune statistique disponible.</div>';
-    $("#ranking-body").innerHTML='<tr><td colspan="6" class="empty-state">Configuration Supabase requise.</td></tr>';
+    $("#ranking-body").innerHTML='<tr><td colspan="5" class="empty-state">Configuration Supabase requise.</td></tr>';
     ["stat-matches","stat-goals","stat-assists","stat-players"].forEach(id=>$("#"+id).textContent="—");
   }
   function aggregate(){
@@ -393,8 +393,17 @@
     const visible=state.players.filter(player=>player.active&&(!teamFilter||player.team_id===teamFilter)&&(!search||player.name.toLocaleLowerCase("fr").includes(search)||teamName(player.team_id).toLocaleLowerCase("fr").includes(search)));
     $("#all-players").innerHTML=visible.length?visible.map(player=>{
       const performance=stats.find(item=>item.id===player.id)||{goals:0,assists:0,mvp:0};
-      return `<button class="player-card public-player-card ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}" data-player="${esc(player.id)}">${playerAvatarMarkup(player)}<span class="player-card-copy"><strong>${esc(player.name)}</strong><small>${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(teamName(player.team_id))}${playerPositionLabel(player)?` · ${esc(playerPositionLabel(player))}`:""}${player.number!==null&&player.number!==undefined?" · #"+esc(player.number):""}</small></span><span class="player-card-points"><strong>${pointsFor(performance)}</strong><small>PTS</small></span><span class="player-card-record">${performance.goals} buts <span>${performance.assists} passes</span></span></button>`;
+      return `<button class="player-card public-player-card ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}" data-player="${esc(player.id)}">${playerAvatarMarkup(player)}<span class="player-card-copy"><strong>${esc(player.name)}</strong><small>${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(teamName(player.team_id))}${playerPositionLabel(player)?` · ${esc(playerPositionLabel(player))}`:""}${player.number!==null&&player.number!==undefined?" · #"+esc(player.number):""}</small></span><span class="player-card-goals"><strong>${performance.goals}</strong><small>BUTS</small></span><span class="player-card-record">${performance.assists} passe${performance.assists===1?"":"s"}</span></button>`;
     }).join(""):'<div class="empty-state">Aucun joueur ne correspond à cette recherche.</div>';
+  }
+  function renderRankings(stats=aggregate()){
+    const sortBy=$("#ranking-sort").value==="assists"?"assists":"goals";
+    const tieBreakBy=sortBy==="goals"?"assists":"goals";
+    const ranked=[...stats].sort((a,b)=>b[sortBy]-a[sortBy]||b[tieBreakBy]-a[tieBreakBy]||a.name.localeCompare(b.name,"fr"));
+    $("#ranking-body").innerHTML=ranked.length?ranked.map((player,index)=>{
+      const teamId=state.players.find(item=>item.id===player.id)?.team_id;
+      return `<tr class="${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><td>${index+1}</td><td><strong class="player-name">${esc(player.name)}</strong></td><td>${teamBadgeMarkup(teamId,"team-badge-small")} ${esc(player.team)}</td><td class="ranking-goal-count"><strong>${player.goals}</strong></td><td>${player.assists}</td></tr>`;
+    }).join(""):'<tr><td colspan="5" class="empty-state">Aucune statistique disponible.</td></tr>';
   }
   function renderPublic(){
     const stats=aggregate(), goals=stats.reduce((n,p)=>n+p.goals,0), assists=stats.reduce((n,p)=>n+p.assists,0);
@@ -415,7 +424,7 @@
       teamFilter.value=state.teams.some(team=>team.id===selected)?selected:"";
     }
     renderPlayerDirectory();
-    $("#ranking-body").innerHTML=stats.length?stats.map((p,i)=>{const teamId=state.players.find(player=>player.id===p.id)?.team_id;return `<tr class="${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><td>${i+1}</td><td><strong class="player-name">${esc(p.name)}</strong>${p.mvp?` <small>${p.mvp} Homme du match</small>`:""}</td><td>${teamBadgeMarkup(teamId,"team-badge-small")} ${esc(p.team)}</td><td>${p.goals}</td><td>${p.assists}</td><td><strong>${pointsFor(p).toFixed(1).replace(/\.0$/,"")}</strong></td></tr>`;}).join(""):'<tr><td colspan="6" class="empty-state">Aucune statistique disponible.</td></tr>';
+    renderRankings(stats);
   }
   function openMatch(id,pushHistory=true){
     sessionStorage.setItem("fp-viewed-match","true");
@@ -513,7 +522,7 @@
     const record=teamRecord(id);
     const stats=aggregate().filter(player=>state.players.find(item=>item.id===player.id)?.team_id===id);
     const matchRows=matches.map(match=>matchMarkup(match)).join("");
-    $("#team-detail").innerHTML=`<article class="team-profile-card ${teamIdentityClass(id)}" style="${teamIdentityStyle(id)}"><header class="team-profile-hero">${teamBadgeMarkup(id,"team-badge-xl")}<div><span class="eyebrow">ÉQUIPE</span><h1>${esc(team.name)}</h1><p>${esc(team.short_name||"Football Pisale")}</p></div></header><div class="team-profile-stats ${teamIdentityClass(id)}" style="${teamIdentityStyle(id)}"><article><strong>${roster.length}</strong><span>Joueurs actifs</span></article><article><strong>${record.matches}</strong><span>Matchs joués</span></article><article><strong>${record.wins}</strong><span>Victoires</span></article><article><strong>${record.draws}</strong><span>Nuls</span></article><article><strong>${record.losses}</strong><span>Défaites</span></article><article><strong>${record.goalsFor}</strong><span>Buts marqués</span></article><article><strong>${record.goalsAgainst}</strong><span>Buts encaissés</span></article></div><section class="profile-section"><div class="section-heading"><div><span class="eyebrow">L'EFFECTIF</span><h2>Joueurs</h2></div></div><div class="players-grid">${roster.length?roster.map(player=>{const performance=stats.find(item=>item.id===player.id)||{goals:0,assists:0};return `<button class="player-card public-player-card ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}" data-player="${esc(player.id)}">${playerAvatarMarkup(player)}<span class="player-card-copy"><strong>${esc(player.name)}</strong><small>${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(team.name)}${playerPositionLabel(player)?` · ${esc(playerPositionLabel(player))}`:""}${player.number!==null&&player.number!==undefined?" · #"+esc(player.number):""}</small></span><span class="player-card-points"><strong>${pointsFor(performance)}</strong><small>PTS</small></span><span class="player-card-record">${performance.goals} buts · ${performance.assists} passes</span></button>`;}).join(""):'<div class="empty-state">Aucun joueur actif dans cette équipe.</div>'}</div></section><section class="profile-section"><div class="section-heading"><div><span class="eyebrow">RÉSULTATS</span><h2>Matchs de l'équipe</h2></div></div><div class="public-match-grid">${matchRows||'<div class="empty-state">Aucun match publié.</div>'}</div></section></article>`;
+    $("#team-detail").innerHTML=`<article class="team-profile-card ${teamIdentityClass(id)}" style="${teamIdentityStyle(id)}"><header class="team-profile-hero">${teamBadgeMarkup(id,"team-badge-xl")}<div><span class="eyebrow">ÉQUIPE</span><h1>${esc(team.name)}</h1><p>${esc(team.short_name||"Football Pisale")}</p></div></header><div class="team-profile-stats ${teamIdentityClass(id)}" style="${teamIdentityStyle(id)}"><article><strong>${roster.length}</strong><span>Joueurs actifs</span></article><article><strong>${record.matches}</strong><span>Matchs joués</span></article><article><strong>${record.wins}</strong><span>Victoires</span></article><article><strong>${record.draws}</strong><span>Nuls</span></article><article><strong>${record.losses}</strong><span>Défaites</span></article><article><strong>${record.goalsFor}</strong><span>Buts marqués</span></article><article><strong>${record.goalsAgainst}</strong><span>Buts encaissés</span></article></div><section class="profile-section"><div class="section-heading"><div><span class="eyebrow">L'EFFECTIF</span><h2>Joueurs</h2></div></div><div class="players-grid">${roster.length?roster.map(player=>{const performance=stats.find(item=>item.id===player.id)||{goals:0,assists:0};return `<button class="player-card public-player-card ${teamIdentityClass(player.team_id)}" style="${teamIdentityStyle(player.team_id)}" data-player="${esc(player.id)}">${playerAvatarMarkup(player)}<span class="player-card-copy"><strong>${esc(player.name)}</strong><small>${teamBadgeMarkup(player.team_id,"team-badge-small")} ${esc(team.name)}${playerPositionLabel(player)?` · ${esc(playerPositionLabel(player))}`:""}${player.number!==null&&player.number!==undefined?" · #"+esc(player.number):""}</small></span><span class="player-card-goals"><strong>${performance.goals}</strong><small>BUTS</small></span><span class="player-card-record">${performance.assists} passe${performance.assists===1?"":"s"}</span></button>`;}).join(""):'<div class="empty-state">Aucun joueur actif dans cette équipe.</div>'}</div></section><section class="profile-section"><div class="section-heading"><div><span class="eyebrow">RÉSULTATS</span><h2>Matchs de l'équipe</h2></div></div><div class="public-match-grid">${matchRows||'<div class="empty-state">Aucun match publié.</div>'}</div></section></article>`;
     showView("team-detail");
     document.title=`${team.name} | Football Pisale`;
     $('meta[name="description"]').content=`Effectif, résultats et statistiques de ${team.name} sur Football Pisale.`;
@@ -1501,6 +1510,7 @@
     $("#admin-player-status-filter").addEventListener("change",renderAdminPlayers);
     $("#public-player-search").addEventListener("input",renderPlayerDirectory);
     $("#public-player-team-filter").addEventListener("change",renderPlayerDirectory);
+    $("#ranking-sort").addEventListener("change",()=>renderRankings());
     ["admin-match-team-filter","admin-match-status-filter","admin-match-date-from","admin-match-date-to"].forEach(id=>$("#"+id).addEventListener("change",renderAdminMatchHistory));
     $("#match-form").addEventListener("submit",event=>{
       if(state.wizardStep===1)createMatch(event);

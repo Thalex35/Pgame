@@ -287,7 +287,7 @@ body {
 }
 
 .team-profile-stats article strong,
-.player-card-points,
+.player-card-goals,
 .player-profile-hero a {
   color: #078b50;
 }
@@ -1183,7 +1183,7 @@ body {
 [data-theme="dark"] .match-wizard-progress button.complete,
 [data-theme="dark"] .wizard-result-message,
 [data-theme="dark"] .team-profile-stats article strong,
-[data-theme="dark"] .player-card-points,
+[data-theme="dark"] .player-card-goals,
 [data-theme="dark"] .player-profile-hero a {
   color: var(--green);
 }
@@ -4063,7 +4063,7 @@ body.player-modal-open {
 .player-profile-section-heading .football-icon {
   color:var(--team-text);
 }
-.player-card-points,
+.player-card-goals,
 .player-profile-stat-card > .football-icon,
 .player-profile-tags > span,
 .player-directory-card-meta > span,
