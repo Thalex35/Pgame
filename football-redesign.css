@@ -4986,8 +4986,20 @@ body.public-site > .site-footer {
   background: var(--surface-2);
 }
 
-[data-theme="dark"] .team-identity-blue,
-[data-theme="dark"] .team-identity-green,
+[data-theme="dark"] .team-identity-blue {
+  --team-accent: #28a5ff !important;
+  --team-text: #a9d8ff !important;
+  --team-tint: #071a2b !important;
+  --team-border: #168ff0 !important;
+}
+
+[data-theme="dark"] .team-identity-green {
+  --team-accent: #00e887 !important;
+  --team-text: #a4ffd0 !important;
+  --team-tint: #062014 !important;
+  --team-border: #00cf79 !important;
+}
+
 [data-theme="dark"] .team-identity-neutral {
   --team-accent: #d0d5da !important;
   --team-text: var(--text) !important;
@@ -5298,4 +5310,73 @@ body.public-site > .site-footer {
 [data-theme="dark"] textarea:focus {
   border-color: #13e88a;
   box-shadow: 0 0 0 3px rgba(0, 232, 138, .17), 0 0 16px rgba(0, 232, 138, .1);
+}
+
+[data-theme="dark"] .team-directory-card.team-identity-blue,
+[data-theme="dark"] .public-team-card.team-identity-blue,
+[data-theme="dark"] .player-directory-card.team-identity-blue,
+[data-theme="dark"] .player-profile-stat-card.team-identity-blue,
+[data-theme="dark"] .player-card.team-identity-blue,
+[data-theme="dark"] .team-overview-stats.team-identity-blue .team-overview-stat {
+  border-color: var(--team-border);
+  box-shadow: 0 0 0 1px rgba(40, 165, 255, .13), 0 0 18px rgba(28, 145, 255, .16);
+}
+
+[data-theme="dark"] .team-identity-blue .team-directory-card-stats,
+[data-theme="dark"] .team-identity-blue .player-directory-card-stats {
+  border-color: rgba(40, 165, 255, .48);
+}
+
+[data-theme="dark"] .team-identity-blue .team-directory-card-stats > span {
+  color: var(--team-accent);
+}
+
+[data-theme="dark"] .team-identity-blue .team-directory-card-heading h2,
+[data-theme="dark"] .team-identity-blue .team-card-main strong,
+[data-theme="dark"] .team-identity-blue .team-profile-hero h1,
+[data-theme="dark"] .team-identity-blue .admin-team-profile-identity h2 {
+  color: var(--team-text) !important;
+}
+
+[data-theme="dark"] .team-identity-blue .player-directory-card-identity > span,
+[data-theme="dark"] .team-identity-blue .player-card-copy > small,
+[data-theme="dark"] .team-identity-blue .team-player-card > span:not(.player-avatar),
+[data-theme="dark"] .team-identity-blue .match-team-link,
+[data-theme="dark"] .team-identity-blue .history-team-name {
+  color: var(--team-text);
+}
+
+[data-theme="dark"] .team-identity-blue .team-abbreviation {
+  border-color: var(--team-border);
+  color: var(--team-text);
+  background: var(--team-tint);
+}
+
+[data-theme="dark"] .team-identity-blue .team-profile-hero,
+[data-theme="dark"] .admin-team-profile-hero.team-identity-blue {
+  border-bottom-color: var(--team-accent);
+}
+
+[data-theme="dark"] .team-identity-blue .btn-outline,
+[data-theme="dark"] .team-identity-blue .btn-team-edit {
+  border-color: var(--team-border);
+  color: var(--team-text);
+  background: linear-gradient(135deg, #061627, #071e32);
+  box-shadow: 0 0 12px rgba(28, 145, 255, .13);
+}
+
+[data-theme="dark"] .team-identity-blue .btn-primary {
+  border-color: #42b2ff;
+  color: #fff;
+  background: linear-gradient(135deg, #087dce, #07549a);
+  box-shadow: 0 0 15px rgba(28, 145, 255, .24);
+}
+
+[data-theme="dark"] .team-identity-blue .btn-outline:hover,
+[data-theme="dark"] .team-identity-blue .btn-team-edit:hover,
+[data-theme="dark"] .team-identity-blue .btn-primary:hover {
+  border-color: #76c8ff;
+  color: #fff;
+  background: linear-gradient(135deg, #0b8fe8, #0864b3);
+  box-shadow: 0 0 20px rgba(40, 165, 255, .3);
 }
