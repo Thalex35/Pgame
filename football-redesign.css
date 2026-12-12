@@ -5380,3 +5380,36 @@ body.public-site > .site-footer {
   background: linear-gradient(135deg, #0b8fe8, #0864b3);
   box-shadow: 0 0 20px rgba(40, 165, 255, .3);
 }
+
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-profile-back {
+  border-color: var(--team-border);
+  color: var(--team-text);
+  background: linear-gradient(135deg, #061627, #071e32);
+  box-shadow: 0 0 13px rgba(28, 145, 255, .17);
+}
+
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-roster-section,
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-information-section {
+  border-color: var(--team-border);
+  box-shadow: 0 0 0 1px rgba(40, 165, 255, .13), 0 0 19px rgba(28, 145, 255, .16);
+}
+
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-information-section dl > div {
+  border: 1px solid rgba(40, 165, 255, .2);
+  background: #061827;
+}
+
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-roster-section .team-profile-section-heading .football-icon,
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-roster-section .team-profile-section-heading .eyebrow,
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-information-section .team-profile-section-heading .football-icon,
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-information-section .team-profile-section-heading .eyebrow,
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-player-card strong {
+  color: var(--team-text);
+}
+
+[data-theme="dark"] #admin-team-profile.team-identity-blue .team-player-avatar.team-identity-blue {
+  border-color: var(--team-border);
+  color: var(--team-accent);
+  background: var(--team-tint);
+  box-shadow: 0 0 13px rgba(28, 145, 255, .2);
+}

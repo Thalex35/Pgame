@@ -720,6 +720,7 @@
     const team=state.teams.find(item=>item.id===id);if(!team)return;
     state.currentTeamId=id;
     const profile=$("#admin-team-profile");
+    applyTeamIdentity(profile,id);
     const roster=state.adminPlayers.filter(player=>player.team_id===id);
     const publishedMatches=state.adminMatches.filter(match=>match.status==="published"&&(match.home_team_id===id||match.away_team_id===id)).sort((a,b)=>b.played_at.localeCompare(a.played_at));
     const record=teamRecord(id,state.adminMatches,state.adminEvents);
