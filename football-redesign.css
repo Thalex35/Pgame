@@ -17,17 +17,17 @@
 }
 
 [data-theme="dark"] {
-  --bg: #1c2938;
-  --surface: #27394b;
-  --surface-2: #32485d;
-  --text: #f4f7fb;
-  --muted: #c1ccda;
-  --line: #4a6077;
-  --navy: #14283e;
-  --blue: #9ac0ff;
-  --blue-soft: #304861;
-  --green: #8bdfb0;
-  --shadow: 0 12px 30px rgba(0, 0, 0, .19);
+  --bg: #12181e;
+  --surface: #1c242c;
+  --surface-2: #252f38;
+  --text: #f6f7f8;
+  --muted: #c0c7ce;
+  --line: #3a454f;
+  --navy: #10392d;
+  --blue: #72d99f;
+  --blue-soft: #20372b;
+  --green: #72d99f;
+  --shadow: 0 12px 30px rgba(0, 0, 0, .28);
   --match-cancel-color: #ffc2c9;
   --match-cancel-border: #9c6973;
   --match-cancel-surface: #3b303a;
@@ -1140,7 +1140,7 @@ body {
 }
 
 [data-theme="dark"] .admin-sidebar {
-  background: var(--navy);
+  background: linear-gradient(180deg, #124433 0%, #0d3328 100%);
 }
 
 [data-theme="dark"] .admin-topbar,
@@ -4962,25 +4962,134 @@ body.public-site > .site-footer {
   background: var(--surface-2);
 }
 
-[data-theme="dark"] .team-identity-blue {
-  --team-accent: #a9caff !important;
-  --team-text: #e6efff !important;
-  --team-tint: #2e435c !important;
-  --team-border: #718aa9 !important;
-}
-
-[data-theme="dark"] .team-identity-green {
-  --team-accent: #91e3b4 !important;
-  --team-text: #e0f6e8 !important;
-  --team-tint: #294638 !important;
-  --team-border: #668d73 !important;
-}
-
+[data-theme="dark"] .team-identity-blue,
+[data-theme="dark"] .team-identity-green,
 [data-theme="dark"] .team-identity-neutral {
-  --team-accent: #d0d9e5 !important;
-  --team-text: #edf2f8 !important;
-  --team-tint: #35475b !important;
-  --team-border: #78889a !important;
+  --team-accent: #d0d5da !important;
+  --team-text: var(--text) !important;
+  --team-tint: var(--surface-2) !important;
+  --team-border: var(--line) !important;
+}
+
+[data-theme="dark"] .site-header,
+[data-theme="dark"] .site-footer {
+  background: var(--navy);
+}
+
+[data-theme="dark"] .admin-sidebar-label {
+  color: #b8d9c7;
+}
+
+[data-theme="dark"] .admin-sidebar-nav button,
+[data-theme="dark"] .admin-side-secondary {
+  color: #edf6f0;
+}
+
+[data-theme="dark"] .admin-sidebar-nav button > span,
+[data-theme="dark"] .admin-side-secondary > span {
+  color: #c1e3cf;
+}
+
+[data-theme="dark"] .admin-sidebar-nav button.active {
+  color: #fff;
+  background: #168654;
+  box-shadow: inset 0 0 0 1px #56d393;
+}
+
+[data-theme="dark"] .admin-sidebar-nav button.active > span {
+  color: #fff;
+}
+
+[data-theme="dark"] .admin-brand strong em {
+  color: #8de2b1;
+}
+
+[data-theme="dark"] .admin-sidebar-account small {
+  color: #c4d9cc;
+}
+
+[data-theme="dark"] .admin-page-intro {
+  background-color: var(--surface);
+  background-image: linear-gradient(120deg, #1c242c, #252f38);
+}
+
+[data-theme="dark"] .admin-page-intro::after {
+  display: none;
+}
+
+[data-theme="dark"] .match-wizard-progress button {
+  color: var(--muted);
+}
+
+[data-theme="dark"] .match-wizard-progress button.active,
+[data-theme="dark"] .match-wizard-progress button.complete {
+  color: var(--text);
+}
+
+[data-theme="dark"] .match-wizard-progress button > span {
+  border-color: var(--bg);
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+[data-theme="dark"] .match-wizard-progress button.active > span,
+[data-theme="dark"] .match-wizard-progress button.complete > span {
+  color: #fff;
+  background: #168654;
+}
+
+[data-theme="dark"] .match-wizard-scoreboard,
+[data-theme="dark"] .match-review-score,
+[data-theme="dark"] .public-matches-view .match-scoreboard {
+  border-color: var(--line);
+  color: var(--text);
+  background: linear-gradient(120deg, #202a33, #29343d);
+}
+
+[data-theme="dark"] .match-wizard-scoreboard .match-status-pill {
+  color: var(--text);
+  background: #ffffff16;
+}
+
+[data-theme="dark"] .match-review-confirmed {
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+[data-theme="dark"] .match-review-confirmed strong,
+[data-theme="dark"] .public-teams-view .team-card-stats strong {
+  color: var(--text) !important;
+}
+
+[data-theme="dark"] .publish-success {
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--surface);
+}
+
+[data-theme="dark"] .publish-success-heading strong,
+[data-theme="dark"] .publish-success-heading small,
+[data-theme="dark"] .publish-success > label {
+  color: var(--text);
+}
+
+[data-theme="dark"] .public-directory-hero {
+  border-color: var(--line);
+  background: linear-gradient(120deg, #1b252e, #27343d);
+}
+
+[data-theme="dark"] .public-matches-view .match-card {
+  border-top-color: var(--line);
+}
+
+[data-theme="dark"] .team-abbreviation,
+[data-theme="dark"] .team-player-avatar,
+[data-theme="dark"] .team-profile-section-heading > div > .football-icon,
+[data-theme="dark"] .team-recent-match-score {
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--surface-2);
 }
 
 [data-theme="dark"] .match-review-meta,
