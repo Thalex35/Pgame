@@ -51,11 +51,30 @@ create table if not exists public.matches (
   constraint different_teams check (home_team_id <> away_team_id)
 );
 
+create table if not exists public.scoring_settings (
+  id boolean primary key default true check (id),
+  goal_points numeric(8,2) not null default 2 check (goal_points between -10000 and 10000),
+  assist_points numeric(8,2) not null default 1.5 check (assist_points between -10000 and 10000),
+  mvp_points numeric(8,2) not null default 5 check (mvp_points between -10000 and 10000),
+  penalty_points numeric(8,2) not null default 2 check (penalty_points between -10000 and 10000),
+  free_kick_points numeric(8,2) not null default 2 check (free_kick_points between -10000 and 10000),
+  corner_points numeric(8,2) not null default 1 check (corner_points between -10000 and 10000),
+  yellow_card_points numeric(8,2) not null default -1 check (yellow_card_points between -10000 and 10000),
+  red_card_points numeric(8,2) not null default -2 check (red_card_points between -10000 and 10000),
+  clean_sheet_points numeric(8,2) not null default 1.5 check (clean_sheet_points between -10000 and 10000),
+  max_points numeric(8,2) not null default 10 check (max_points between 0 and 10000),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.scoring_settings (id)
+values (true)
+on conflict (id) do nothing;
+
 create table if not exists public.match_events (
   id uuid primary key default gen_random_uuid(),
   match_id uuid not null references public.matches(id) on delete cascade,
   player_id uuid not null references public.players(id),
-  event_type text not null check (event_type in ('goal','assist')),
+  event_type text not null check (event_type in ('goal','assist','yellow_card','red_card','clean_sheet')),
   created_at timestamptz not null default now()
 );
 
@@ -70,6 +89,9 @@ create index if not exists players_team_idx on public.players(team_id);
 create index if not exists matches_played_at_idx on public.matches(played_at desc);
 create index if not exists match_events_match_idx on public.match_events(match_id);
 create index if not exists match_events_player_idx on public.match_events(player_id);
+create unique index if not exists match_events_one_clean_sheet_per_player_uidx
+  on public.match_events(match_id, player_id)
+  where event_type = 'clean_sheet';
 create index if not exists match_participants_player_idx on public.match_participants(player_id);
 
 create or replace function public.validate_match_participant()
@@ -133,6 +155,23 @@ as $$
   );
 $$;
 
+create or replace function public.touch_scoring_settings_updated_at()
+returns trigger
+language plpgsql
+set search_path = pg_catalog
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists touch_scoring_settings_updated_at on public.scoring_settings;
+create trigger touch_scoring_settings_updated_at
+  before update on public.scoring_settings
+  for each row
+  execute function public.touch_scoring_settings_updated_at();
+
 create or replace function public.approve_admin_request(request_id uuid, requested_email text)
 returns void language plpgsql security definer set search_path = public, auth
 as $$
@@ -160,11 +199,16 @@ alter table public.access_requests enable row level security;
 alter table public.players enable row level security;
 alter table public.matches enable row level security;
 alter table public.match_events enable row level security;
+alter table public.scoring_settings enable row level security;
 alter table public.match_participants enable row level security;
 
 -- Public read access for website content. Draft matches remain private.
 drop policy if exists "Public can read teams" on public.teams;
 create policy "Public can read teams" on public.teams for select using (true);
+drop policy if exists "Public can read scoring settings" on public.scoring_settings;
+create policy "Public can read scoring settings" on public.scoring_settings for select to anon, authenticated using (true);
+drop policy if exists "Owner updates scoring settings" on public.scoring_settings;
+create policy "Owner updates scoring settings" on public.scoring_settings for update to authenticated using (public.is_owner()) with check (public.is_owner());
 drop policy if exists "Public can read active players" on public.players;
 create policy "Public can read active players" on public.players for select using (active = true);
 drop policy if exists "Public can read published matches" on public.matches;
@@ -208,6 +252,8 @@ create policy "Owner manages admin users" on public.admin_users for all using (p
 
 grant usage on schema public to anon, authenticated;
 grant select on public.teams, public.players, public.matches, public.match_events to anon, authenticated;
+grant select on public.scoring_settings to anon, authenticated;
+grant update on public.scoring_settings to authenticated;
 grant select on public.match_participants to anon, authenticated;
 grant insert on public.access_requests to anon, authenticated;
 grant all on public.teams, public.players, public.matches, public.match_events to authenticated;
