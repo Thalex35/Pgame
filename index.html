@@ -297,7 +297,7 @@
               <p id="score-message" class="form-message" role="status"></p>
             </section>
             <section id="wizard-step-3" class="admin-card match-wizard-step hidden">
-              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 3</span><h2>Détails des buts</h2><p>Un formulaire est créé pour chaque but du score saisi.</p></div><span id="goal-count-label" class="status-pill draft"></span></div>
+              <div class="admin-card-heading"><div><span class="eyebrow">ÉTAPE 3</span><h2>Détails des buts</h2><p>Un formulaire est créé pour chaque but du score saisi, y compris les buts contre son camp.</p></div><span id="goal-count-label" class="status-pill draft"></span></div>
               <div id="goal-entry-list" class="goal-entry-list"></div>
               <section class="match-extra-events" aria-labelledby="extra-event-title">
                 <div class="admin-card-heading"><div><span class="eyebrow">ACTIONS COMPLÉMENTAIRES</span><h3 id="extra-event-title">Cartons et clean sheets</h3><p>Ajoutez les cartons reçus et les joueurs récompensés pour un clean sheet.</p></div></div>
@@ -352,6 +352,7 @@
                   <label>But — penalty<input name="penalty_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>But — coup franc<input name="free_kick_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>But — corner<input name="corner_points" type="number" min="-1000" max="1000" step="0.1" required></label>
+                  <label>But contre son camp<input name="own_goal_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>Passe décisive<input name="assist_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>Homme du match<input name="mvp_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>Carton jaune<input name="yellow_card_points" type="number" min="-1000" max="1000" step="0.1" required></label>

@@ -59,6 +59,7 @@ create table if not exists public.scoring_settings (
   penalty_points numeric(8,2) not null default 2 check (penalty_points between -10000 and 10000),
   free_kick_points numeric(8,2) not null default 2 check (free_kick_points between -10000 and 10000),
   corner_points numeric(8,2) not null default 1 check (corner_points between -10000 and 10000),
+  own_goal_points numeric(8,2) not null default -2 check (own_goal_points between -10000 and 10000),
   yellow_card_points numeric(8,2) not null default -1 check (yellow_card_points between -10000 and 10000),
   red_card_points numeric(8,2) not null default -2 check (red_card_points between -10000 and 10000),
   clean_sheet_points numeric(8,2) not null default 1.5 check (clean_sheet_points between -10000 and 10000),
