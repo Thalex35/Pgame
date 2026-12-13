@@ -3946,7 +3946,7 @@ body.player-modal-open {
 .install-modal-brand .brand-mark { width:58px; height:58px; border-radius:50%; background:#07365a; display:grid; place-items:center; }
 .install-football { font-size:42px; }
 .install-modal-actions { display:flex; justify-content:center; gap:10px; margin-top:18px; }
-.ios-install-instructions { margin-top:14px; padding:12px; border-radius:9px; background:var(--blue-soft); }
+.install-manual-instructions { margin-top:14px; padding:12px; border-radius:9px; background:var(--blue-soft); }
 .delete-match-card { text-align:center; }
 .delete-match-icon { width:52px; height:52px; margin:0 auto 12px; border-radius:50%; display:grid; place-items:center; color:#c43e3e; background:#ffeaea; }
 .delete-match-actions { display:flex; justify-content:center; gap:10px; margin-top:20px; }

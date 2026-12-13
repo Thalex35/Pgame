@@ -61,6 +61,10 @@ Les migrations `20261211130000_scoring_rules_and_invites.sql` et `20261211135000
 
 Utilisez l'extension **Live Server** de VS Code ou un serveur statique local. N'ouvrez pas simplement `index.html` en `file://`, car le service worker et certaines fonctionnalités du navigateur nécessitent HTTP/HTTPS.
 
+## Installer l'application
+
+Après l'ouverture d'un match, Football Pisale propose l'installation. Chrome et Edge affichent leur boîte de dialogue native si le navigateur autorise l'installation; la personne doit toujours la confirmer. Si ce dialogue n'est pas disponible, le bouton affiche les étapes d'installation propres au navigateur. Sur iPhone/iPad, utilisez Safari puis **Partager → Sur l'écran d'accueil**; un site web ne peut pas installer une application sans l'accord du navigateur.
+
 ## 5. Déployer sur Vercel
 
 1. Poussez le dossier vers un dépôt GitHub.
@@ -109,6 +113,8 @@ football-pisale/
 ├── sw.js
 ├── assets/
 │   ├── favicon.svg
+│   ├── app-icon-192.png
+│   ├── app-icon-512.png
 │   └── stadium-banner.svg
 └── supabase/
     ├── schema.sql
