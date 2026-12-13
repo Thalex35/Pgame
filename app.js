@@ -481,6 +481,7 @@
     if(headerTeams)headerTeams.innerHTML=`${esc(teamName(match.home_team_id))} <i>vs</i> ${esc(teamName(match.away_team_id))}`;
     $("#match-detail").innerHTML=`<article class="match-summary-page"><section class="match-result-hero"><div class="match-result-status"><span class="status-pill final-status">RÉSULTAT FINAL</span><span class="match-result-date">${footballIcon("calendar-days")} ${dateLabel(match.played_at)}</span></div><div class="winner-banner ${winnerId?`winner ${teamIdentityClass(winnerId)}`:""}" ${winnerId?`style="${teamIdentityStyle(winnerId)}"`:""}>${winnerId?`${footballIcon("trophy")} Vainqueur : ${esc(teamName(winnerId))}`:`${footballIcon("handshake")} Match nul`}</div><div class="match-detail-scoreboard"><div class="summary-team home-team ${teamIdentityClass(match.home_team_id)} ${winnerId===match.home_team_id?"winner-team":""}" style="${teamIdentityStyle(match.home_team_id)}">${teamBadgeMarkup(match.home_team_id,"team-badge-xl")}<strong>${esc(teamName(match.home_team_id))}</strong></div><div class="match-detail-score"><strong>${home}<i>–</i>${away}</strong><small>${esc(teamName(match.home_team_id))} vs ${esc(teamName(match.away_team_id))}</small></div><div class="summary-team away-team ${teamIdentityClass(match.away_team_id)} ${winnerId===match.away_team_id?"winner-team":""}" style="${teamIdentityStyle(match.away_team_id)}">${teamBadgeMarkup(match.away_team_id,"team-badge-xl")}<strong>${esc(teamName(match.away_team_id))}</strong></div></div></section><section class="player-of-match-card">${mvpPlayer?.name?`${playerAvatarMarkup(mvpPlayer,"player-avatar-mvp")}<div class="player-of-match-copy ${teamIdentityClass(mvpPlayer.team_id)}" style="${teamIdentityStyle(mvpPlayer.team_id)}"><span>${footballIcon("trophy")} Homme du match</span><button class="inline-profile-link" data-player="${esc(match.mvp_player_id)}">${esc(mvpPlayer.name)}</button><small>${teamBadgeMarkup(mvpPlayer.team_id,"team-badge-small")} ${esc(teamName(mvpPlayer.team_id))}</small><small class="mvp-match-points">${mvpGoals} but${mvpGoals===1?"":"s"} · ${mvpAssists} passe${mvpAssists===1?"":"s"} · ${mvpPoints} pts</small></div><strong class="potm-quote">Une performance exceptionnelle<br>qui a fait la différence !</strong>`:`<div class="potm-empty">${footballIcon("trophy")}<div><strong>Aucun Homme du match officiel</strong><small>Le titre n’a pas été attribué pour ce match.</small></div></div>`}</section><section class="match-detail-events"><div class="panel-heading"><div><span class="eyebrow">RÉSULTATS DU TERRAIN</span><h3>Faits de match</h3></div><span class="event-count">${goals.length} buts · ${assists.length} passes</span></div>${playerRows.length?playerRows.join(""):'<div class="empty-state">Aucun événement détaillé pour ce match.</div>'}</section><nav class="match-summary-actions">${previousMatch?`<button class="btn btn-outline" data-match="${esc(previousMatch.id)}">${footballIcon("arrow-left")} Voir le match précédent</button>`:'<button class="btn btn-outline" disabled>&#x2190; Aucun match précédent</button>'}<button class="btn btn-primary" data-go="home">${footballIcon("house")} Retour à l'accueil</button></nav></article>`;
     showView("match-detail");
+    if(!state.user)window.setTimeout(offerInstallAfterMatch,700);
     const eventCount=$("#match-detail .event-count");
     const cleanSheets=events.filter(event=>event.event_type==="clean_sheet").length;
     const yellowCards=events.filter(event=>event.event_type==="yellow_card").length;
@@ -1379,6 +1380,22 @@
       window.matchMedia("(display-mode: fullscreen)").matches||
       window.navigator.standalone===true;
   }
+  function isAppleMobile(){
+    return /iPad|iPhone|iPod/.test(navigator.userAgent)||
+      (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  }
+  function installInstructions(){
+    if(isAppleMobile())return "Sur iPhone ou iPad, ouvrez ce site dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».";
+    if(/Android/i.test(navigator.userAgent))return "Dans Chrome sur Android, ouvrez le menu ⋮ puis choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».";
+    if(/Edg/i.test(navigator.userAgent))return "Dans Microsoft Edge, ouvrez le menu ⋯, puis « Applications » et « Installer ce site comme une application ».";
+    return "Dans Chrome, ouvrez le menu ⋮ puis choisissez « Installer Football Pisale » ou « Installer l'application ».";
+  }
+  function updateInstallPromptUi(){
+    const instructions=$("#install-manual-instructions"),button=$("#install-app-button");
+    instructions.textContent=installInstructions();
+    instructions.classList.add("hidden");
+    button.textContent=deferredInstallPrompt?"Installer maintenant":"Afficher les étapes d’installation";
+  }
   function getInstallationId(){
     let id=localStorage.getItem("fp-installation-id");
     if(!id){
@@ -1388,9 +1405,9 @@
     return id;
   }
   function offerInstallAfterMatch(){
-    if(isAppInstalled()||localStorage.getItem("fp-install-dismissed")==="true")return;
-    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
-    $("#ios-install-instructions").classList.toggle("hidden",!ios);
+    if(isAppInstalled()||sessionStorage.getItem("fp-install-dismissed")==="true"||sessionStorage.getItem("fp-install-offered")==="true")return;
+    sessionStorage.setItem("fp-install-offered","true");
+    updateInstallPromptUi();
     $("#install-modal").classList.remove("hidden");
   }
   async function confirmInstallation(platform="other"){
@@ -1405,11 +1422,13 @@
     window.addEventListener("beforeinstallprompt",event=>{
       event.preventDefault();
       deferredInstallPrompt=event;
+      if(!$("#install-modal").classList.contains("hidden"))updateInstallPromptUi();
     });
     window.addEventListener("appinstalled",()=>{
-      localStorage.setItem("fp-install-dismissed","true");
+      deferredInstallPrompt=null;
       $("#install-modal").classList.add("hidden");
-      confirmInstallation(/Android/i.test(navigator.userAgent)? "android":"desktop");
+      confirmInstallation(/Android/i.test(navigator.userAgent)?"android":isAppleMobile()?"ios":"desktop")
+        .catch(error=>console.error("Unable to record app installation",error));
       toast("Football Pisale installé.");
     });
   }
@@ -1548,19 +1567,36 @@
     $("#copy-match-link").addEventListener("click",()=>copyMatchLink($("#view-published-match").dataset.match,$("#copy-match-status")));
     $("#confirm-match-delete").addEventListener("click",deleteSelectedMatch);
     $$("[data-close-install]").forEach(button=>button.addEventListener("click",()=>{
-      localStorage.setItem("fp-install-dismissed","true");
+      sessionStorage.setItem("fp-install-dismissed","true");
       $("#install-modal").classList.add("hidden");
     }));
     $("#install-app-button").addEventListener("click",async()=>{
-      if(deferredInstallPrompt){
-        await deferredInstallPrompt.prompt();
-        const choice=await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt=null;
-        if(choice.outcome==="dismissed")localStorage.setItem("fp-install-dismissed","true");
-      }else if(/iPad|iPhone|iPod/.test(navigator.userAgent)){
-        $("#ios-install-instructions").classList.remove("hidden");
-      }else{
-        toast("Utilisez le menu de votre navigateur pour installer l'application.");
+      const instructions=$("#install-manual-instructions"),button=$("#install-app-button");
+      if(!deferredInstallPrompt){
+        instructions.textContent=installInstructions();
+        instructions.classList.toggle("hidden");
+        button.textContent=instructions.classList.contains("hidden")?"Afficher les étapes d’installation":"Masquer les étapes";
+        return;
+      }
+      const installPrompt=deferredInstallPrompt;
+      deferredInstallPrompt=null;
+      button.disabled=true;
+      try{
+        await installPrompt.prompt();
+        const choice=await installPrompt.userChoice;
+        if(choice.outcome==="dismissed"){
+          sessionStorage.setItem("fp-install-dismissed","true");
+          $("#install-modal").classList.add("hidden");
+        }else{
+          $("#install-modal").classList.add("hidden");
+        }
+      }catch(error){
+        console.error("Unable to open the browser installation prompt",error);
+        instructions.textContent=`Le navigateur n'a pas pu ouvrir l'installation automatique. ${installInstructions()}`;
+        instructions.classList.remove("hidden");
+        button.textContent="Masquer les étapes";
+      }finally{
+        button.disabled=false;
       }
     });
     $("#view-published-match").addEventListener("click",()=>{

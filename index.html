@@ -4,17 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071d36">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Football Pisale">
   <meta name="description" content="CLEETEAM vs CHATEAM — résultats, joueurs et statistiques des matchs.">
   <title>Football Pisale | CLEETEAM vs CHATEAM</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/app-icon-192.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css?v=match-detail-20261210">
   <link rel="stylesheet" href="design-system.css">
-  <link rel="stylesheet" href="football-redesign.css?v=match-wizard-polish-20261211-v4">
+  <link rel="stylesheet" href="football-redesign.css?v=pwa-install-20261212">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=match-wizard-polish-20261211-v4"></script>
+  <script defer src="app.js?v=pwa-install-20261212"></script>
 </head>
 <body>
   <header class="site-header">
@@ -447,17 +450,6 @@
         <div class="request-access"><strong>Pas encore autorisé ?</strong><p>Envoyez une demande d'accès. Le propriétaire devra l'approuver.</p>
           <form id="access-form" class="form-stack"><label>Votre e-mail<input name="email" type="email" required></label><button class="btn btn-outline" type="submit">Demander l'accès</button><p id="access-message" class="form-message"></p></form>
         </div>
-        <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
-          <div class="modal-backdrop" data-close-install></div>
-          <div class="modal-card install-modal-card">
-            <button class="modal-close" type="button" data-close-install aria-label="Plus tard">×</button>
-            <div class="install-modal-brand"><span class="brand-mark">FP</span><span class="install-football" aria-hidden="true">⚽</span></div>
-            <h2 id="install-title">Ne manquez plus aucun match !</h2>
-            <p>Installez Football Pisale sur votre téléphone pour suivre les prochains matchs, consulter les résultats et rester connecté à votre communauté.</p>
-            <div id="ios-install-instructions" class="ios-install-instructions hidden">Dans Safari : touchez <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>.</div>
-            <div class="install-modal-actions"><button id="install-app-button" type="button" class="btn btn-primary">Installer l'application</button><button type="button" class="btn btn-outline" data-close-install>Plus tard</button></div>
-          </div>
-        </div>
       </div>
         <section id="invite-password-panel" class="hidden" aria-labelledby="invite-password-title">
           <span class="eyebrow">INVITATION ADMINISTRATEUR</span><h2 id="invite-password-title">Créer votre mot de passe</h2>
@@ -470,6 +462,18 @@
             <button id="invite-back-to-login" class="text-btn" type="button">Retour à la connexion</button>
           </form>
         </section>
+    </div>
+  </div>
+
+  <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="modal-backdrop" data-close-install></div>
+    <div class="modal-card install-modal-card">
+      <button class="modal-close" type="button" data-close-install aria-label="Plus tard">×</button>
+      <div class="install-modal-brand"><span class="brand-mark">FP</span><span class="install-football" aria-hidden="true">⚽</span></div>
+      <h2 id="install-title">Ne manquez plus aucun match !</h2>
+      <p>Installez Football Pisale pour retrouver rapidement les résultats et suivre les prochains matchs. Votre navigateur vous demandera de confirmer l’installation.</p>
+      <div id="install-manual-instructions" class="install-manual-instructions hidden" role="status"></div>
+      <div class="install-modal-actions"><button id="install-app-button" type="button" class="btn btn-primary">Installer maintenant</button><button type="button" class="btn btn-outline" data-close-install>Plus tard</button></div>
     </div>
   </div>
 
@@ -493,8 +497,5 @@
 
   <div id="toast" class="toast" role="status"></div>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-  <script>
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-  </script>
 </body>
 </html>
