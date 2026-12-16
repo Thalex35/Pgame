@@ -5433,3 +5433,30 @@ body.public-site > .site-footer {
   background: var(--team-tint);
   box-shadow: 0 0 13px rgba(28, 145, 255, .2);
 }
+
+[data-theme="dark"] .match-admin-detail-score {
+  border-color: var(--line);
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+[data-theme="dark"] .match-admin-detail-score i {
+  color: var(--muted);
+}
+
+[data-theme="dark"] .match-share-card {
+  border-color: var(--line);
+  background: linear-gradient(135deg, var(--surface), var(--surface-2));
+  box-shadow: 0 0 18px rgba(0, 224, 116, .06);
+}
+
+[data-theme="dark"] .match-view-icon {
+  color: var(--green);
+  background: rgba(0, 220, 116, .12);
+}
+
+[data-theme="dark"] .match-admin-section-heading > span {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-2);
+}
