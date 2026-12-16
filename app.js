@@ -506,14 +506,19 @@
         const details=[
           ...performance.goals.map(goal=>{
             const assist=assistsForGoal(goal,events);
-            return `${esc(goalEventLabel(goal))}${assist?` · Passe : ${esc(playerName(assist.player_id))}`:""}`;
+            const goalPoints=pointsForEvent(goal),formattedGoalPoints=`${goalPoints>=0?"+":""}${formatMatchPoints(goalPoints)} pts`;
+            return `But (${esc(goalTypeLabel(goal.goal_type))}) · ${formattedGoalPoints}${assist?` · Passe décisive : ${esc(playerName(assist.player_id))}`:""}`;
           }),
           ...performance.assists.map(assist=>{
             const goal=events.find(item=>item.id===assist.related_goal_id&&item.event_type==="goal");
-            return `Passe décisive${goal?` · But de : ${esc(playerName(goal.player_id))}`:""}`;
+            const assistPoints=pointsForEvent(assist),formattedAssistPoints=`${assistPoints>=0?"+":""}${formatMatchPoints(assistPoints)} pts`;
+            return `Passe décisive${goal?` · But de : ${esc(playerName(goal.player_id))}`:""} · ${formattedAssistPoints}`;
           }),
-          ...performance.otherEvents.map(event=>esc(event.event_type==="goal"&&event.goal_type==="own_goal"?goalEventLabel(event):matchEventLabels[event.event_type]||"Événement")),
-          ...(match.mvp_player_id===playerId?["Homme du match"]:[])
+          ...performance.otherEvents.map(event=>{
+            const label=event.event_type==="goal"&&event.goal_type==="own_goal"?"But contre son camp":matchEventLabels[event.event_type]||"Événement";
+            const eventPoints=pointsForEvent(event),formattedEventPoints=`${eventPoints>=0?"+":""}${formatMatchPoints(eventPoints)} pts`;
+            return `${esc(label)} · ${formattedEventPoints}`;
+          })
         ];
         const rawPoints=performance.rawPoints+(match.mvp_player_id===playerId?state.scoringSettings.mvp_points:0);
         const points=pointsFor({rawPoints}),formattedPoints=formatMatchPoints(points);
