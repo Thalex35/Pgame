@@ -1,4 +1,5 @@
 const MATCH_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SOCIAL_CRAWLER_PATTERN = /(facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|whatsapp|twitterbot|slackbot|discordbot|linkedinbot|telegrambot|pinterest|googlebot|bingbot|applebot|redditbot|embedly|iframely|skypeuripreview|quora link preview|vkshare)/i;
 const DEFAULT_SITE_URL = "https://football-pisale.vercel.app";
 
 function escapeHtml(value) {
@@ -10,10 +11,11 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function renderPage({ title, description, canonicalUrl, imageUrl, status = 200 }) {
+function renderPage({ title, description, canonicalUrl, shareUrl, imageUrl, status = 200 }) {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(description);
   const safeCanonicalUrl = escapeHtml(canonicalUrl);
+  const safeShareUrl = escapeHtml(shareUrl);
   const safeImageUrl = escapeHtml(imageUrl);
 
   return {
@@ -31,7 +33,7 @@ function renderPage({ title, description, canonicalUrl, imageUrl, status = 200 }
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="${safeTitle}">
   <meta property="og:description" content="${safeDescription}">
-  <meta property="og:url" content="${safeCanonicalUrl}">
+  <meta property="og:url" content="${safeShareUrl}">
   <meta property="og:image" content="${safeImageUrl}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -115,7 +117,7 @@ function formatMatchDate(value) {
   }).format(date);
 }
 
-function createMatchPage(match, canonicalUrl, imageUrl) {
+function createMatchPage(match, canonicalUrl, shareUrl, imageUrl) {
   const homeName = match.home && match.home.name ? match.home.name : "Équipe à confirmer";
   const awayName = match.away && match.away.name ? match.away.name : "Équipe à confirmer";
   const date = formatMatchDate(match.played_at);
@@ -123,7 +125,7 @@ function createMatchPage(match, canonicalUrl, imageUrl) {
   const dateText = date ? ` le ${date}` : "";
   const description = `Un match de Football Pisale${dateText}. Découvrez le résultat, les buteurs et les moments forts.`;
 
-  return renderPage({ title, description, canonicalUrl, imageUrl });
+  return renderPage({ title, description, canonicalUrl, shareUrl, imageUrl });
 }
 
 module.exports = async function matchPreview(req, res) {
@@ -153,7 +155,19 @@ module.exports = async function matchPreview(req, res) {
 
   const canonicalUrl = new URL("/", siteUrl);
   canonicalUrl.searchParams.set("match", matchId);
+  const shareUrl = new URL("/api/match-preview", siteUrl);
+  shareUrl.searchParams.set("matchId", matchId);
   const imageUrl = new URL("/assets/social-preview.png", siteUrl).toString();
+  const userAgent = String(req.headers && req.headers["user-agent"] || "");
+
+  if (!SOCIAL_CRAWLER_PATTERN.test(userAgent)) {
+    res.statusCode = 302;
+    res.setHeader("Location", canonicalUrl.toString());
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Vary", "User-Agent");
+    res.end();
+    return;
+  }
 
   try {
     const config = await getSupabaseConfig(siteUrl);
@@ -188,13 +202,14 @@ module.exports = async function matchPreview(req, res) {
           title: "Match introuvable | Football Pisale",
           description: "Ce match n’est pas disponible. Découvrez les matchs sur Football Pisale.",
           canonicalUrl: canonicalUrl.toString(),
+          shareUrl: shareUrl.toString(),
           imageUrl,
         })
       );
       return;
     }
 
-    respond(res, createMatchPage(matches[0], canonicalUrl.toString(), imageUrl));
+    respond(res, createMatchPage(matches[0], canonicalUrl.toString(), shareUrl.toString(), imageUrl));
   } catch (error) {
     console.error("Match preview request failed", error.message);
     res.statusCode = 502;
