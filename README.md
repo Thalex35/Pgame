@@ -111,12 +111,16 @@ football-pisale/
 ├── football-redesign.css
 ├── app.js
 ├── config.js
+├── vercel.json
+├── api/
+│   └── match-preview.js
 ├── manifest.webmanifest
 ├── sw.js
 ├── assets/
 │   ├── favicon.svg
 │   ├── app-icon-192.png
 │   ├── app-icon-512.png
+│   ├── social-preview.png
 │   └── stadium-banner.svg
 └── supabase/
     ├── schema.sql
@@ -139,7 +143,7 @@ football-pisale/
 
 ## Limites connues du starter
 
-- Le lien direct de match est partageable ; l'aperçu enrichi WhatsApp (Open Graph par match) n'est pas généré par l'application statique. Il nécessitera une route/page serveur ou une fonction Vercel qui fournit des métadonnées propres au match.
+- Les liens directs de match gardent leur format `/?match=<id>`. Pour les robots des réseaux sociaux, Vercel fournit des métadonnées Open Graph avec les équipes et la date du match publié; le score et les événements restent à découvrir sur la fiche. Si le domaine de production change, définissez `PUBLIC_SITE_URL` dans les variables d'environnement Vercel.
 - Le service worker met en cache les fichiers de l'application, mais les données Supabase nécessitent une connexion Internet. IndexedDB/offline-first pourra être ajouté dans une prochaine étape.
 - Les invitations par e-mail nécessitent la fonction Edge déployée, une URL de redirection autorisée dans Supabase Auth et un fournisseur SMTP configuré pour l'envoi en production.
 - Les logos et photos nécessitent l'application de la migration `20261209160000_team_player_profiles.sql`; titulaire/remplaçant nécessite `20261210153212_player_starter_flag.sql`. Les images envoyées depuis le formulaire sont redimensionnées à 1280 pixels maximum et converties en WebP lorsque le navigateur le permet. Lorsqu'une image gérée par l'application est remplacée ou supprimée, l'ancien fichier est également supprimé du stockage.
