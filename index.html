@@ -25,10 +25,10 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css?v=match-detail-20261210">
   <link rel="stylesheet" href="design-system.css">
-  <link rel="stylesheet" href="football-redesign.css?v=pwa-install-20261212">
+  <link rel="stylesheet" href="football-redesign.css?v=monthly-awards-20261216">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=pwa-install-20261212"></script>
+  <script defer src="app.js?v=monthly-awards-20261216"></script>
 </head>
 <body>
   <header class="site-header">
@@ -42,6 +42,7 @@
       <button class="nav-link" data-view="teams">Équipes</button>
       <button class="nav-link" data-view="players">Joueurs</button>
       <button class="nav-link" data-view="rankings">Classements</button>
+      <button class="nav-link" data-view="month-summary" aria-label="Résumé mensuel">Mois</button>
     </nav>
     <div class="header-actions">
       <button id="theme-toggle" class="icon-btn" type="button" title="Activer le thème sombre" aria-label="Activer le thème sombre" aria-pressed="false">☾</button>
@@ -152,6 +153,14 @@
         <table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes décisives</th></tr></thead><tbody id="ranking-body"><tr><td colspan="5" class="empty-state">Chargement…</td></tr></tbody></table>
         <p class="table-note">Le classement se trie selon le nombre de buts ou de passes décisives.</p>
       </div>
+    </section>
+
+    <section id="month-summary-view" class="view monthly-summary-view">
+      <header class="monthly-summary-hero">
+        <div><span class="eyebrow">RÉTROSPECTIVE</span><h2>Résumé du mois</h2><p>Les statistiques du mois en cours et les archives des mois précédents, avec leurs récompenses.</p></div>
+        <label class="monthly-month-picker">Choisir un mois<select id="month-summary-month" aria-label="Choisir le mois à consulter"><option value="">Chargement…</option></select></label>
+      </header>
+      <div id="month-summary-content" aria-live="polite"><div class="empty-state">Chargement du résumé…</div></div>
     </section>
 
     <section id="match-detail-view" class="view">
