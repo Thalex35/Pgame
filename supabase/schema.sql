@@ -53,6 +53,7 @@ create table if not exists public.matches (
 
 create table if not exists public.scoring_settings (
   id boolean primary key default true check (id),
+  presence_points numeric(8,2) not null default 6 check (presence_points between -10000 and 10000),
   goal_points numeric(8,2) not null default 2 check (goal_points between -10000 and 10000),
   assist_points numeric(8,2) not null default 1.5 check (assist_points between -10000 and 10000),
   mvp_points numeric(8,2) not null default 5 check (mvp_points between -10000 and 10000),
