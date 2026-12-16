@@ -5503,3 +5503,459 @@ body.public-site > .site-footer {
   background: #351019;
   box-shadow: 0 0 16px rgba(255, 64, 92, .15);
 }
+
+.player-name-with-awards {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.monthly-player-awards {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.monthly-player-award {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: #b67a00;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.monthly-player-award small {
+  color: inherit;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.monthly-player-award.goldenBoot {
+  color: #cc8e00;
+}
+
+.monthly-player-award.topAssists {
+  color: #488cce;
+}
+
+.monthly-summary-hero {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 25px;
+  margin: 20px 0 25px;
+  padding: clamp(24px, 4vw, 42px);
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(125deg, #10213b, #1d3858);
+}
+
+.monthly-summary-hero .eyebrow {
+  color: #a7bcff;
+}
+
+.monthly-summary-hero h2 {
+  margin: 0;
+  font: 800 clamp(27px, 4vw, 39px)/1.15 Manrope, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.monthly-summary-hero p {
+  max-width: 520px;
+  margin: 10px 0 0;
+  color: #bdc9db;
+  font-size: 13px;
+}
+
+.monthly-month-picker {
+  display: grid;
+  flex: 0 0 min(240px, 38%);
+  gap: 7px;
+  color: #dce5f2;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.monthly-month-picker select {
+  border-color: #ffffff2b;
+  color: #fff;
+  background: #ffffff12;
+}
+
+.monthly-month-picker option {
+  color: #17243a;
+  background: #fff;
+}
+
+.monthly-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 30px;
+}
+
+.monthly-summary-stats article {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 11px;
+  align-items: center;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.monthly-summary-stats article > span {
+  display: grid;
+  grid-row: span 2;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--blue);
+  background: var(--blue-soft);
+  font-size: 17px;
+}
+
+.monthly-summary-stats strong {
+  font: 800 23px/1.1 Manrope, sans-serif;
+}
+
+.monthly-summary-stats small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.monthly-section-heading {
+  margin-bottom: 16px;
+}
+
+.monthly-section-heading .eyebrow {
+  margin-bottom: 4px;
+}
+
+.monthly-section-heading h3 {
+  margin: 0;
+  font: 800 20px Manrope, sans-serif;
+}
+
+.monthly-section-heading p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.monthly-awards-section,
+.monthly-matches-section {
+  margin-bottom: 30px;
+}
+
+.monthly-period-note {
+  margin: 0 0 15px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.monthly-award-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 11px;
+  padding: 5px 8px;
+  border: 1px solid #e8d5a4;
+  border-radius: 20px;
+  color: #80600c;
+  background: #fff8df;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.monthly-award-status.official {
+  border-color: #b7dfc7;
+  color: #167547;
+  background: #eaf8ef;
+}
+
+.monthly-award-card.official {
+  border-color: #b7dfc7;
+}
+
+.monthly-award-confirmation {
+  margin-top: 18px;
+  padding: 21px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.monthly-award-select-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.monthly-award-select {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.monthly-award-select select {
+  min-height: 110px;
+  padding: 6px;
+  font-size: 11px;
+}
+
+.monthly-award-select option {
+  padding: 5px;
+}
+
+.monthly-award-select small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.monthly-award-confirmation-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 16px;
+}
+
+.monthly-award-confirmation-actions .form-message {
+  min-height: 0;
+  margin: 0;
+}
+
+.monthly-award-error {
+  margin: 0 0 16px;
+  padding: 12px 15px;
+  border: 1px solid #e2a8a8;
+  border-radius: 12px;
+  color: #8e2525;
+  background: #fff0f0;
+  font-size: 11px;
+}
+
+.monthly-award-error code {
+  font-size: 10px;
+}
+
+.monthly-awards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.monthly-award-card,
+.monthly-data-panel,
+.monthly-empty-state {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.monthly-award-card {
+  min-width: 0;
+  padding: 19px;
+}
+
+.monthly-award-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.monthly-award-heading .football-icon {
+  color: #c28a12;
+  font-size: 18px;
+}
+
+.monthly-award-card ul {
+  display: grid;
+  gap: 13px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.monthly-award-card li {
+  display: grid;
+  gap: 5px;
+}
+
+.monthly-award-card li > strong {
+  font-size: 14px;
+}
+
+.monthly-award-card li > small,
+.monthly-award-empty {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.monthly-award-empty {
+  margin: 18px 0 0;
+}
+
+.monthly-data-panel {
+  margin-bottom: 18px;
+}
+
+.monthly-data-panel .table-wrap {
+  padding: 0;
+}
+
+.monthly-data-panel table {
+  min-width: 580px;
+}
+
+.monthly-data-panel th,
+.monthly-data-panel td {
+  padding: 12px 10px;
+}
+
+.monthly-data-panel td:first-child {
+  color: var(--text);
+}
+
+.monthly-empty-state {
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.monthly-empty-state h3 {
+  margin: 10px 0 5px;
+  font: 800 19px Manrope, sans-serif;
+}
+
+.monthly-empty-state p {
+  margin: 0 auto;
+  max-width: 420px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.monthly-empty-icon {
+  font-size: 32px;
+}
+
+[data-theme="dark"] .monthly-summary-hero {
+  border: 1px solid #31435b;
+  background: linear-gradient(125deg, #111b2b, #1a2a3f);
+}
+
+[data-theme="dark"] .monthly-player-award,
+[data-theme="dark"] .monthly-award-heading .football-icon {
+  color: #ffd166;
+}
+
+[data-theme="dark"] .monthly-player-award.topAssists {
+  color: #83bfff;
+}
+
+[data-theme="dark"] .monthly-award-status {
+  border-color: #786020;
+  color: #ffe59a;
+  background: #30270e;
+}
+
+[data-theme="dark"] .monthly-award-status.official {
+  border-color: #246846;
+  color: #9af0ba;
+  background: #10291d;
+}
+
+[data-theme="dark"] .monthly-award-card.official {
+  border-color: #246846;
+}
+
+[data-theme="dark"] .monthly-award-confirmation {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+[data-theme="dark"] .monthly-award-error {
+  border-color: #783941;
+  color: #ffc1c8;
+  background: #321319;
+}
+
+@media (max-width: 700px) {
+  .monthly-summary-hero {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 8px;
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .monthly-month-picker {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .monthly-summary-stats {
+    gap: 9px;
+  }
+
+  .monthly-summary-stats article {
+    padding: 13px;
+  }
+
+  .monthly-summary-stats strong {
+    font-size: 20px;
+  }
+
+  .monthly-awards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .monthly-award-select-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .monthly-award-confirmation-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .monthly-award-confirmation-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 440px) {
+  .monthly-summary-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .monthly-summary-stats article {
+    grid-template-columns: 32px 1fr;
+    column-gap: 8px;
+    padding: 11px;
+  }
+
+  .monthly-summary-stats article > span {
+    width: 32px;
+    height: 32px;
+  }
+}
