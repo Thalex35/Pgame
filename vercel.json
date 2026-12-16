@@ -11,10 +11,10 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(facebookexternalhit|Facebot|WhatsApp|Twitterbot|Slackbot|Discordbot|LinkedInBot|TelegramBot|Pinterestbot|Googlebot|bingbot|Applebot|redditbot)"
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|Slackbot|Discordbot|LinkedInBot|TelegramBot|Pinterestbot|Googlebot|bingbot|Applebot|redditbot).*"
         }
       ],
-      "destination": "/api/match-preview?matchId=$matchId"
+      "destination": "/api/match-preview?matchId=:matchId"
     }
   ]
 }
