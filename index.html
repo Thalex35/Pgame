@@ -348,6 +348,7 @@
               <div class="admin-card-heading"><div><span class="eyebrow">BARÈME DES POINTS</span><h2>Règles de notation</h2><p>Les points des classements et profils sont plafonnés au maximum par joueur.</p></div></div>
               <form id="scoring-settings-form">
                 <div class="scoring-settings-grid">
+                  <label>Présence<input name="presence_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>But — jeu ouvert<input name="goal_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>But — penalty<input name="penalty_points" type="number" min="-1000" max="1000" step="0.1" required></label>
                   <label>But — coup franc<input name="free_kick_points" type="number" min="-1000" max="1000" step="0.1" required></label>

@@ -5007,6 +5007,19 @@ body.public-site > .site-footer {
   --team-border: var(--line) !important;
 }
 
+[data-theme="dark"] .player-of-match-card {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+[data-theme="dark"] .player-of-match-copy {
+  border-right-color: var(--line);
+}
+
+[data-theme="dark"] .player-of-match-copy small {
+  color: var(--muted);
+}
+
 [data-theme="dark"] .site-header,
 [data-theme="dark"] .site-footer {
   background: var(--navy);

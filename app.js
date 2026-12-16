@@ -5,7 +5,7 @@
   const supabase = configured && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-  const defaultScoringSettings={goal_points:2,assist_points:1.5,mvp_points:5,penalty_points:2,free_kick_points:2,corner_points:1,own_goal_points:-2,yellow_card_points:-1,red_card_points:-2,clean_sheet_points:1.5,max_points:10};
+  const defaultScoringSettings={presence_points:6,goal_points:2,assist_points:1.5,mvp_points:5,penalty_points:2,free_kick_points:2,corner_points:1,own_goal_points:-2,yellow_card_points:-1,red_card_points:-2,clean_sheet_points:1.5,max_points:10};
   const state = {teams:[],players:[],matches:[],events:[],participants:[],adminPlayers:[],adminMatches:[],adminEvents:[],adminParticipants:[],selectedMatchParticipantIds:[],scoringSettings:{...defaultScoringSettings},currentMatch:null,currentTeamId:null,currentPlayerId:null,playerFormTeamId:null,playerFormReturnTeamId:null,playerFormReturnProfileId:null,playerHistoryExpanded:false,user:null,role:null,wizardStep:1};
   let loginInProgress=false;
   let matchCreateInProgress=false;
@@ -143,7 +143,7 @@
       const goals=playerEvents.filter(event=>event.event_type==="goal"&&event.goal_type!=="own_goal").length;
       const assists=playerEvents.filter(event=>event.event_type==="assist").length;
       const isMvp=match.mvp_player_id===playerId;
-      const rawPoints=playerEvents.reduce((total,event)=>total+pointsForEvent(event),0)+(isMvp?state.scoringSettings.mvp_points:0);
+      const rawPoints=playerEvents.reduce((total,event)=>total+pointsForEvent(event),0)+(attendedMatchIds.has(match.id)?state.scoringSettings.presence_points:0)+(isMvp?state.scoringSettings.mvp_points:0);
       return {match,goals,assists,points:pointsFor({rawPoints}),isMvp};
     });
   }
@@ -235,6 +235,7 @@
     if(error?.message?.includes("Unsupported goal type")) return "Appliquez la migration supabase/migrations/20261212120000_own_goal_scoring.sql dans Supabase SQL Editor, puis réessayez.";
     if(/match_participants/i.test(error?.message||"")&&/does not exist|schema cache/i.test(error?.message||"")) return "Appliquez la migration supabase/migrations/20261211111500_match_participants.sql dans Supabase SQL Editor, puis réessayez.";
     if(/own_goal|match_events_goal_details_check/i.test(error?.message||"")) return "Appliquez la migration supabase/migrations/20261212120000_own_goal_scoring.sql dans Supabase SQL Editor, puis réessayez.";
+    if(/presence_points/i.test(error?.message||"")&&/does not exist|schema cache/i.test(error?.message||"")) return "Appliquez la migration supabase/migrations/20261215150000_presence_scoring.sql dans Supabase SQL Editor, puis réessayez.";
     if(/expected_home_score|expected_away_score|goal_type|related_goal_id/i.test(error?.message||"")) return "Appliquez la migration supabase/migrations/20261209143000_guided_match_workflow.sql dans Supabase SQL Editor, puis réessayez.";
     if(/(logo_url|photo_url|position)/i.test(error?.message||"")&&/does not exist/i.test(error?.message||"")) return "Appliquez la migration supabase/migrations/20261209160000_team_player_profiles.sql dans Supabase SQL Editor, puis réessayez.";
     return error?.message||"Une erreur est survenue. Réessayez.";
@@ -355,6 +356,10 @@
       else if(event.event_type==="red_card")player.redCards++;
       else if(event.event_type==="clean_sheet")player.cleanSheets++;
     });
+    state.participants.forEach(participant=>{
+      const player=map.get(participant.player_id);
+      if(player)player.rawPoints+=state.scoringSettings.presence_points;
+    });
     state.matches.forEach(match=>{const player=map.get(match.mvp_player_id);if(player){player.mvp++;player.rawPoints+=state.scoringSettings.mvp_points;}});
     return stats.sort((a,b)=>pointsFor(b)-pointsFor(a)||b.mvp-a.mvp||a.name.localeCompare(b.name));
   }
@@ -439,7 +444,8 @@
     $("#featured-match").innerHTML=state.matches.length?matchMarkup(state.matches[0],true):'<div class="hero-score-card"><span class="score-card-top">RÉSULTAT RÉCENT</span><div class="empty-state">Les résultats apparaîtront ici après le premier match publié.</div></div>';
     $("#recent-matches").innerHTML=state.matches.length?state.matches.slice(0,3).map(match=>matchMarkup(match)).join(""):'<div class="empty-state">Aucun match publié pour le moment.</div>';
     $("#all-matches").innerHTML=state.matches.length?state.matches.map(match=>matchMarkup(match)).join(""):'<div class="empty-state">Aucun match publié pour le moment.</div>';
-    $("#top-players").innerHTML=stats.length?stats.slice(0,5).map((p,i)=>{const teamId=state.players.find(player=>player.id===p.id)?.team_id;return `<div class="leader-row ${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><span class="rank-number">${i+1}</span><span class="leader-name">${esc(p.name)}<small>${teamBadgeMarkup(teamId,"team-badge-small")} ${esc(p.team)} · ${p.goals} buts · ${p.assists} passes</small></span><strong class="leader-score">${pointsFor(p)}</strong></div>`;}).join(""):'<div class="empty-state">Ajoutez les joueurs et les statistiques pour commencer.</div>';
+    const topGoalScorers=[...stats].sort((a,b)=>b.goals-a.goals||b.assists-a.assists||b.mvp-a.mvp||a.name.localeCompare(b.name,"fr"));
+    $("#top-players").innerHTML=topGoalScorers.length?topGoalScorers.slice(0,5).map((p,i)=>{const teamId=state.players.find(player=>player.id===p.id)?.team_id;return `<div class="leader-row ${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><span class="rank-number">${i+1}</span><span class="leader-name">${esc(p.name)}<small>${teamBadgeMarkup(teamId,"team-badge-small")} ${esc(p.team)} · ${p.goals} buts · ${p.assists} passes</small></span><strong class="leader-score">${p.goals}</strong></div>`;}).join(""):'<div class="empty-state">Ajoutez les joueurs et les statistiques pour commencer.</div>';
     $("#home-teams").innerHTML=state.teams.slice(0,3).map(team=>publicTeamCard(team)).join("")||'<div class="empty-state">Aucune équipe enregistrée.</div>';
     $("#all-teams").innerHTML=state.teams.map(team=>publicTeamCard(team,true)).join("")||'<div class="empty-state">Aucune équipe enregistrée.</div>';
     const teamFilter=$("#public-player-team-filter");
@@ -471,18 +477,33 @@
     const shareUrl=matchUrl(match.id);
     const whatsappUrl=`https://wa.me/?text=${encodeURIComponent(`${teamName(match.home_team_id)} ${home}–${away} ${teamName(match.away_team_id)} · ${shareUrl}`)}`;
     const playerPerformances=new Map();
+    state.participants.filter(participant=>participant.match_id===id).forEach(participant=>{
+      playerPerformances.set(participant.player_id,{goals:[],assists:[],otherEvents:[],rawPoints:state.scoringSettings.presence_points,isPresent:true});
+    });
     events.forEach(event=>{
-      const performance=playerPerformances.get(event.player_id)||{goals:[],assists:[],otherEvents:[],rawPoints:0};
+      const performance=playerPerformances.get(event.player_id)||{goals:[],assists:[],otherEvents:[],rawPoints:0,isPresent:false};
       performance.rawPoints+=pointsForEvent(event);
       if(event.event_type==="goal"&&event.goal_type!=="own_goal")performance.goals.push(event);
       else if(event.event_type==="assist")performance.assists.push(event);
       else performance.otherEvents.push(event);
       playerPerformances.set(event.player_id,performance);
     });
+    if(match.mvp_player_id&&!playerPerformances.has(match.mvp_player_id)){
+      playerPerformances.set(match.mvp_player_id,{goals:[],assists:[],otherEvents:[],rawPoints:0,isPresent:false});
+    }
+    const mvpPerformanceForRanking=playerPerformances.get(match.mvp_player_id);
     const formatMatchPoints=value=>value.toFixed(1).replace(/\.0$/,"").replace(".",",");
-    const playerRows=[...playerPerformances].map(([playerId,performance])=>{
+    const playerRows=[...playerPerformances]
+      .sort(([,a],[,b])=>{
+        const aRaw=a.rawPoints+(a===mvpPerformanceForRanking?state.scoringSettings.mvp_points:0);
+        const bRaw=b.rawPoints+(b===mvpPerformanceForRanking?state.scoringSettings.mvp_points:0);
+        return pointsFor({rawPoints:bRaw})-pointsFor({rawPoints:aRaw})||bRaw-aRaw;
+      })
+      .slice(0,3)
+      .map(([playerId,performance])=>{
       const player=state.players.find(item=>item.id===playerId)||state.adminPlayers.find(item=>item.id===playerId);
       const details=[
+        ...(performance.isPresent?["Présence"]:[]),
         ...performance.goals.map(goal=>{
           const assist=assistsForGoal(goal,events);
           return `${esc(goalEventLabel(goal))}${assist?` · Passe : ${esc(playerName(assist.player_id))}`:""}`;
@@ -491,12 +512,13 @@
           const goal=events.find(item=>item.id===assist.related_goal_id&&item.event_type==="goal");
           return `Passe décisive${goal?` · But de : ${esc(playerName(goal.player_id))}`:""}`;
         }),
-        ...performance.otherEvents.map(event=>esc(event.event_type==="goal"&&event.goal_type==="own_goal"?goalEventLabel(event):matchEventLabels[event.event_type]||"Événement"))
+        ...performance.otherEvents.map(event=>esc(event.event_type==="goal"&&event.goal_type==="own_goal"?goalEventLabel(event):matchEventLabels[event.event_type]||"Événement")),
+        ...(match.mvp_player_id===playerId?["Homme du match"]:[])
       ];
       const rawPoints=performance.rawPoints+(match.mvp_player_id===playerId?state.scoringSettings.mvp_points:0);
       const points=pointsFor({rawPoints}),formattedPoints=formatMatchPoints(points);
       const hasGoalEvent=performance.goals.length||performance.otherEvents.some(event=>event.event_type==="goal");
-      return `<div class="match-event-row ${teamIdentityClass(player?.team_id)}" style="${teamIdentityStyle(player?.team_id)}"><span class="match-event-icon">${footballIcon(hasGoalEvent?"goal":"target")}</span><span><button class="inline-profile-link" style="color:var(--team-text)" data-player="${esc(playerId)}">${esc(playerName(playerId))}</button><small>${teamBadgeMarkup(player?.team_id,"team-badge-small")} ${esc(teamName(player?.team_id))} · ${details.join(" · ")}</small></span><strong>${points>=0?"+":""}${formattedPoints} pts</strong></div>`;
+      return `<div class="match-event-row ${teamIdentityClass(player?.team_id)}" style="${teamIdentityStyle(player?.team_id)}"><span class="match-event-icon">${footballIcon(hasGoalEvent?"goal":"target")}</span><span><button class="inline-profile-link" style="color:var(--team-text)" data-player="${esc(playerId)}">${esc(playerName(playerId))}</button><small>${teamBadgeMarkup(player?.team_id,"team-badge-small")} ${esc(teamName(player?.team_id))} · ${details.length?details.join(" · "):"Présence"}</small></span><strong>${points>=0?"+":""}${formattedPoints} pts</strong></div>`;
     });
     const mvpPlayer=match.mvp_player_id?(state.players.find(p=>p.id===match.mvp_player_id)||state.adminPlayers.find(p=>p.id===match.mvp_player_id)||match.mvp):null;
     const mvpPerformance=mvpPlayer?playerPerformances.get(mvpPlayer.id):null;
@@ -506,6 +528,7 @@
     const headerTeams=$(".site-header .brand small");
     if(headerTeams)headerTeams.innerHTML=`${esc(teamName(match.home_team_id))} <i>vs</i> ${esc(teamName(match.away_team_id))}`;
     $("#match-detail").innerHTML=`<article class="match-summary-page"><section class="match-result-hero"><div class="match-result-status"><span class="status-pill final-status">RÉSULTAT FINAL</span><span class="match-result-date">${footballIcon("calendar-days")} ${dateLabel(match.played_at)}</span></div><div class="winner-banner ${winnerId?`winner ${teamIdentityClass(winnerId)}`:""}" ${winnerId?`style="${teamIdentityStyle(winnerId)}"`:""}>${winnerId?`${footballIcon("trophy")} Vainqueur : ${esc(teamName(winnerId))}`:`${footballIcon("handshake")} Match nul`}</div><div class="match-detail-scoreboard"><div class="summary-team home-team ${teamIdentityClass(match.home_team_id)} ${winnerId===match.home_team_id?"winner-team":""}" style="${teamIdentityStyle(match.home_team_id)}">${teamBadgeMarkup(match.home_team_id,"team-badge-xl")}<strong>${esc(teamName(match.home_team_id))}</strong></div><div class="match-detail-score"><strong>${home}<i>–</i>${away}</strong><small>${esc(teamName(match.home_team_id))} vs ${esc(teamName(match.away_team_id))}</small></div><div class="summary-team away-team ${teamIdentityClass(match.away_team_id)} ${winnerId===match.away_team_id?"winner-team":""}" style="${teamIdentityStyle(match.away_team_id)}">${teamBadgeMarkup(match.away_team_id,"team-badge-xl")}<strong>${esc(teamName(match.away_team_id))}</strong></div></div></section><section class="player-of-match-card">${mvpPlayer?.name?`${playerAvatarMarkup(mvpPlayer,"player-avatar-mvp")}<div class="player-of-match-copy ${teamIdentityClass(mvpPlayer.team_id)}" style="${teamIdentityStyle(mvpPlayer.team_id)}"><span>${footballIcon("trophy")} Homme du match</span><button class="inline-profile-link" data-player="${esc(match.mvp_player_id)}">${esc(mvpPlayer.name)}</button><small>${teamBadgeMarkup(mvpPlayer.team_id,"team-badge-small")} ${esc(teamName(mvpPlayer.team_id))}</small><small class="mvp-match-points">${mvpGoals} but${mvpGoals===1?"":"s"} · ${mvpAssists} passe${mvpAssists===1?"":"s"} · ${mvpPoints} pts</small></div><strong class="potm-quote">Une performance exceptionnelle<br>qui a fait la différence !</strong>`:`<div class="potm-empty">${footballIcon("trophy")}<div><strong>Aucun Homme du match officiel</strong><small>Le titre n’a pas été attribué pour ce match.</small></div></div>`}</section><section class="match-detail-events"><div class="panel-heading"><div><span class="eyebrow">RÉSULTATS DU TERRAIN</span><h3>Faits de match</h3></div><span class="event-count">${goals.length} buts · ${assists.length} passes</span></div>${playerRows.length?playerRows.join(""):'<div class="empty-state">Aucun événement détaillé pour ce match.</div>'}</section><nav class="match-summary-actions">${previousMatch?`<button class="btn btn-outline" data-match="${esc(previousMatch.id)}">${footballIcon("arrow-left")} Voir le match précédent</button>`:'<button class="btn btn-outline" disabled>&#x2190; Aucun match précédent</button>'}<button class="btn btn-primary" data-go="home">${footballIcon("house")} Retour à l'accueil</button></nav></article>`;
+    if(!mvpPlayer?.name)$("#match-detail .player-of-match-card").remove();
     showView("match-detail");
     if(!state.user)window.setTimeout(offerInstallAfterMatch,700);
     const eventCount=$("#match-detail .event-count");
@@ -736,8 +759,8 @@
       const row={...match,adminStatus:match.status==="published"?"Résultat publié":"Brouillon en cours"};
       return `<div class="admin-record"><span><strong>${esc(teamName(match.home_team_id))} vs ${esc(teamName(match.away_team_id))}</strong><small>${row.adminStatus} · ${dateLabel(match.played_at)}</small></span><span class="activity-dot ${match.status==="published"?"published":""}"></span></div>`;
     }).join(""):'<div class="empty-state">Aucune activité enregistrée.</div>';
-    const rankings=aggregate(),maxScore=Math.max(1,...rankings.map(pointsFor));
-    $("#admin-top-performers").innerHTML=rankings.length?rankings.slice(0,5).map((player,index)=>{const teamId=state.adminPlayers.find(item=>item.id===player.id)?.team_id;return `<div class="admin-chart-row ${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><span class="admin-chart-rank">${index+1}</span><span class="admin-chart-name">${esc(player.name)}<small>${teamBadgeMarkup(teamId,"team-badge-small")} ${esc(player.team)}</small><i style="width:${Math.max(4,Math.round(pointsFor(player)/maxScore*100))}%"></i></span><strong>${pointsFor(player).toFixed(1).replace(/\.0$/,"")}</strong></div>`;}).join(""):'<div class="empty-state">Aucune statistique publiée pour le moment.</div>';
+    const rankings=aggregate().sort((a,b)=>b.goals-a.goals||b.assists-a.assists||b.mvp-a.mvp||a.name.localeCompare(b.name,"fr")),maxGoals=Math.max(1,...rankings.map(player=>player.goals));
+    $("#admin-top-performers").innerHTML=rankings.length?rankings.slice(0,5).map((player,index)=>{const teamId=state.adminPlayers.find(item=>item.id===player.id)?.team_id;return `<div class="admin-chart-row ${teamIdentityClass(teamId)}" style="${teamIdentityStyle(teamId)}"><span class="admin-chart-rank">${index+1}</span><span class="admin-chart-name">${esc(player.name)}<small>${teamBadgeMarkup(teamId,"team-badge-small")} ${esc(player.team)}</small><i style="width:${Math.max(4,Math.round(player.goals/maxGoals*100))}%"></i></span><strong>${player.goals}</strong></div>`;}).join(""):'<div class="empty-state">Aucune statistique publiée pour le moment.</div>';
     const draftMatches=state.adminMatches.filter(match=>match.status==="draft");
     $("#admin-draft-list").innerHTML=draftMatches.length?draftMatches.map(match=>matchRecordMarkup(match,"Reprendre","data-edit-match")).join(""):'<div class="empty-state">Aucun brouillon à reprendre.</div>';
     renderAdminTeams();
@@ -1265,13 +1288,17 @@
       else stats.otherEvents++;
       performance.set(event.player_id,stats);
     });
+    const attendedPlayers=new Set(state.selectedMatchParticipantIds);
+    performance.forEach((stats,playerId)=>{
+      if(attendedPlayers.has(playerId))stats.rawPoints+=state.scoringSettings.presence_points;
+    });
     const ranking=[...performance].map(([playerId,stats])=>({...stats,playerId,score:pointsFor({rawPoints:stats.rawPoints}),teamId:state.adminPlayers.find(player=>player.id===playerId)?.team_id})).sort((a,b)=>b.score-a.score||playerName(a.playerId).localeCompare(playerName(b.playerId)));
     const high=ranking[0]?.score;
     $("#potm-ranking").innerHTML=ranking.length?ranking.map((entry,index)=>{
       const isSelected=entry.playerId===selected;
       const rawTotal=entry.rawPoints+(isSelected?state.scoringSettings.mvp_points:0);
       const displayedTotal=pointsFor({rawPoints:rawTotal});
-      const breakdown=isSelected?`<small class="potm-points-breakdown">${formatPoints(entry.rawPoints)} pts événements + bonus de ${formatPoints(state.scoringSettings.mvp_points)} pts pour l'Homme du match${rawTotal>state.scoringSettings.max_points?` · plafonné à ${formatPoints(state.scoringSettings.max_points)} pts`:""}</small>`:"";
+      const breakdown=isSelected?`<small class="potm-points-breakdown">${attendedPlayers.has(entry.playerId)?`${formatPoints(state.scoringSettings.presence_points)} pts présence + `:""}${formatPoints(entry.rawPoints-(attendedPlayers.has(entry.playerId)?state.scoringSettings.presence_points:0))} pts événements + bonus de ${formatPoints(state.scoringSettings.mvp_points)} pts pour l'Homme du match${rawTotal>state.scoringSettings.max_points?` · plafonné à ${formatPoints(state.scoringSettings.max_points)} pts`:""}</small>`:"";
       return `<article class="potm-ranking-row ${entry.score===high?"recommended":""}"><span class="potm-rank">${index+1}</span><span class="player-avatar">${esc(initials(playerName(entry.playerId)))}</span><span class="potm-player-name"><strong>${esc(playerName(entry.playerId))}</strong><small>${esc(teamName(entry.teamId))} · ${entry.goals} buts · ${entry.assists} passes${entry.otherEvents?` · ${entry.otherEvents} autre(s) événement(s)`:""}</small></span><strong class="potm-points">${formatPoints(isSelected?displayedTotal:entry.score)} pts${breakdown}</strong>${entry.score===high?'<span class="status-pill published">Suggestion</span>':""}<button type="button" class="btn btn-outline btn-small" data-select-mvp="${esc(entry.playerId)}">${isSelected?"Sélectionné":"Choisir"}</button></article>`;
     }).join(""):'<p class="empty-state">Ajoutez un but, une passe, un carton ou un clean sheet pour suggérer un Homme du match.</p>';
     select.innerHTML='<option value="">Aucun joueur sélectionné</option>'+ranking.map(entry=>{
@@ -1280,7 +1307,7 @@
     }).join("");
     if(selected&&ranking.some(entry=>entry.playerId===selected))select.value=selected;
     const recommended=ranking.filter(entry=>entry.score===high);
-    $("#mvp-suggestion").textContent=high===undefined?"Le choix officiel de l'Homme du match reste facultatif.":`Recommandation${recommended.length>1?" (égalité)":""} : ${recommended.map(entry=>`${playerName(entry.playerId)} (${formatPoints(entry.score)} pts d'événements)`).join(" · ")}. Le bonus du titre est ajouté après votre choix.`;
+    $("#mvp-suggestion").textContent=high===undefined?"Le choix officiel de l'Homme du match reste facultatif.":`Recommandation${recommended.length>1?" (égalité)":""} : ${recommended.map(entry=>`${playerName(entry.playerId)} (${formatPoints(entry.score)} pts au total)`).join(" · ")}. Le bonus du titre est ajouté après votre choix.`;
   }
   function renderMatchReview(){
     const match=state.currentMatch;if(!match){$("#match-review").innerHTML="";return;}
@@ -1294,11 +1321,12 @@
       return `<div class="match-review-row ${teamIdentityClass(creditedTeamId)}" style="${teamIdentityStyle(creditedTeamId)}"><span>${teamBadgeMarkup(creditedTeamId,"team-badge-small")} ${esc(teamName(creditedTeamId))}</span><strong>${esc(scorerName)}</strong><span>${esc(goalTypeLabel(goal.goal_type))}</span><span>${assist?esc(playerName(assist.player_id)):"Aucune passe"}</span></div>`;
     }).join("");
     const extraEvents=events.filter(event=>matchEventLabels[event.event_type]).map(event=>`<span>${esc(playerName(event.player_id))} · ${esc(matchEventLabels[event.event_type])}</span>`).join("");
-    const selectedRawPoints=selected?events.filter(event=>event.player_id===selected).reduce((total,event)=>total+pointsForEvent(event),0):0;
+    const selectedHasPresence=state.selectedMatchParticipantIds.includes(selected);
+    const selectedRawPoints=selected?events.filter(event=>event.player_id===selected).reduce((total,event)=>total+pointsForEvent(event),0)+(selectedHasPresence?state.scoringSettings.presence_points:0):0;
     const rawTotal=selectedRawPoints+(selected?state.scoringSettings.mvp_points:0);
     const matchTotal=selected?pointsFor({rawPoints:rawTotal}):0;
     const pointsSummary=selected
-      ?`Points estimés pour ce match : <strong>${formatPoints(matchTotal)} pts</strong> (${formatPoints(selectedRawPoints)} pts événements + bonus de ${formatPoints(state.scoringSettings.mvp_points)} pts pour l'Homme du match${rawTotal>state.scoringSettings.max_points?` · plafond de ${formatPoints(state.scoringSettings.max_points)} pts appliqué`:""}).`
+      ?`Points estimés pour ce match : <strong>${formatPoints(matchTotal)} pts</strong> (${selectedHasPresence?`${formatPoints(state.scoringSettings.presence_points)} pts présence + `:""}${formatPoints(selectedRawPoints-(selectedHasPresence?state.scoringSettings.presence_points:0))} pts événements + bonus de ${formatPoints(state.scoringSettings.mvp_points)} pts pour l'Homme du match${rawTotal>state.scoringSettings.max_points?` · plafond de ${formatPoints(state.scoringSettings.max_points)} pts appliqué`:""}).`
       :"Aucun homme du match sélectionné : aucun bonus de titre n'est compté.";
     $("#match-review").innerHTML=`<div class="match-review-meta"><span>${dateLabel(match.played_at)}</span><span>${match.venue?esc(match.venue):"Lieu non renseigné"}</span></div><div class="match-review-score"><span>${teamBadgeMarkup(match.home_team_id,"team-badge-small")} ${esc(teamName(match.home_team_id))}</span><strong>${home} – ${away}</strong><span>${teamBadgeMarkup(match.away_team_id,"team-badge-small")} ${esc(teamName(match.away_team_id))}</span><b>${home===away?"Match nul":home>away?`${esc(teamName(match.home_team_id))} gagne`:`${esc(teamName(match.away_team_id))} gagne`}</b></div><h3>Buts et passes</h3><div class="match-review-table"><div class="match-review-row heading"><span>Équipe créditée</span><span>Joueur</span><span>Type</span><span>Passe</span></div>${goalRows||'<p class="empty-state">Aucun but enregistré.</p>'}</div>${extraEvents?`<h3>Cartons et clean sheets</h3><div class="match-review-extras">${extraEvents}</div>`:""}<p class="match-review-potential">Homme du match suggéré : ${esc($("#mvp-suggestion").textContent||"Aucune suggestion.")}</p><p class="match-review-confirmed">Choix officiel : <strong>${selected?esc(playerName(selected)):"Non désigné"}</strong></p><p class="match-review-points">${pointsSummary}</p><p class="form-hint muted small">${events.filter(event=>event.event_type==="assist"&&!event.related_goal_id).length?"Ce brouillon contient aussi des passes issues d'anciennes saisies non associées à un but. ":""}Les statistiques publiques ne sont mises à jour qu'après publication.</p>`;
   }
