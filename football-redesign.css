@@ -5020,20 +5020,6 @@ body.public-site > .site-footer {
   color: var(--muted);
 }
 
-.match-event-row.match-performance-row {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.player-of-match-card.player-points-only {
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 0;
-}
-
-.player-of-match-card.player-points-only .player-of-match-copy {
-  padding: 0;
-  border-right: 0;
-}
-
 [data-theme="dark"] .site-header,
 [data-theme="dark"] .site-footer {
   background: var(--navy);
