@@ -1,6 +1,7 @@
 const MATCH_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SOCIAL_CRAWLER_PATTERN = /(facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|whatsapp|twitterbot|slackbot|discordbot|linkedinbot|telegrambot|pinterest|googlebot|bingbot|applebot|redditbot|embedly|iframely|skypeuripreview|quora link preview|vkshare)/i;
 const DEFAULT_SITE_URL = "https://football-pisale.vercel.app";
+const { Resvg } = require("@resvg/resvg-js");
 
 function escapeHtml(value) {
   return String(value)
@@ -117,6 +118,94 @@ function formatMatchDate(value) {
   }).format(date);
 }
 
+async function getMatchScore(match, config) {
+  const homeScore = match.expected_home_score;
+  const awayScore = match.expected_away_score;
+  if (Number.isInteger(homeScore) && Number.isInteger(awayScore)) {
+    return [homeScore, awayScore];
+  }
+
+  const query = new URL("/rest/v1/match_events", config.url);
+  query.searchParams.set("select", "goal_type,player:players!match_events_player_id_fkey(team_id)");
+  query.searchParams.set("match_id", `eq.${match.id}`);
+  query.searchParams.set("event_type", "eq.goal");
+  const response = await fetch(query, {
+    headers: {
+      apikey: config.anonKey,
+      Authorization: `Bearer ${config.anonKey}`,
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`Supabase match goals query failed (${response.status})`);
+  }
+
+  const goals = await response.json();
+  if (!Array.isArray(goals)) {
+    throw new Error("Supabase match goals query returned invalid data");
+  }
+  const score = [0, 0];
+  for (const goal of goals) {
+    let scoringTeamId = goal.player && goal.player.team_id;
+    if (goal.goal_type === "own_goal") {
+      if (scoringTeamId === match.home_team_id) scoringTeamId = match.away_team_id;
+      else if (scoringTeamId === match.away_team_id) scoringTeamId = match.home_team_id;
+      else continue;
+    }
+    if (scoringTeamId === match.home_team_id) score[0]++;
+    if (scoringTeamId === match.away_team_id) score[1]++;
+  }
+  return score;
+}
+
+function renderScoreImage(match, score) {
+  const homeName = match.home && match.home.name ? match.home.name : "Équipe à confirmer";
+  const awayName = match.away && match.away.name ? match.away.name : "Équipe à confirmer";
+  const date = formatMatchDate(match.played_at);
+  const initials = (name) => {
+    const parts = name.trim().split(/\s+/);
+    return parts.length > 1
+      ? parts.slice(0, 2).map((part) => part[0]).join("").toUpperCase()
+      : name.replace(/\s+/g, "").slice(0, 2).toUpperCase();
+  };
+  const teamFontSize = (name) => Math.max(21, Math.min(42, Math.floor(510 / Math.max(name.length, 1))));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071d36"/>
+      <stop offset="1" stop-color="#0d4f53"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#65e8b3" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#65e8b3" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lines" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" fill="none" stroke="#ffffff" stroke-opacity=".035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <circle cx="1020" cy="80" r="430" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#lines)"/>
+  <rect x="52" y="42" width="1096" height="546" rx="32" fill="#071d36" fill-opacity=".42" stroke="#ffffff" stroke-opacity=".18"/>
+  <text x="600" y="103" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3">FOOTBALL PISALE</text>
+  <text x="600" y="151" text-anchor="middle" fill="#d5e4ec" font-family="Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="2">LE SCORE DU MATCH</text>
+  <circle cx="250" cy="292" r="66" fill="#65e8b3" fill-opacity=".15" stroke="#65e8b3" stroke-opacity=".65" stroke-width="2"/>
+  <text x="250" y="307" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="32" font-weight="800">${escapeHtml(initials(homeName))}</text>
+  <circle cx="950" cy="292" r="66" fill="#65e8b3" fill-opacity=".15" stroke="#65e8b3" stroke-opacity=".65" stroke-width="2"/>
+  <text x="950" y="307" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="32" font-weight="800">${escapeHtml(initials(awayName))}</text>
+  <text x="600" y="319" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="104" font-weight="800">${score[0]}<tspan fill="#65e8b3"> – </tspan>${score[1]}</text>
+  <text x="250" y="410" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="${teamFontSize(homeName)}" font-weight="700">${escapeHtml(homeName)}</text>
+  <text x="950" y="410" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="${teamFontSize(awayName)}" font-weight="700">${escapeHtml(awayName)}</text>
+  <text x="600" y="478" text-anchor="middle" fill="#c6d6df" font-family="Arial, sans-serif" font-size="21">${escapeHtml(date || "Football Pisale")}</text>
+  <rect x="408" y="514" width="384" height="48" rx="24" fill="#65e8b3"/>
+  <text x="600" y="545" text-anchor="middle" fill="#071d36" font-family="Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="1">DÉCOUVRIR LES FAITS DU MATCH</text>
+</svg>`;
+
+  return new Resvg(svg, {
+    fitTo: { mode: "width", value: 1200 },
+    font: { loadSystemFonts: true, defaultFontFamily: "Arial" },
+  }).render().asPng();
+}
+
 function createMatchPage(match, canonicalUrl, shareUrl, imageUrl) {
   const homeName = match.home && match.home.name ? match.home.name : "Équipe à confirmer";
   const awayName = match.away && match.away.name ? match.away.name : "Équipe à confirmer";
@@ -157,10 +246,13 @@ module.exports = async function matchPreview(req, res) {
   canonicalUrl.searchParams.set("match", matchId);
   const shareUrl = new URL("/api/match-preview", siteUrl);
   shareUrl.searchParams.set("matchId", matchId);
-  const imageUrl = new URL("/assets/social-preview.png", siteUrl).toString();
+  const imageUrl = new URL("/api/match-preview", siteUrl);
+  imageUrl.searchParams.set("matchId", matchId);
+  imageUrl.searchParams.set("format", "image");
+  const wantsImage = new URL(req.url, "https://localhost").searchParams.get("format") === "image";
   const userAgent = String(req.headers && req.headers["user-agent"] || "");
 
-  if (!SOCIAL_CRAWLER_PATTERN.test(userAgent)) {
+  if (!wantsImage && !SOCIAL_CRAWLER_PATTERN.test(userAgent)) {
     res.statusCode = 302;
     res.setHeader("Location", canonicalUrl.toString());
     res.setHeader("Cache-Control", "no-store");
@@ -174,7 +266,7 @@ module.exports = async function matchPreview(req, res) {
     const query = new URL("/rest/v1/matches", config.url);
     query.searchParams.set(
       "select",
-      "played_at,home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name)"
+      "id,played_at,home_team_id,away_team_id,expected_home_score,expected_away_score,home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name)"
     );
     query.searchParams.set("id", `eq.${matchId}`);
     query.searchParams.set("status", "eq.published");
@@ -195,6 +287,12 @@ module.exports = async function matchPreview(req, res) {
 
     const matches = await response.json();
     if (!Array.isArray(matches) || matches.length === 0) {
+      if (wantsImage) {
+        res.statusCode = 404;
+        res.setHeader("Cache-Control", "no-store");
+        res.end("Match not found");
+        return;
+      }
       respond(
         res,
         renderPage({
@@ -203,13 +301,24 @@ module.exports = async function matchPreview(req, res) {
           description: "Ce match n’est pas disponible. Découvrez les matchs sur Football Pisale.",
           canonicalUrl: canonicalUrl.toString(),
           shareUrl: shareUrl.toString(),
-          imageUrl,
+          imageUrl: imageUrl.toString(),
         })
       );
       return;
     }
 
-    respond(res, createMatchPage(matches[0], canonicalUrl.toString(), shareUrl.toString(), imageUrl));
+    const match = matches[0];
+    if (wantsImage) {
+      const score = await getMatchScore(match, config);
+      const image = renderScoreImage(match, score);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.end(image);
+      return;
+    }
+
+    respond(res, createMatchPage(match, canonicalUrl.toString(), shareUrl.toString(), imageUrl.toString()));
   } catch (error) {
     console.error("Match preview request failed", error.message);
     res.statusCode = 502;
