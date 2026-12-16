@@ -525,6 +525,7 @@
       const mvpPointsLabel=mvpCard.querySelector(".mvp-match-points");
       if(mvpPointsLabel)mvpPointsLabel.textContent=`${mvpPoints} pts`;
     }
+    if(!playerRows.length)$("#match-detail .match-detail-events").remove();
     showView("match-detail");
     if(!state.user)window.setTimeout(offerInstallAfterMatch,700);
     $("#match-detail .event-count")?.remove();

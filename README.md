@@ -55,7 +55,7 @@ Après avoir exécuté `20261211111500_match_participants.sql`, l'administrateur
 
 Après avoir exécuté `20261211112000_public_match_participants.sql`, les présences des matchs publiés sont accessibles au site public et incluses dans le nombre de matchs joués de chaque joueur.
 
-Après avoir exécuté `20261215150000_presence_scoring.sql`, chaque joueur sélectionné comme présent reçoit les points de présence configurés (6 par défaut). Les faits du match public affichent le nom, l'équipe et le total de points des trois meilleurs joueurs qui atteignent au moins 6,5 points.
+Après avoir exécuté `20261215150000_presence_scoring.sql`, chaque joueur sélectionné comme présent reçoit les points de présence configurés (6 par défaut). Les faits du match public affichent le nom, l'équipe et le total de points des trois meilleurs joueurs qui atteignent au moins 6,5 points; la section est masquée si personne n'atteint ce seuil.
 
 Les migrations `20261211130000_scoring_rules_and_invites.sql` et `20261211135000_validate_scoring_events.sql` ajoutent le barème configurable, les événements de carton/clean sheet et leurs validations. Déployez également `supabase/functions/invite-admin` comme Edge Function `invite-admin`. Ajoutez `https://football-pisale.vercel.app/?invite=accept` aux URL de redirection autorisées dans **Authentication → URL Configuration**. Configurez un fournisseur SMTP pour l'envoi fiable des invitations en production; la fonction s'appuie sur le service d'e-mail Supabase Auth.
 
