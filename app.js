@@ -506,24 +506,21 @@
         const details=[
           ...performance.goals.map(goal=>{
             const assist=assistsForGoal(goal,events);
-            const goalPoints=pointsForEvent(goal),formattedGoalPoints=`${goalPoints>=0?"+":""}${formatMatchPoints(goalPoints)} pts`;
-            return `But (${esc(goalTypeLabel(goal.goal_type))}) · ${formattedGoalPoints}${assist?` · Passe décisive : ${esc(playerName(assist.player_id))}`:""}`;
+            return `But (${esc(goalTypeLabel(goal.goal_type))})${assist?` · Passe décisive : ${esc(playerName(assist.player_id))}`:""}`;
           }),
           ...performance.assists.map(assist=>{
             const goal=events.find(item=>item.id===assist.related_goal_id&&item.event_type==="goal");
-            const assistPoints=pointsForEvent(assist),formattedAssistPoints=`${assistPoints>=0?"+":""}${formatMatchPoints(assistPoints)} pts`;
-            return `Passe décisive${goal?` · But de : ${esc(playerName(goal.player_id))}`:""} · ${formattedAssistPoints}`;
+            return `Passe décisive${goal?` · But de : ${esc(playerName(goal.player_id))}`:""}`;
           }),
           ...performance.otherEvents.map(event=>{
             const label=event.event_type==="goal"&&event.goal_type==="own_goal"?"But contre son camp":matchEventLabels[event.event_type]||"Événement";
-            const eventPoints=pointsForEvent(event),formattedEventPoints=`${eventPoints>=0?"+":""}${formatMatchPoints(eventPoints)} pts`;
-            return `${esc(label)} · ${formattedEventPoints}`;
+            return esc(label);
           })
         ];
         const rawPoints=performance.rawPoints+(match.mvp_player_id===playerId?state.scoringSettings.mvp_points:0);
         const points=pointsFor({rawPoints}),formattedPoints=formatMatchPoints(points);
         const hasGoalEvent=performance.goals.length||performance.otherEvents.some(event=>event.event_type==="goal");
-        return `<div class="match-event-row ${teamIdentityClass(player?.team_id)}" style="${teamIdentityStyle(player?.team_id)}"><span class="match-event-icon">${footballIcon(hasGoalEvent?"goal":"target")}</span><span><button class="inline-profile-link" style="color:var(--team-text)" data-player="${esc(playerId)}">${esc(playerName(playerId))}</button><small>${teamBadgeMarkup(player?.team_id,"team-badge-small")} ${esc(teamName(player?.team_id))}${details.length?` · ${details.join(" · ")}`:""}</small></span><strong>${points>=0?"+":""}${formattedPoints} pts</strong></div>`;
+        return `<div class="match-event-row ${teamIdentityClass(player?.team_id)}" style="${teamIdentityStyle(player?.team_id)}"><span class="match-event-icon">${footballIcon(hasGoalEvent?"goal":"target")}</span><span><button class="inline-profile-link" style="color:var(--team-text)" data-player="${esc(playerId)}">${esc(playerName(playerId))}</button><small class="match-event-team">${teamBadgeMarkup(player?.team_id,"team-badge-small")} ${esc(teamName(player?.team_id))}</small>${details.length?`<ul class="match-event-details">${details.map(detail=>`<li>${detail}</li>`).join("")}</ul>`:""}</span><strong>${points>=0?"+":""}${formattedPoints} pts</strong></div>`;
       });
     const mvpPlayer=match.mvp_player_id?(state.players.find(p=>p.id===match.mvp_player_id)||state.adminPlayers.find(p=>p.id===match.mvp_player_id)||match.mvp):null;
     const mvpPerformance=mvpPlayer?playerPerformances.get(mvpPlayer.id):null;

@@ -3938,6 +3938,13 @@ body.player-modal-open {
 .match-event-row:last-child { border-bottom:0; }
 .match-event-icon { color:#087c49; }
 .match-event-row small { display:flex; align-items:center; gap:5px; color:var(--muted); }
+.match-event-row .match-event-details {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.match-event-details li + li { margin-top: 2px; }
 .match-summary-actions { display:flex; justify-content:center; gap:12px; margin-top:20px; }
 
 /* Install and delete modals */
