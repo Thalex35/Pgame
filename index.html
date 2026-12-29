@@ -46,6 +46,7 @@
     </nav>
     <div class="header-actions">
       <button id="theme-toggle" class="icon-btn" type="button" title="Activer le thème sombre" aria-label="Activer le thème sombre" aria-pressed="false">☾</button>
+      <button id="notification-settings-open" class="icon-btn" type="button" title="Notifications" aria-label="Gérer les notifications">🔔</button>
       <button id="admin-open" class="btn btn-outline btn-small">Administration</button>
       <button id="mobile-menu" class="icon-btn mobile-only" aria-label="Ouvrir le menu">☰</button>
     </div>
@@ -184,6 +185,7 @@
         <button data-admin-page="players"><span>♙</span>Joueurs</button>
         <button data-admin-page="history"><span>↔</span>Historique des matchs</button>
         <button data-admin-page="record"><span>＋</span>Enregistrer un match</button>
+        <button data-admin-page="notifications"><span>🔔</span>Notifications</button>
         <button class="owner-only hidden" data-admin-page="access"><span>⚙</span>Gestion des accès</button>
       </nav>
       <div class="admin-sidebar-footer">
@@ -361,6 +363,20 @@
           <section class="admin-card admin-drafts-card"><div class="admin-card-heading"><div><span class="eyebrow">À TERMINER</span><h2>Brouillons à reprendre</h2></div><div class="admin-draft-actions"><button id="new-match-button" class="btn btn-primary" type="button">＋ Nouveau match</button><button class="text-btn" data-admin-page="history">Voir l'historique →</button></div></div><div id="admin-draft-list" class="admin-record-list"></div></section>
         </section>
 
+        <section id="admin-page-notifications" class="admin-page hidden">
+          <div class="admin-page-intro"><div><span class="eyebrow">NOTIFICATIONS PUSH</span><h1>Gestion des notifications</h1><p>Abonnements enregistrés, campagnes envoyées et résultats de livraison.</p></div></div>
+          <div class="admin-stats-grid">
+            <article class="admin-stat-card"><span class="admin-stat-icon">🔔</span><div><span>Abonnements enregistrés</span><strong id="notification-total">—</strong></div><small>Tous les appareils</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon">✓</span><div><span>Abonnements actifs</span><strong id="notification-active">—</strong></div><small>Notifications activées</small></article>
+            <article class="admin-stat-card"><span class="admin-stat-icon">↗</span><div><span>Campagnes</span><strong id="notification-campaign-count">—</strong></div><small>Historique complet</small></article>
+          </div>
+          <section class="admin-card">
+            <div class="admin-card-heading"><div><span class="eyebrow">HISTORIQUE</span><h2>Campagnes de notification</h2></div></div>
+            <p id="notification-admin-message" class="form-message" role="status"></p>
+            <div class="admin-table-wrap"><table><thead><tr><th>Type</th><th>Date</th><th>Statut</th><th>Livraisons</th></tr></thead><tbody id="notification-history"><tr><td colspan="4" class="empty-state">Chargement…</td></tr></tbody></table></div>
+          </section>
+        </section>
+
         <section id="admin-page-access" class="admin-page hidden">
           <div class="admin-page-intro"><div><span class="eyebrow">SÉCURITÉ ET BARÈMES</span><h1>Gestion des accès</h1><p>Invitez des administrateurs et définissez les points attribués aux performances.</p></div></div>
           <div class="admin-dashboard-grid">
@@ -484,6 +500,22 @@
             <button id="invite-back-to-login" class="text-btn" type="button">Retour à la connexion</button>
           </form>
         </section>
+    </div>
+  </div>
+
+  <div id="notification-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="notification-title">
+    <div class="modal-backdrop" data-close-notification></div>
+    <div class="modal-card notification-modal-card">
+      <button class="modal-close" type="button" data-close-notification aria-label="Fermer">×</button>
+      <span class="eyebrow">ALERTES APP</span>
+      <h2 id="notification-title">Recevoir les notifications</h2>
+      <p>Activez les notifications pour être informé des nouveaux matchs, des nouveaux joueurs et du bilan mensuel, même lorsque l'application est fermée.</p>
+      <p id="notification-modal-status" class="form-message" role="status"></p>
+      <div class="install-modal-actions">
+        <button id="notification-enable" type="button" class="btn btn-primary">Activer les notifications</button>
+        <button id="notification-disable" type="button" class="btn btn-outline">Désactiver</button>
+      </div>
+      <small class="muted">Android : navigateur ou PWA compatible. iPhone/iPad : Safari, PWA ajoutée à l'écran d'accueil et iOS 16.4 ou plus récent.</small>
     </div>
   </div>
 

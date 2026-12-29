@@ -2,6 +2,9 @@
   "name": "football-pisale",
   "private": true,
   "version": "1.0.0",
+  "scripts": {
+    "test": "node scripts/test-notifications.js"
+  },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2"
   }

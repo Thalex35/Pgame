@@ -70,6 +70,16 @@
     const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     return `${parts.find(part=>part.type==="year").value}-${parts.find(part=>part.type==="month").value}-${parts.find(part=>part.type==="day").value}`;
   }
+  function lastMatchMonthPublicationDate(key){
+    const [year,month]=key.split("-").map(Number);
+    const lastDay=new Date(Date.UTC(year,month,0)).getUTCDate();
+    let latest=0;
+    for(let day=1;day<=lastDay;day++){
+      const weekday=new Date(Date.UTC(year,month-1,day)).getUTCDay();
+      if([2,4,6].includes(weekday))latest=day;
+    }
+    return `${year}-${String(month).padStart(2,"0")}-${String(latest).padStart(2,"0")}`;
+  }
   function monthTitle(key){
     const [year,month]=key.split("-").map(Number);
     return new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(year,month-1,15)));
@@ -691,12 +701,35 @@
         ?"Sélections confirmées par le propriétaire."
         :"Ces candidats sont provisoires. Seul le propriétaire peut confirmer les récompenses officielles.";
     const confirmation=renderMonthlyAwardConfirmation(summary);
+    const publicationDate=lastMatchMonthPublicationDate(summary.key);
+    const publicationAdmin=state.role==="owner"
+      ?`<section class="panel monthly-publication-panel"><div><span class="eyebrow">PUBLICATION ADMINISTRATEUR</span><h3>Date prévue : ${dateLabel(publicationDate)}</h3><p>Publier le bilan déclenche la campagne notification mensuelle une seule fois.</p></div><button type="button" class="btn btn-primary" data-publish-monthly-summary="${esc(summary.key)}">Publier le bilan mensuel</button></section>`
+      :"";
     const migrationWarning=state.monthlyAwardLoadError
       ?'<div class="monthly-award-error" role="alert">Le statut des récompenses officielles n’a pas pu être chargé. Vérifiez la connexion et appliquez la migration <code>20261216150000_monthly_award_selections.sql</code>, puis rechargez la page.</div>'
       :"";
-    content.innerHTML=`<p class="monthly-period-note">${periodNote}</p>${migrationWarning}<section class="monthly-summary-stats" aria-label="Statistiques du mois"><article><span>${footballIcon("calendar-days")}</span><strong>${summary.matches.length}</strong><small>Matchs joués</small></article><article><span>${footballIcon("goal")}</span><strong>${summary.totalGoals}</strong><small>Buts marqués</small></article><article><span>${footballIcon("target")}</span><strong>${summary.totalAssists}</strong><small>Passes décisives</small></article></section><section class="monthly-awards-section"><div class="monthly-section-heading"><span class="eyebrow">LES DISTINCTIONS</span><h3>${awardHeading}</h3><p>${awardDescription}</p></div><div class="monthly-awards-grid">${awardCards}</div>${confirmation}</section><section class="panel monthly-data-panel"><div class="monthly-section-heading"><span class="eyebrow">BILAN DES ÉQUIPES</span><h3>Résultats du mois</h3></div><div class="table-wrap"><table><thead><tr><th>Équipe</th><th>Matchs</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th></tr></thead><tbody>${teamRows||'<tr><td colspan="7" class="empty-state">Aucun match publié ce mois-ci.</td></tr>'}</tbody></table></div></section><section class="panel monthly-data-panel"><div class="monthly-section-heading"><span class="eyebrow">PERFORMANCES INDIVIDUELLES</span><h3>Classement des joueurs</h3><p>Le meilleur joueur est déterminé par les points de match, les buts et les passes décisives additionnés.</p></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Total</th><th>Pts match</th><th>Buts</th><th>Passes</th><th>Matchs</th></tr></thead><tbody>${playerRows||'<tr><td colspan="8" class="empty-state">Aucune performance enregistrée.</td></tr>'}</tbody></table></div></section><section class="monthly-matches-section"><div class="monthly-section-heading"><span class="eyebrow">RENCONTRES</span><h3>Matchs de ${esc(summary.title)}</h3></div><div class="public-match-grid">${matches||'<div class="empty-state">Aucun match publié ce mois-ci.</div>'}</div></section>`;
+    content.innerHTML=`<p class="monthly-period-note">${periodNote}</p>${publicationAdmin}${migrationWarning}<section class="monthly-summary-stats" aria-label="Statistiques du mois"><article><span>${footballIcon("calendar-days")}</span><strong>${summary.matches.length}</strong><small>Matchs joués</small></article><article><span>${footballIcon("goal")}</span><strong>${summary.totalGoals}</strong><small>Buts marqués</small></article><article><span>${footballIcon("target")}</span><strong>${summary.totalAssists}</strong><small>Passes décisives</small></article></section><section class="monthly-awards-section"><div class="monthly-section-heading"><span class="eyebrow">LES DISTINCTIONS</span><h3>${awardHeading}</h3><p>${awardDescription}</p></div><div class="monthly-awards-grid">${awardCards}</div>${confirmation}</section><section class="panel monthly-data-panel"><div class="monthly-section-heading"><span class="eyebrow">BILAN DES ÉQUIPES</span><h3>Résultats du mois</h3></div><div class="table-wrap"><table><thead><tr><th>Équipe</th><th>Matchs</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th></tr></thead><tbody>${teamRows||'<tr><td colspan="7" class="empty-state">Aucun match publié ce mois-ci.</td></tr>'}</tbody></table></div></section><section class="panel monthly-data-panel"><div class="monthly-section-heading"><span class="eyebrow">PERFORMANCES INDIVIDUELLES</span><h3>Classement des joueurs</h3><p>Le meilleur joueur est déterminé par les points de match, les buts et les passes décisives additionnés.</p></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Total</th><th>Pts match</th><th>Buts</th><th>Passes</th><th>Matchs</th></tr></thead><tbody>${playerRows||'<tr><td colspan="8" class="empty-state">Aucune performance enregistrée.</td></tr>'}</tbody></table></div></section><section class="monthly-matches-section"><div class="monthly-section-heading"><span class="eyebrow">RENCONTRES</span><h3>Matchs de ${esc(summary.title)}</h3></div><div class="public-match-grid">${matches||'<div class="empty-state">Aucun match publié ce mois-ci.</div>'}</div></section>`;
     document.title=`Résumé de ${summary.title} | Football Pisale`;
     $('meta[name="description"]').content=`${summary.matches.length} matchs, ${summary.totalGoals} buts, ${summary.totalAssists} passes décisives et les récompenses de ${summary.title}.`;
+  }
+  async function publishMonthlySummary(key,button){
+    if(state.role!=="owner"){
+      toast("Seul le propriétaire peut publier le bilan mensuel.");
+      return;
+    }
+    button.disabled=true;
+    try{
+      const {error}=await supabase.rpc("publish_monthly_summary",{target_month:`${key}-01`});
+      if(error){
+        toast(friendlyDbError(error));
+        return;
+      }
+      await sendNotificationCampaign("monthly_summary",{month:key});
+      toast("Bilan mensuel publié.");
+      await renderMonthSummary(key,true);
+    }finally{
+      button.disabled=false;
+    }
   }
   async function confirmMonthlyAwards(key,button){
     if(state.role!=="owner"){
@@ -925,7 +958,7 @@
     }
     updateAdminUI();
   }
-  const adminPageTitles={dashboard:"Tableau de bord",teams:"Équipes",players:"Joueurs",history:"Historique des matchs",record:"Enregistrer un match",access:"Gestion des accès"};
+  const adminPageTitles={dashboard:"Tableau de bord",teams:"Équipes",players:"Joueurs",history:"Historique des matchs",record:"Enregistrer un match",notifications:"Notifications",access:"Gestion des accès"};
   function setAdminLayout(enabled){
     $("#admin-app").classList.toggle("hidden",!enabled);
     $(".site-header").classList.toggle("hidden",enabled);
@@ -941,6 +974,7 @@
     $$("[data-admin-page]").forEach(button=>button.classList.toggle("active",button.dataset.adminPage===name));
     $("#admin-page-title").textContent=adminPageTitles[name];
     if(name==="teams")showTeamDirectory();
+    if(name==="notifications")loadNotificationAdmin();
     $("#admin-sidebar").classList.remove("open");
     $("#admin-sidebar-backdrop").classList.add("hidden");
     if(updateHistory){
@@ -979,6 +1013,37 @@
     history.pushState({},"",url);
     showView("home");
     if(sessionStorage.getItem("fp-viewed-match")==="true")window.setTimeout(offerInstallAfterMatch,300);
+  }
+  async function loadNotificationAdmin(){
+    if(!supabase||!state.user||!state.role)return;
+    const [subscriptions,campaigns,deliveries]=await Promise.all([
+      supabase.from("push_subscriptions").select("id,enabled"),
+      supabase.from("notification_campaigns").select("id,campaign_key,notification_type,status,attempted_at,sent_at,created_at").order("created_at",{ascending:false}).limit(100),
+      supabase.from("notification_deliveries").select("campaign_id,status")
+    ]);
+    if(subscriptions.error||campaigns.error||deliveries.error){
+      msg($("#notification-admin-message"),"La migration des notifications doit être appliquée pour afficher l'administration.","error");
+      return;
+    }
+    const totalRows=subscriptions.data||[],campaignRows=campaigns.data||[],deliveryRows=deliveries.data||[];
+    $("#notification-total").textContent=String(totalRows.length);
+    $("#notification-active").textContent=String(totalRows.filter(row=>row.enabled).length);
+    $("#notification-campaign-count").textContent=String(campaignRows.length);
+    const counts=new Map();
+    deliveryRows.forEach(row=>{
+      const current=counts.get(row.campaign_id)||{total:0,sent:0,failed:0,expired:0};
+      current.total++;
+      if(row.status==="sent")current.sent++;
+      if(row.status==="failed")current.failed++;
+      if(row.status==="expired")current.expired++;
+      counts.set(row.campaign_id,current);
+    });
+    const labels={match_published:"Nouveau match",player_created:"Nouveau joueur",monthly_summary:"Résumé mensuel"};
+    $("#notification-history").innerHTML=campaignRows.length?campaignRows.map(campaign=>{
+      const count=counts.get(campaign.id)||{total:0,sent:0,failed:0,expired:0};
+      const date=campaign.sent_at||campaign.attempted_at||campaign.created_at;
+      return `<tr><td>${esc(labels[campaign.notification_type]||campaign.notification_type)}</td><td>${dateLabel(String(date).slice(0,10))}</td><td>${esc(campaign.status)}</td><td>${count.sent} envoyées · ${count.failed} échecs · ${count.expired} expirées</td></tr>`;
+    }).join(""):'<tr><td colspan="4" class="empty-state">Aucune campagne enregistrée.</td></tr>';
   }
   function updateAdminUI(){
     $("#auth-panel").classList.toggle("hidden",!!state.user);
@@ -1798,6 +1863,112 @@
     const installationId=getInstallationId();
     await supabase.from("app_installations").upsert({installation_id:installationId,platform},{onConflict:"installation_id",ignoreDuplicates:true});
   }
+  function urlBase64ToUint8Array(base64String){
+    const padding="=".repeat((4-(base64String.length%4))%4);
+    const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+    const raw=atob(base64);
+    return Uint8Array.from([...raw].map(character=>character.charCodeAt(0)));
+  }
+  async function updateNotificationUi(){
+    const status=$("#notification-modal-status"),enable=$("#notification-enable"),disable=$("#notification-disable");
+    if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
+      if(status)status.textContent="Les notifications push ne sont pas prises en charge par ce navigateur.";
+      if(enable)enable.disabled=true;
+      if(disable)disable.disabled=true;
+      return;
+    }
+    const permission=Notification.permission;
+    const registration=await navigator.serviceWorker.ready;
+    const subscription=await registration.pushManager.getSubscription();
+    if(status)status.textContent=subscription&&permission==="granted"
+      ?"Notifications activées sur cet appareil."
+      :permission==="denied"
+        ?"Les notifications sont bloquées dans les réglages du navigateur."
+        :"Notifications actuellement désactivées.";
+    if(enable)enable.disabled=permission==="denied"||Boolean(subscription);
+    if(disable)disable.disabled=!subscription;
+  }
+  async function enablePushNotifications(){
+    if(!supabase||!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
+      toast("Les notifications push ne sont pas prises en charge ici.");
+      return;
+    }
+    const publicKey=cfg.VAPID_PUBLIC_KEY;
+    if(!publicKey){
+      msg($("#notification-modal-status"),"Configurez la clé publique VAPID avant d'activer les notifications.","error");
+      return;
+    }
+    if(localStorage.getItem("fp-notification-declined")==="true"&&Notification.permission==="default"){
+      localStorage.removeItem("fp-notification-declined");
+    }
+    const permission=await Notification.requestPermission();
+    if(permission==="granted"){
+      const registration=await navigator.serviceWorker.ready;
+      let subscription=await registration.pushManager.getSubscription();
+      if(!subscription){
+        subscription=await registration.pushManager.subscribe({
+          userVisibleOnly:true,
+          applicationServerKey:urlBase64ToUint8Array(publicKey)
+        });
+      }
+      const {data,error}=await supabase.functions.invoke("push-notifications",{
+        body:{
+          action:"register",
+          installation_id:getInstallationId(),
+          subscription:subscription.toJSON(),
+          unsubscribe_token:localStorage.getItem("fp-push-unsubscribe-token")||"",
+          platform:/Android/i.test(navigator.userAgent)?"android":isAppleMobile()?"ios":"desktop",
+          user_agent:navigator.userAgent
+        }
+      });
+      if(error)throw error;
+      if(data?.unsubscribe_token)localStorage.setItem("fp-push-unsubscribe-token",data.unsubscribe_token);
+      localStorage.setItem("fp-push-endpoint",subscription.endpoint);
+      localStorage.removeItem("fp-notification-declined");
+      toast("Notifications activées sur cet appareil.");
+    }else{
+      localStorage.setItem("fp-notification-declined","true");
+      toast("Les notifications resteront désactivées.");
+    }
+    await updateNotificationUi();
+  }
+  async function disablePushNotifications(){
+    if(!supabase)return;
+    let endpoint="";
+    if("serviceWorker" in navigator){
+      const registration=await navigator.serviceWorker.ready;
+      const subscription=await registration.pushManager.getSubscription();
+      if(subscription){
+        endpoint=subscription.endpoint||"";
+        await subscription.unsubscribe();
+      }
+    }
+    const unsubscribeToken=localStorage.getItem("fp-push-unsubscribe-token")||"";
+    if(!endpoint)endpoint=localStorage.getItem("fp-push-endpoint")||"";
+    const {error}=await supabase.functions.invoke("push-notifications",{
+      body:{
+        action:"disable",
+        installation_id:getInstallationId(),
+        endpoint,
+        unsubscribe_token:unsubscribeToken
+      }
+    });
+    if(error)throw error;
+    localStorage.removeItem("fp-push-unsubscribe-token");
+    localStorage.removeItem("fp-push-endpoint");
+    localStorage.setItem("fp-notification-declined","true");
+    toast("Notifications désactivées sur cet appareil.");
+    await updateNotificationUi();
+  }
+  async function sendNotificationCampaign(action,payload){
+    if(!supabase)return;
+    try{
+      const {error}=await supabase.functions.invoke("push-notifications",{body:{action,...payload}});
+      if(error)console.error(`Unable to send ${action} notification`,error);
+    }catch(error){
+      console.error(`Unable to send ${action} notification`,error);
+    }
+  }
   function setupPwa(){
     if("serviceWorker" in navigator){
       window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Service worker registration failed",error)));
@@ -1827,6 +1998,21 @@
     },true);
     $("#theme-toggle").addEventListener("click",toggleTheme);
     $("#admin-theme-toggle").addEventListener("click",toggleTheme);
+    $("#notification-settings-open").addEventListener("click",async()=>{
+      $("#notification-modal").classList.remove("hidden");
+      await updateNotificationUi();
+    });
+    $$("[data-close-notification]").forEach(button=>button.addEventListener("click",()=>{
+      $("#notification-modal").classList.add("hidden");
+    }));
+    $("#notification-enable").addEventListener("click",async()=>{
+      try{await enablePushNotifications();}
+      catch(error){console.error("Unable to enable push notifications",error);msg($("#notification-modal-status"),"Impossible d'activer les notifications. Vérifiez la configuration VAPID.","error");}
+    });
+    $("#notification-disable").addEventListener("click",async()=>{
+      try{await disablePushNotifications();}
+      catch(error){console.error("Unable to disable push notifications",error);msg($("#notification-modal-status"),"Impossible de désactiver les notifications.","error");}
+    });
     $("#mobile-menu").addEventListener("click",()=>$(".main-nav").classList.toggle("open"));
     $$(".nav-link").forEach(b=>b.addEventListener("click",()=>navigatePublicView(b.dataset.view)));
     $("#admin-open").addEventListener("click",()=>state.user&&state.role?showAdminPage("dashboard"):openAdminModal());
@@ -1838,6 +2024,8 @@
       if(e.target.closest("[data-retry-team-load]"))loadAll();
       const confirmAwards=e.target.closest("[data-confirm-monthly-awards]");
       if(confirmAwards){confirmMonthlyAwards(confirmAwards.dataset.confirmMonthlyAwards,confirmAwards);return;}
+      const publishSummary=e.target.closest("[data-publish-monthly-summary]");
+      if(publishSummary){publishMonthlySummary(publishSummary.dataset.publishMonthlySummary,publishSummary);return;}
       const nav=e.target.closest("[data-admin-page]");if(nav){e.preventDefault();showAdminPage(nav.dataset.adminPage);}
       const publicView=e.target.closest("[data-go]");if(publicView){e.preventDefault();navigatePublicView(publicView.dataset.go);return;}
       const match=e.target.closest("[data-match]");if(match){e.preventDefault();openMatch(match.dataset.match);}
@@ -2399,6 +2587,7 @@
       }
     }
     const returnTeamId=state.playerFormReturnTeamId,returnProfileId=state.playerFormReturnProfileId;
+    if(!id)await sendNotificationCampaign("player_created",{player_id:playerId});
     $("#admin-player-search").value="";$("#admin-player-team-filter").value="";$("#admin-player-status-filter").value="";
     await loadAll();
     closePlayerModal();
@@ -2635,6 +2824,7 @@
     state.matches=[publishedMatch,...state.matches.filter(item=>item.id!==match.id)];
     state.events=[...state.events.filter(event=>event.match_id!==match.id),...matchEvents(match.id,state.adminEvents)];
     await loadAll();
+    await sendNotificationCampaign("match_published",{match_id:match.id});
     const updated=state.adminMatches.find(item=>item.id===match.id)||publishedMatch;
     state.currentMatch=updated;
     renderWizardScoreboard();
