@@ -1919,16 +1919,37 @@
   async function readyServiceWorker(){
     if(!("serviceWorker" in navigator))throw new Error("Ce navigateur ne prend pas en charge les service workers.");
     if(!serviceWorkerReadyPromise){
-      serviceWorkerReadyPromise=navigator.serviceWorker.register("./sw.js")
-        .then(()=>navigator.serviceWorker.ready)
-        .then(registration=>{
-          if(!registration.active)throw new Error("Le service worker n’est pas actif.");
-          return registration;
-        })
-        .catch(error=>{
-          serviceWorkerReadyPromise=null;
-          throw error;
-        });
+      serviceWorkerReadyPromise=(async()=>{
+        const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
+        try{
+          await registration.update();
+          const updatedWorker=registration.installing||registration.waiting;
+          if(updatedWorker&&updatedWorker.state!=="activated"){
+            await new Promise((resolve,reject)=>{
+              const handleStateChange=()=>{
+                if(updatedWorker.state==="activated"){
+                  updatedWorker.removeEventListener("statechange",handleStateChange);
+                  resolve();
+                }else if(updatedWorker.state==="redundant"){
+                  updatedWorker.removeEventListener("statechange",handleStateChange);
+                  reject(new Error("The updated service worker failed to activate."));
+                }
+              };
+              updatedWorker.addEventListener("statechange",handleStateChange);
+              handleStateChange();
+            });
+          }
+        }catch(error){
+          if(!registration.active)throw error;
+          console.warn("Unable to apply the latest service worker update; using the active worker.",error);
+        }
+        const readyRegistration=await navigator.serviceWorker.ready;
+        if(!readyRegistration.active)throw new Error("Le service worker n’est pas actif.");
+        return readyRegistration;
+      })().catch(error=>{
+        serviceWorkerReadyPromise=null;
+        throw error;
+      });
     }
     return serviceWorkerReadyPromise;
   }
