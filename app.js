@@ -1906,10 +1906,14 @@
     if(/Android/i.test(navigator.userAgent))return "Chrome → Paramètres du site → Notifications → Autoriser.";
     return "Ouvrez les réglages du site dans votre navigateur et autorisez les notifications.";
   }
+  function setNotificationSettingsVisible(visible){
+    $("#notification-settings-open").classList.toggle("hidden",!visible);
+  }
   async function updateNotificationUi(){
     const title=$("#notification-title"),description=$("#notification-description"),status=$("#notification-modal-status"),enable=$("#notification-enable"),disable=$("#notification-disable"),help=$("#notification-platform-help");
     const unsupported=notificationSupportMessage();
     if(unsupported){
+      setNotificationSettingsVisible(true);
       title.textContent="Notifications indisponibles";
       description.textContent=unsupported;
       msg(status,"");
@@ -1922,6 +1926,7 @@
     }
     const permission=Notification.permission;
     if(permission==="denied"){
+      setNotificationSettingsVisible(true);
       title.textContent="Notifications bloquées";
       description.textContent="Autorisez-les dans les réglages de votre appareil.";
       msg(status,"");
@@ -1933,6 +1938,7 @@
       return;
     }
     if(permission==="default"){
+      setNotificationSettingsVisible(true);
       title.textContent="Ne manquez rien";
       description.textContent="Recevez les nouveaux matchs et résumés dès leur publication.";
       msg(status,"");
@@ -1954,6 +1960,7 @@
       pushRegistrationError=error?.message||"Le service de notifications n’est pas prêt.";
     }
     if(pushRegistrationState==="enabled"){
+      setNotificationSettingsVisible(false);
       title.textContent="Notifications activées";
       description.textContent="Vous recevrez les nouveaux matchs et résumés.";
       msg(status,"");
@@ -1961,6 +1968,7 @@
       enable.disabled=true;
       enable.classList.add("hidden");
     }else{
+      setNotificationSettingsVisible(true);
       title.textContent="Activation incomplète";
       description.textContent="Impossible de terminer l’activation. Réessayez.";
       msg(status,"");
@@ -1994,7 +2002,8 @@
     }
     try{
       await registerPushSubscription();
-      toast("Notifications activées sur cet appareil.");
+      $("#notification-modal").classList.add("hidden");
+      return;
     }catch(error){
       console.error("Unable to register push subscription",error);
       pushRegistrationState="error";
@@ -2033,6 +2042,7 @@
     localStorage.removeItem("fp-notification-declined");
     pushRegistrationState="enabled";
     pushRegistrationError="";
+    setNotificationSettingsVisible(false);
     return true;
   }
   async function disablePushNotifications(){
@@ -2063,11 +2073,13 @@
     pushRegistrationState="disabled";
     pushRegistrationError="";
     pushSubscriptionAvailable=false;
+    setNotificationSettingsVisible(true);
     toast("Notifications désactivées sur cet appareil.");
     await updateNotificationUi();
   }
   async function initializeNotificationOnboarding(){
     if(!isAppInstalled())return;
+    setNotificationSettingsVisible(true);
     const unsupported=notificationSupportMessage();
     if(unsupported){
       await updateNotificationUi();
