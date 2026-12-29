@@ -507,15 +507,15 @@
     <div class="modal-backdrop" data-close-notification></div>
     <div class="modal-card notification-modal-card">
       <button class="modal-close" type="button" data-close-notification aria-label="Fermer">×</button>
-      <span class="eyebrow">ALERTES APP</span>
-      <h2 id="notification-title">Recevoir les notifications</h2>
-      <p>Activez les notifications pour être informé des nouveaux matchs, des nouveaux joueurs et du bilan mensuel, même lorsque l'application est fermée.</p>
+      <h2 id="notification-title">Ne manquez rien</h2>
+      <p id="notification-description">Recevez les nouveaux matchs et résumés dès leur publication.</p>
       <p id="notification-modal-status" class="form-message" role="status"></p>
+      <p id="notification-platform-help" class="muted small"></p>
       <div class="install-modal-actions">
         <button id="notification-enable" type="button" class="btn btn-primary">Activer les notifications</button>
-        <button id="notification-disable" type="button" class="btn btn-outline">Désactiver</button>
+        <button id="notification-disable" type="button" class="btn btn-outline hidden">Désactiver les notifications</button>
+        <button id="notification-later" type="button" class="btn btn-outline" data-close-notification>Plus tard</button>
       </div>
-      <small class="muted">Android : navigateur ou PWA compatible. iPhone/iPad : Safari, PWA ajoutée à l'écran d'accueil et iOS 16.4 ou plus récent.</small>
     </div>
   </div>
 
