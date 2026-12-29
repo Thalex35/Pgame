@@ -1994,7 +1994,8 @@
     }
     try{
       await registerPushSubscription();
-      toast("Notifications activées sur cet appareil.");
+      $("#notification-modal").classList.add("hidden");
+      return;
     }catch(error){
       console.error("Unable to register push subscription",error);
       pushRegistrationState="error";
