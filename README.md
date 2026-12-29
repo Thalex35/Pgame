@@ -152,3 +152,26 @@ football-pisale/
 ## Résumé mensuel
 
 La page publique **Mois** affiche toujours le mois en cours (données jusqu'à aujourd'hui, calendrier Europe/Paris) ainsi que les mois précédents contenant des matchs publiés. Les statistiques et les trois catégories de candidats du mois en cours restent provisoires. Pour les mois terminés, le propriétaire peut sélectionner un ou plusieurs gagnants par catégorie et confirmer les récompenses officielles; les candidats automatiques ne deviennent jamais officiels sans confirmation. Les visiteurs peuvent consulter les statistiques finales et le statut des récompenses. Les badges sur les noms indiquent uniquement les récompenses officielles cumulées (avec un multiplicateur après plusieurs victoires). Les archives sont accessibles par `?month=YYYY-MM`. Appliquez `supabase/migrations/20261216150000_monthly_award_selections.sql` pour activer le stockage et la confirmation des récompenses.
+
+## Notifications push
+
+Appliquez `supabase/migrations/20261229130000_web_push_notifications.sql`, puis déployez la fonction Edge `push-notifications`.
+
+Configurez les secrets Supabase suivants :
+
+```text
+VAPID_PUBLIC_KEY
+VAPID_PRIVATE_KEY
+VAPID_SUBJECT=mailto:administrateur@votre-domaine.fr
+PUSH_CRON_SECRET
+```
+
+Ajoutez la même valeur publique `VAPID_PUBLIC_KEY` dans `window.APP_CONFIG.VAPID_PUBLIC_KEY` de `config.js`. Ne placez jamais `VAPID_PRIVATE_KEY` ni `PUSH_CRON_SECRET` dans le frontend.
+
+La fonction Edge enregistre les abonnements, désactive les appareils, envoie les notifications de match/joueur et traite les campagnes mensuelles. Les abonnements expirés (404/410) sont désactivés et les livraisons sont enregistrées dans Supabase.
+
+Configurez quotidiennement un pg_cron ou une tâche planifiée Supabase appelant la fonction Edge `push-notifications` avec l'action `monthly_summary`. La fonction vérifie la date calculée Europe/Paris, l'existence de la publication mensuelle et l'unicité de la campagne avant tout envoi.
+
+Les notifications Web Push nécessitent HTTPS et un navigateur/service worker compatible. Sur iPhone/iPad, les notifications push nécessitent iOS/iPadOS 16.4 ou plus récent, Safari, et l'installation du PWA sur l'écran d'accueil.
+
+Les campagnes sont réclamées atomiquement par la base. Les campagnes `failed` sont réessayables; `sent` et `partial` ne le sont pas automatiquement afin d'éviter les doublons. Les échecs temporaires d'une campagne `partial` ne sont donc pas réessayés. Une nouvelle tentative d'une campagne `failed` ne renvoie pas aux appareils déjà livrés ou expirés; elle réessaie uniquement les abonnements en échec qui sont encore actifs. Les tentatives successives sont conservées dans `notification_delivery_attempts`, tandis que `notification_deliveries` conserve le résultat actuel par appareil. Une campagne `sending` possède un bail de dix minutes, renouvelé pendant l'envoi; après expiration, une nouvelle tentative peut reprendre la campagne en ignorant les livraisons déjà réussies ou expirées.
