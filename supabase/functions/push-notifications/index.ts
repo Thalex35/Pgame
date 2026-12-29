@@ -439,8 +439,8 @@ Deno.serve(async (request: Request) => {
         title: "⚽ Football Pisale",
         body: `${(match.home as Record<string, unknown>)?.name || "CLEETEAM"} vs ${(match.away as Record<string, unknown>)?.name || "CHATEAM"} - nouveau match publié !`,
         url: `/?match=${matchId}`,
-        icon: "/assets/app-icon-192.png",
-        badge: "/assets/favicon.svg",
+        icon: "/assets/app-icon-512.png",
+        badge: "/assets/notification-badge.svg",
       };
     } else {
       playerId = typeof data.player_id === "string" ? data.player_id : null;
@@ -458,8 +458,8 @@ Deno.serve(async (request: Request) => {
         title: "⚽ Football Pisale",
         body: `Un nouveau joueur a rejoint Football Pisale : ${player.name} !`,
         url: `/?player=${playerId}`,
-        icon: "/assets/app-icon-192.png",
-        badge: "/assets/favicon.svg",
+        icon: "/assets/app-icon-512.png",
+        badge: "/assets/notification-badge.svg",
       };
     }
 
@@ -536,8 +536,8 @@ Deno.serve(async (request: Request) => {
       title: "🏆 Football Pisale – Bilan du mois",
       body: "Le bilan du mois est disponible ! Découvrez l'homme du mois, le meilleur buteur, le meilleur passeur et les statistiques des équipes.",
       url: `/?month=${targetMonthStart.slice(0, 7)}`,
-      icon: "/assets/app-icon-192.png",
-      badge: "/assets/favicon.svg",
+      icon: "/assets/app-icon-512.png",
+      badge: "/assets/notification-badge.svg",
     };
     return await deliverPushCampaign(admin, {
       campaignKey,
