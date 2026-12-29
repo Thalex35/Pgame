@@ -1726,9 +1726,22 @@
     $("#view-published-match").dataset.match=match.id;
     $("#publish-success").classList.remove("hidden");
   }
+  function removeDeletedMatchFromState(matchId,invalidatedMonth){
+    state.matches=state.matches.filter(match=>match.id!==matchId);
+    state.events=state.events.filter(event=>event.match_id!==matchId);
+    state.participants=state.participants.filter(participant=>participant.match_id!==matchId);
+    state.adminMatches=state.adminMatches.filter(match=>match.id!==matchId);
+    state.adminEvents=state.adminEvents.filter(event=>event.match_id!==matchId);
+    state.adminParticipants=state.adminParticipants.filter(participant=>participant.match_id!==matchId);
+    if(invalidatedMonth)state.monthlyAwardSelections.delete(invalidatedMonth);
+  }
   async function deleteSelectedMatch(){
     if(!pendingDeleteMatchId)return;
     const deletedMatchId=pendingDeleteMatchId;
+    const deletedMatch=state.adminMatches.find(match=>match.id===deletedMatchId)
+      ||state.matches.find(match=>match.id===deletedMatchId)
+      ||(state.currentMatch?.id===deletedMatchId?state.currentMatch:null);
+    const invalidatedMonth=deletedMatch?.status==="published"?monthKey(deletedMatch.played_at):"";
     const button=$("#confirm-match-delete");
     button.disabled=true;
     const {error}=await supabase.rpc("delete_match",{match_id:deletedMatchId});
@@ -1737,13 +1750,31 @@
     $("#match-delete-modal").classList.add("hidden");
     pendingDeleteMatchId="";
     if(state.currentMatch?.id===deletedMatchId)state.currentMatch=null;
-    await loadAll();
+    removeDeletedMatchFromState(deletedMatchId,invalidatedMonth);
+    renderPublic();
+    if(state.user&&state.role)renderAdminData();
+    let refreshed=false;
+    try{
+      refreshed=await loadAll();
+    }catch(refreshError){
+      console.error("Unable to refresh data after deleting a match.",refreshError);
+    }
+    if(!refreshed){
+      removeDeletedMatchFromState(deletedMatchId,invalidatedMonth);
+      renderPublic();
+      if(state.user&&state.role)renderAdminData();
+    }
     renderAdminMatchHistory();
     if($("#admin-history-detail").dataset.matchId===deletedMatchId){
       showAdminHistoryDirectory();
       $("#admin-page-title").textContent="Historique des matchs";
     }
-    toast("Match supprimé définitivement.");
+    const monthNotice=invalidatedMonth
+      ?" Les récompenses et la publication du mois doivent être confirmées à nouveau."
+      :"";
+    toast(refreshed
+      ?`Match supprimé définitivement.${monthNotice}`
+      :`Match supprimé. Les statistiques affichées sont corrigées, mais l'actualisation des autres données a échoué.${monthNotice}`);
   }
   async function reopenSelectedMatch(){
     if(!pendingEditMatchId)return;
