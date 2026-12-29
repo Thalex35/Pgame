@@ -1,5 +1,5 @@
-const CACHE="football-pisale-v43";
-const CORE=["./","./index.html","./styles.css","./admin.css","./design-system.css","./football-redesign.css","./config.js","./app.js","./manifest.webmanifest","./assets/favicon.svg","./assets/app-icon-192.png","./assets/app-icon-512.png","./assets/stadium-banner.svg","./assets/cleeteam-crest.png","./assets/chateam-crest.png"];
+const CACHE="football-pisale-v44";
+const CORE=["./","./index.html","./styles.css","./admin.css","./design-system.css","./football-redesign.css","./config.js","./app.js","./manifest.webmanifest","./assets/favicon.svg","./assets/notification-badge.svg","./assets/app-icon-192.png","./assets/app-icon-512.png","./assets/stadium-banner.svg","./assets/cleeteam-crest.png","./assets/chateam-crest.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(async cache=>{await Promise.all(CORE.map(async asset=>{const url=new URL(asset,self.location.href);const requestUrl=new URL(url);requestUrl.searchParams.set("_precache",CACHE);const response=await fetch(requestUrl);if(!response.ok)throw new Error(`Failed to cache ${asset}: ${response.status}`);await cache.put(url,response);}));}).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
@@ -27,8 +27,8 @@ self.addEventListener("push",event=>{
   }
   event.waitUntil(self.registration.showNotification(payload.title,{
     body:payload.body,
-    icon:payload.icon||"./assets/app-icon-192.png",
-    badge:payload.badge||"./assets/favicon.svg",
+    icon:payload.icon||"./assets/app-icon-512.png",
+    badge:payload.badge||"./assets/notification-badge.svg",
     data:{url:payload.url||"./"},
     tag:payload.tag||payload.url||"football-pisale",
   }));
@@ -39,9 +39,10 @@ self.addEventListener("notificationclick",event=>{
   const targetUrl=new URL(event.notification.data?.url||"./",self.location.origin).href;
   event.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(windowClients=>{
     for(const client of windowClients){
-      if(client.url.startsWith(self.location.origin)&&"focus" in client){
-        client.navigate(targetUrl);
-        return client.focus();
+      if(new URL(client.url).origin===self.location.origin&&"focus" in client){
+        return client.navigate(targetUrl).then(navigatedClient=>{
+          return (navigatedClient||client).focus();
+        });
       }
     }
     return clients.openWindow(targetUrl);
