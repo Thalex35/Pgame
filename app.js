@@ -11,6 +11,10 @@
   let matchCreateInProgress=false;
   let playerPhotoObjectUrl=null;
   let deferredInstallPrompt=null;
+  let serviceWorkerReadyPromise=null;
+  let pushRegistrationState="unknown";
+  let pushRegistrationError="";
+  let pushSubscriptionAvailable=false;
   let pendingDeleteMatchId="",pendingEditMatchId="";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dateLabel = d => d ? new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}) : "Date inconnue";
@@ -1869,74 +1873,173 @@
     const raw=atob(base64);
     return Uint8Array.from([...raw].map(character=>character.charCodeAt(0)));
   }
+  function notificationSupportMessage(){
+    if(!window.isSecureContext)return "Les notifications nécessitent une connexion sécurisée.";
+    if(isAppleMobile()&&!isAppInstalled())return "Sur iPhone/iPad, installez l’app depuis Safari (iOS/iPadOS 16.4+).";
+    if(typeof window.Notification==="undefined"||typeof navigator.serviceWorker==="undefined"||typeof window.PushManager==="undefined")return "Ce navigateur ne prend pas en charge les notifications.";
+    try{
+      if(urlBase64ToUint8Array(cfg.VAPID_PUBLIC_KEY||"").length!==65)return "Les notifications ne sont pas configurées.";
+    }catch(error){
+      console.error("Invalid public VAPID key configuration",error);
+      return "Les notifications ne sont pas configurées.";
+    }
+    return "";
+  }
+  async function readyServiceWorker(){
+    if(!("serviceWorker" in navigator))throw new Error("Ce navigateur ne prend pas en charge les service workers.");
+    if(!serviceWorkerReadyPromise){
+      serviceWorkerReadyPromise=navigator.serviceWorker.register("./sw.js")
+        .then(()=>navigator.serviceWorker.ready)
+        .then(registration=>{
+          if(!registration.active)throw new Error("Le service worker n’est pas actif.");
+          return registration;
+        })
+        .catch(error=>{
+          serviceWorkerReadyPromise=null;
+          throw error;
+        });
+    }
+    return serviceWorkerReadyPromise;
+  }
+  function notificationPermissionHelp(){
+    if(isAppleMobile())return "Réglages → Notifications → Football Pisale → Autoriser.";
+    if(/Android/i.test(navigator.userAgent))return "Chrome → Paramètres du site → Notifications → Autoriser.";
+    return "Ouvrez les réglages du site dans votre navigateur et autorisez les notifications.";
+  }
   async function updateNotificationUi(){
-    const status=$("#notification-modal-status"),enable=$("#notification-enable"),disable=$("#notification-disable");
-    if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
-      if(status)status.textContent="Les notifications push ne sont pas prises en charge par ce navigateur.";
-      if(enable)enable.disabled=true;
-      if(disable)disable.disabled=true;
+    const title=$("#notification-title"),description=$("#notification-description"),status=$("#notification-modal-status"),enable=$("#notification-enable"),disable=$("#notification-disable"),help=$("#notification-platform-help");
+    const unsupported=notificationSupportMessage();
+    if(unsupported){
+      title.textContent="Notifications indisponibles";
+      description.textContent=unsupported;
+      msg(status,"");
+      help.textContent="";
+      enable.disabled=true;
+      enable.classList.add("hidden");
+      disable.disabled=true;
+      disable.classList.add("hidden");
       return;
     }
     const permission=Notification.permission;
-    const registration=await navigator.serviceWorker.ready;
-    const subscription=await registration.pushManager.getSubscription();
-    if(status)status.textContent=subscription&&permission==="granted"
-      ?"Notifications activées sur cet appareil."
-      :permission==="denied"
-        ?"Les notifications sont bloquées dans les réglages du navigateur."
-        :"Notifications actuellement désactivées.";
-    if(enable)enable.disabled=permission==="denied"||Boolean(subscription);
-    if(disable)disable.disabled=!subscription;
+    if(permission==="denied"){
+      title.textContent="Notifications bloquées";
+      description.textContent="Autorisez-les dans les réglages de votre appareil.";
+      msg(status,"");
+      help.textContent=notificationPermissionHelp();
+      enable.disabled=true;
+      enable.classList.add("hidden");
+      disable.disabled=!pushSubscriptionAvailable;
+      disable.classList.toggle("hidden",!pushSubscriptionAvailable);
+      return;
+    }
+    if(permission==="default"){
+      title.textContent="Ne manquez rien";
+      description.textContent="Recevez les nouveaux matchs et résumés dès leur publication.";
+      msg(status,"");
+      help.textContent="";
+      enable.textContent="Activer les notifications";
+      enable.disabled=false;
+      enable.classList.remove("hidden");
+      disable.disabled=true;
+      disable.classList.add("hidden");
+      return;
+    }
+    try{
+      const registration=await readyServiceWorker();
+      const subscription=await registration.pushManager.getSubscription();
+      pushSubscriptionAvailable=Boolean(subscription);
+    }catch(error){
+      console.error("Unable to inspect push subscription",error);
+      pushRegistrationState="error";
+      pushRegistrationError=error?.message||"Le service de notifications n’est pas prêt.";
+    }
+    if(pushRegistrationState==="enabled"){
+      title.textContent="Notifications activées";
+      description.textContent="Vous recevrez les nouveaux matchs et résumés.";
+      msg(status,"");
+      help.textContent="";
+      enable.disabled=true;
+      enable.classList.add("hidden");
+    }else{
+      title.textContent="Activation incomplète";
+      description.textContent="Impossible de terminer l’activation. Réessayez.";
+      msg(status,"");
+      help.textContent="";
+      enable.textContent=pushRegistrationError?"Réessayer l’activation":"Activer les notifications";
+      enable.disabled=false;
+      enable.classList.remove("hidden");
+    }
+    disable.disabled=!pushSubscriptionAvailable;
+    disable.classList.toggle("hidden",!pushSubscriptionAvailable);
   }
   async function enablePushNotifications(){
-    if(!supabase||!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
-      toast("Les notifications push ne sont pas prises en charge ici.");
+    const unsupported=notificationSupportMessage();
+    if(unsupported){
+      msg($("#notification-modal-status"),unsupported,"error");
+      await updateNotificationUi();
       return;
     }
-    const publicKey=cfg.VAPID_PUBLIC_KEY;
-    if(!publicKey){
-      msg($("#notification-modal-status"),"Configurez la clé publique VAPID avant d'activer les notifications.","error");
-      return;
-    }
-    if(localStorage.getItem("fp-notification-declined")==="true"&&Notification.permission==="default"){
-      localStorage.removeItem("fp-notification-declined");
-    }
-    const permission=await Notification.requestPermission();
-    if(permission==="granted"){
-      const registration=await navigator.serviceWorker.ready;
-      let subscription=await registration.pushManager.getSubscription();
-      if(!subscription){
-        subscription=await registration.pushManager.subscribe({
-          userVisibleOnly:true,
-          applicationServerKey:urlBase64ToUint8Array(publicKey)
-        });
-      }
-      const {data,error}=await supabase.functions.invoke("push-notifications",{
-        body:{
-          action:"register",
-          installation_id:getInstallationId(),
-          subscription:subscription.toJSON(),
-          unsubscribe_token:localStorage.getItem("fp-push-unsubscribe-token")||"",
-          platform:/Android/i.test(navigator.userAgent)?"android":isAppleMobile()?"ios":"desktop",
-          user_agent:navigator.userAgent
-        }
-      });
-      if(error)throw error;
-      if(data?.unsubscribe_token)localStorage.setItem("fp-push-unsubscribe-token",data.unsubscribe_token);
-      localStorage.setItem("fp-push-endpoint",subscription.endpoint);
-      localStorage.removeItem("fp-notification-declined");
-      toast("Notifications activées sur cet appareil.");
-    }else{
+    if(Notification.permission==="denied"){
       localStorage.setItem("fp-notification-declined","true");
-      toast("Les notifications resteront désactivées.");
+      await updateNotificationUi();
+      return;
+    }
+    if(Notification.permission==="default"){
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted"){
+        if(permission==="denied")localStorage.setItem("fp-notification-declined","true");
+        await updateNotificationUi();
+        return;
+      }
+    }
+    try{
+      await registerPushSubscription();
+      toast("Notifications activées sur cet appareil.");
+    }catch(error){
+      console.error("Unable to register push subscription",error);
+      pushRegistrationState="error";
+      pushRegistrationError=error?.message||"Erreur inconnue.";
     }
     await updateNotificationUi();
+  }
+  async function registerPushSubscription(){
+    if(!supabase)throw new Error("Le service Football Pisale n’est pas configuré.");
+    if(Notification.permission!=="granted")throw new Error("L’autorisation de notification n’est pas accordée.");
+    const registration=await readyServiceWorker();
+    let subscription=await registration.pushManager.getSubscription();
+    if(!subscription){
+      subscription=await registration.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey:urlBase64ToUint8Array(cfg.VAPID_PUBLIC_KEY)
+      });
+    }
+    pushSubscriptionAvailable=true;
+    const {data,error}=await supabase.functions.invoke("push-notifications",{
+      body:{
+        action:"register",
+        installation_id:getInstallationId(),
+        subscription:subscription.toJSON(),
+        unsubscribe_token:localStorage.getItem("fp-push-unsubscribe-token")||"",
+        platform:/Android/i.test(navigator.userAgent)?"android":isAppleMobile()?"ios":"desktop",
+        user_agent:navigator.userAgent
+      }
+    });
+    if(error)throw error;
+    if(data?.success!==true||typeof data.unsubscribe_token!=="string"||!/^[a-f0-9]{64}$/i.test(data.unsubscribe_token)){
+      throw new Error("Le serveur n’a pas confirmé l’enregistrement de cet appareil.");
+    }
+    localStorage.setItem("fp-push-unsubscribe-token",data.unsubscribe_token);
+    localStorage.setItem("fp-push-endpoint",subscription.endpoint);
+    localStorage.removeItem("fp-notification-declined");
+    pushRegistrationState="enabled";
+    pushRegistrationError="";
+    return true;
   }
   async function disablePushNotifications(){
     if(!supabase)return;
     let endpoint="";
     if("serviceWorker" in navigator){
-      const registration=await navigator.serviceWorker.ready;
+      const registration=await readyServiceWorker();
       const subscription=await registration.pushManager.getSubscription();
       if(subscription){
         endpoint=subscription.endpoint||"";
@@ -1957,8 +2060,42 @@
     localStorage.removeItem("fp-push-unsubscribe-token");
     localStorage.removeItem("fp-push-endpoint");
     localStorage.setItem("fp-notification-declined","true");
+    pushRegistrationState="disabled";
+    pushRegistrationError="";
+    pushSubscriptionAvailable=false;
     toast("Notifications désactivées sur cet appareil.");
     await updateNotificationUi();
+  }
+  async function initializeNotificationOnboarding(){
+    if(!isAppInstalled())return;
+    const unsupported=notificationSupportMessage();
+    if(unsupported){
+      await updateNotificationUi();
+      $("#notification-modal").classList.remove("hidden");
+      return;
+    }
+    if(Notification.permission==="denied"){
+      await updateNotificationUi();
+      if(localStorage.getItem("fp-notification-denied-guidance-seen")!=="true"){
+        localStorage.setItem("fp-notification-denied-guidance-seen","true");
+        $("#notification-modal").classList.remove("hidden");
+      }
+      return;
+    }
+    if(Notification.permission==="granted"){
+      try{
+        await registerPushSubscription();
+      }catch(error){
+        console.error("Unable to restore granted push subscription",error);
+        pushRegistrationState="error";
+        pushRegistrationError=error?.message||"Erreur inconnue.";
+        await updateNotificationUi();
+        $("#notification-modal").classList.remove("hidden");
+      }
+      return;
+    }
+    await updateNotificationUi();
+    $("#notification-modal").classList.remove("hidden");
   }
   async function sendNotificationCampaign(action,payload){
     if(!supabase)return;
@@ -1971,7 +2108,7 @@
   }
   function setupPwa(){
     if("serviceWorker" in navigator){
-      window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Service worker registration failed",error)));
+      window.addEventListener("load",()=>readyServiceWorker().catch(error=>console.error("Service worker registration failed",error)));
     }
     window.addEventListener("beforeinstallprompt",event=>{
       event.preventDefault();
@@ -1985,6 +2122,13 @@
         .catch(error=>console.error("Unable to record app installation",error));
       toast("Football Pisale installé.");
     });
+  }
+  function scheduleNotificationOnboarding(){
+    window.setTimeout(()=>initializeNotificationOnboarding().catch(error=>{
+      console.error("Unable to initialize notification onboarding",error);
+      msg($("#notification-modal-status"),"Impossible de vérifier l’état des notifications. Ouvrez les réglages pour réessayer.","error");
+      $("#notification-modal").classList.remove("hidden");
+    }),0);
   }
   async function init(){
     setupPwa();
@@ -2187,6 +2331,7 @@
         openInvitePasswordPanel();
         msg($("#invite-password-message"),"Le service de connexion n'est pas configuré. Contactez le propriétaire du site.","error");
       }
+      scheduleNotificationOnboarding();
       return;
     }
     const requestedAdmin=new URLSearchParams(location.search).has("admin");
@@ -2208,6 +2353,7 @@
     });
     if(inviteAcceptance){
       openInvitePasswordPanel();
+      scheduleNotificationOnboarding();
       return;
     }
     if(requestedAdmin&&!state.user)openAdminModal();
@@ -2222,6 +2368,7 @@
         else renderMonthSummary(params.get("month"));
       }
     }
+    scheduleNotificationOnboarding();
   }
   async function login(e){
     e.preventDefault();
