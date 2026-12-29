@@ -2078,15 +2078,19 @@
     await updateNotificationUi();
   }
   async function initializeNotificationOnboarding(){
-    if(!isAppInstalled())return;
+    const installed=isAppInstalled();
+    const permission=typeof window.Notification==="undefined"?"unsupported":Notification.permission;
+    if(!installed&&permission!=="granted")return;
     setNotificationSettingsVisible(true);
     const unsupported=notificationSupportMessage();
     if(unsupported){
+      if(!installed)return;
       await updateNotificationUi();
       $("#notification-modal").classList.remove("hidden");
       return;
     }
-    if(Notification.permission==="denied"){
+    if(permission==="denied"){
+      if(!installed)return;
       await updateNotificationUi();
       if(localStorage.getItem("fp-notification-denied-guidance-seen")!=="true"){
         localStorage.setItem("fp-notification-denied-guidance-seen","true");
@@ -2094,7 +2098,7 @@
       }
       return;
     }
-    if(Notification.permission==="granted"){
+    if(permission==="granted"){
       try{
         await registerPushSubscription();
       }catch(error){
@@ -2102,10 +2106,11 @@
         pushRegistrationState="error";
         pushRegistrationError=error?.message||"Erreur inconnue.";
         await updateNotificationUi();
-        $("#notification-modal").classList.remove("hidden");
+        if(installed)$("#notification-modal").classList.remove("hidden");
       }
       return;
     }
+    if(!installed)return;
     await updateNotificationUi();
     $("#notification-modal").classList.remove("hidden");
   }
