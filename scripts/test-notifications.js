@@ -71,3 +71,48 @@ for (const [value, expected, supplied] of monthParameterCases) {
 }
 
 console.log(`Monthly checks passed (${cases.length} scheduling, ${eligibilityCases.length} eligibility, ${monthParameterCases.length} month input cases).`);
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+(async () => {
+  const listeners = new Map();
+  const displayCalls = [];
+  const self = {
+    addEventListener: (type, listener) => listeners.set(type, listener),
+    registration: {
+      showNotification: async (title, options) => {
+        displayCalls.push({ title, options });
+        if (displayCalls.length === 1) throw new Error("Simulated branded image failure");
+      },
+    },
+  };
+  const serviceWorker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
+  vm.runInNewContext(serviceWorker, { self, URL, console: { error() {} } });
+
+  const payload = {
+    title: "Football Pisale",
+    body: "New match",
+    url: "/?match=test",
+    icon: "/assets/app-icon-512.png",
+    badge: "/assets/notification-badge.svg",
+  };
+  let completion;
+  listeners.get("push")({
+    data: { json: () => payload },
+    waitUntil: (promise) => { completion = promise; },
+  });
+  await completion;
+
+  assert.equal(displayCalls.length, 2, "failed branded display should retry once");
+  assert.equal(displayCalls[0].options.icon, payload.icon, "first attempt should use the app icon");
+  assert.equal("badge" in displayCalls[0].options, false, "display should not depend on optional badge support");
+  assert.equal(displayCalls[1].options.icon, "./assets/app-icon-192.png", "fallback should use the previous compatible icon");
+  assert.equal(displayCalls[1].options.data.url, payload.url, "fallback should preserve notification click-through");
+  console.log("Push display fallback checks passed (5 assertions).");
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
