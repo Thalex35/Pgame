@@ -85,7 +85,7 @@ const vm = require("node:vm");
     registration: {
       showNotification: async (title, options) => {
         displayCalls.push({ title, options });
-        if (displayCalls.length === 1) throw new Error("Simulated branded image failure");
+        if (options.icon) throw new Error("Simulated unavailable notification image");
       },
     },
   };
@@ -106,12 +106,16 @@ const vm = require("node:vm");
   });
   await completion;
 
-  assert.equal(displayCalls.length, 2, "failed branded display should retry once");
+  assert.equal(displayCalls.length, 3, "failed branded and fallback images should retry without optional imagery");
   assert.equal(displayCalls[0].options.icon, payload.icon, "first attempt should use the app icon");
   assert.equal("badge" in displayCalls[0].options, false, "display should not depend on optional badge support");
   assert.equal(displayCalls[1].options.icon, "./assets/app-icon-192.png", "fallback should use the previous compatible icon");
-  assert.equal(displayCalls[1].options.data.url, payload.url, "fallback should preserve notification click-through");
-  console.log("Push display fallback checks passed (5 assertions).");
+  assert.equal(displayCalls[2].title, payload.title, "iconless fallback should preserve the notification title");
+  assert.equal("icon" in displayCalls[2].options, false, "notification should remain displayable without either image");
+  assert.equal(displayCalls[2].options.body, payload.body, "iconless fallback should preserve the notification body");
+  assert.equal(displayCalls[2].options.data.url, payload.url, "iconless fallback should preserve click-through data");
+  assert.equal(displayCalls[2].options.tag, payload.url, "iconless fallback should preserve notification grouping");
+  console.log("Push display fallback checks passed (9 assertions).");
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;

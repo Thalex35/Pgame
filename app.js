@@ -2169,8 +2169,12 @@
   async function sendNotificationCampaign(action,payload){
     if(!supabase)return;
     try{
-      const {error}=await supabase.functions.invoke("push-notifications",{body:{action,...payload}});
-      if(error)console.error(`Unable to send ${action} notification`,error);
+      const {data,error}=await supabase.functions.invoke("push-notifications",{body:{action,...payload}});
+      if(error){
+        console.error(`Unable to send ${action} notification`,error);
+      }else if(data?.success!==true){
+        console.error(`Notification request was not completed for ${action}`,data);
+      }
     }catch(error){
       console.error(`Unable to send ${action} notification`,error);
     }
