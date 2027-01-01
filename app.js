@@ -1112,14 +1112,21 @@
     $("#admin-stat-players").textContent=state.adminPlayers.filter(player=>player.active).length;
     $("#admin-stat-goals").textContent=goals;
     if(supabase){
-      const {data:installations,error:installationError}=await supabase.from("app_installations").select("confirmed_at");
-      if(!installationError){
-        const rows=installations||[];
-        const now=Date.now(),seven=now-7*24*60*60*1000,thirty=now-30*24*60*60*1000;
-        $("#admin-stat-install-total").textContent=rows.length;
-        $("#admin-stat-install-7d").textContent=rows.filter(row=>new Date(row.confirmed_at).getTime()>=seven).length;
-        $("#admin-stat-install-30d").textContent=rows.filter(row=>new Date(row.confirmed_at).getTime()>=thirty).length;
+      const now=Date.now(),seven=new Date(now-7*24*60*60*1000).toISOString(),thirty=new Date(now-30*24*60*60*1000).toISOString();
+      const installationCount=(since=null)=>{
+        let query=supabase.from("app_installations").select("id",{count:"exact",head:true});
+        if(since)query=query.gte("confirmed_at",since);
+        return query;
+      };
+      const [total,week,month]=await Promise.all([
+        installationCount(),installationCount(seven),installationCount(thirty)
+      ]);
+      if(!total.error&&!week.error&&!month.error){
+        $("#admin-stat-install-total").textContent=total.count??"—";
+        $("#admin-stat-install-7d").textContent=week.count??"—";
+        $("#admin-stat-install-30d").textContent=month.count??"—";
       }else{
+        console.error("Unable to load installation analytics",total.error||week.error||month.error);
         $("#admin-stat-install-total").textContent="—";
         $("#admin-stat-install-7d").textContent="—";
         $("#admin-stat-install-30d").textContent="—";
@@ -1898,6 +1905,9 @@
     }
     return id;
   }
+  function installationPlatform(){
+    return /Android/i.test(navigator.userAgent)?"android":isAppleMobile()?"ios":/Windows|Macintosh|Linux/i.test(navigator.userAgent)?"desktop":"other";
+  }
   function offerInstallAfterMatch(){
     if(isAppInstalled()||sessionStorage.getItem("fp-install-dismissed")==="true"||sessionStorage.getItem("fp-install-offered")==="true")return;
     sessionStorage.setItem("fp-install-offered","true");
@@ -1907,7 +1917,8 @@
   async function confirmInstallation(platform="other"){
     if(!supabase)return;
     const installationId=getInstallationId();
-    await supabase.from("app_installations").upsert({installation_id:installationId,platform},{onConflict:"installation_id",ignoreDuplicates:true});
+    const {error}=await supabase.from("app_installations").upsert({installation_id:installationId,platform},{onConflict:"installation_id",ignoreDuplicates:true});
+    if(error)throw error;
   }
   function urlBase64ToUint8Array(base64String){
     const padding="=".repeat((4-(base64String.length%4))%4);
@@ -2191,6 +2202,9 @@
     }
   }
   function setupPwa(){
+    if(isAppInstalled()){
+      confirmInstallation(installationPlatform()).catch(error=>console.error("Unable to record installed app launch",error));
+    }
     if("serviceWorker" in navigator){
       window.addEventListener("load",()=>readyServiceWorker().catch(error=>console.error("Service worker registration failed",error)));
     }
@@ -2202,7 +2216,7 @@
     window.addEventListener("appinstalled",()=>{
       deferredInstallPrompt=null;
       $("#install-modal").classList.add("hidden");
-      confirmInstallation(/Android/i.test(navigator.userAgent)?"android":isAppleMobile()?"ios":"desktop")
+      confirmInstallation(installationPlatform())
         .catch(error=>console.error("Unable to record app installation",error));
       toast("Football Pisale installé.");
     });
