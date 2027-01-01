@@ -77,7 +77,7 @@ async function run() {
   assert.equal(image.statusCode, 200);
   assert.equal(image.headers["content-type"], "image/png");
   assert.deepEqual(Buffer.from(image.body).subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  assert.ok(image.body.length > 10000);
+  assert.ok(image.body.length > 100000, "the monthly summary labels and statistics should render into the PNG");
 
   const invalidMonth = await request("/api/month-preview?month=2026-13");
   assert.equal(invalidMonth.statusCode, 400);
