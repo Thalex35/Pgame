@@ -97,7 +97,8 @@ async function run() {
   assert.match(scoredPage.headers["content-type"], /^text\/html; charset=utf-8$/);
   assert.match(scoredPage.body, /<meta property="og:title" content="CHATEAM 3–2 CLEETEAM \| Football Pisale">/);
   assert.match(scoredPage.body, /<meta property="og:description" content="Match du 26 décembre 2026\. Découvrez les buteurs, les passeurs et les moments forts de cette rencontre\.">/);
-  assert.match(scoredPage.body, /<meta property="og:image" content="https:\/\/football-pisale\.vercel\.app\/api\/match-preview\?matchId=[^"]+&amp;format=image">/);
+  assert.match(scoredPage.body, /<meta property="og:url" content="https:\/\/football-pisale\.vercel\.app\/api\/match-preview\?matchId=[^"]+&amp;preview=2">/);
+  assert.match(scoredPage.body, /<meta property="og:image" content="https:\/\/football-pisale\.vercel\.app\/api\/match-preview\?matchId=[^"]+&amp;format=image&amp;v=2">/);
   assert.match(scoredPage.body, /<meta name="twitter:title" content="CHATEAM 3–2 CLEETEAM \| Football Pisale">/);
   assert.match(scoredPage.body, /href="https:\/\/football-pisale\.vercel\.app\/\?match=99f5cc4b-c85c-4fa4-80bc-976393531627"/);
 
