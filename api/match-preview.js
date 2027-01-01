@@ -4,6 +4,7 @@ const DEFAULT_SITE_URL = "https://football-pisale.vercel.app";
 const TEAM_LOGO_MAX_BYTES = 1024 * 1024;
 const fs = require("fs");
 const path = require("path");
+const PREVIEW_FONT = path.join(__dirname, "..", "assets", "roboto-variable.ttf");
 const { Resvg } = require("@resvg/resvg-js");
 
 function escapeHtml(value) {
@@ -248,7 +249,7 @@ function renderScoreImage(match, score, logos = {}) {
   const teamFontSize = (name) => Math.max(21, Math.min(42, Math.floor(510 / Math.max(name.length, 1))));
   const teamLogo = (logo, name, x) => logo
     ? `<rect x="${x - 70}" y="222" width="140" height="140" rx="24" fill="#ffffff" fill-opacity=".96"/><image href="${escapeHtml(logo)}" x="${x - 62}" y="230" width="124" height="124" preserveAspectRatio="xMidYMid meet"/>`
-    : `<circle cx="${x}" cy="292" r="66" fill="#65e8b3" fill-opacity=".15" stroke="#65e8b3" stroke-opacity=".65" stroke-width="2"/><text x="${x}" y="307" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="32" font-weight="800">${escapeHtml(initials(name))}</text>`;
+    : `<circle cx="${x}" cy="292" r="66" fill="#65e8b3" fill-opacity=".15" stroke="#65e8b3" stroke-opacity=".65" stroke-width="2"/><text x="${x}" y="307" text-anchor="middle" fill="#65e8b3" font-family="Roboto, sans-serif" font-size="32" font-weight="800">${escapeHtml(initials(name))}</text>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
@@ -267,22 +268,27 @@ function renderScoreImage(match, score, logos = {}) {
   <circle cx="1020" cy="80" r="430" fill="url(#glow)"/>
   <rect width="1200" height="630" fill="url(#lines)"/>
   <rect x="52" y="42" width="1096" height="546" rx="32" fill="#071d36" fill-opacity=".42" stroke="#ffffff" stroke-opacity=".18"/>
-  <text x="600" y="103" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3">FOOTBALL PISALE</text>
-  <text x="600" y="151" text-anchor="middle" fill="#d5e4ec" font-family="Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="2">LE SCORE DU MATCH</text>
+  <text x="600" y="103" text-anchor="middle" fill="#65e8b3" font-family="Roboto, sans-serif" font-size="24" font-weight="700" letter-spacing="3">FOOTBALL PISALE</text>
+  <text x="600" y="151" text-anchor="middle" fill="#d5e4ec" font-family="Roboto, sans-serif" font-size="18" font-weight="600" letter-spacing="2">LE SCORE DU MATCH</text>
   ${teamLogo(logos.home, homeName, 250)}
   ${teamLogo(logos.away, awayName, 950)}
-  <text x="600" y="319" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="104" font-weight="800">${score[0]}<tspan fill="#65e8b3"> – </tspan>${score[1]}</text>
-  <text x="250" y="410" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="${teamFontSize(homeName)}" font-weight="700">${escapeHtml(homeName)}</text>
-  <text x="950" y="410" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="${teamFontSize(awayName)}" font-weight="700">${escapeHtml(awayName)}</text>
-  <text x="600" y="478" text-anchor="middle" fill="#c6d6df" font-family="Arial, sans-serif" font-size="21">${escapeHtml(date || "Football Pisale")}</text>
+  <text x="600" y="319" text-anchor="middle" fill="#ffffff" font-family="Roboto, sans-serif" font-size="104" font-weight="800">${score[0]}<tspan fill="#65e8b3"> – </tspan>${score[1]}</text>
+  <text x="250" y="410" text-anchor="middle" fill="#ffffff" font-family="Roboto, sans-serif" font-size="${teamFontSize(homeName)}" font-weight="700">${escapeHtml(homeName)}</text>
+  <text x="950" y="410" text-anchor="middle" fill="#ffffff" font-family="Roboto, sans-serif" font-size="${teamFontSize(awayName)}" font-weight="700">${escapeHtml(awayName)}</text>
+  <text x="600" y="478" text-anchor="middle" fill="#c6d6df" font-family="Roboto, sans-serif" font-size="21">${escapeHtml(date || "Football Pisale")}</text>
   <rect x="408" y="514" width="384" height="48" rx="24" fill="#65e8b3"/>
-  <text x="600" y="545" text-anchor="middle" fill="#071d36" font-family="Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="1">DÉCOUVRIR LES FAITS DU MATCH</text>
+  <text x="600" y="545" text-anchor="middle" fill="#071d36" font-family="Roboto, sans-serif" font-size="16" font-weight="800" letter-spacing="1">DÉCOUVRIR LES FAITS DU MATCH</text>
 </svg>`;
 
   try {
     return new Resvg(svg, {
       fitTo: { mode: "width", value: 1200 },
-      font: { loadSystemFonts: true, defaultFontFamily: "Arial" },
+      font: {
+        fontFiles: [PREVIEW_FONT],
+        loadSystemFonts: false,
+        defaultFontFamily: "Roboto",
+        sansSerifFamily: "Roboto",
+      },
     }).render().asPng();
   } catch (error) {
     if (!logos.home && !logos.away) throw error;

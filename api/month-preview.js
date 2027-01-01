@@ -1,6 +1,8 @@
 const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const SOCIAL_CRAWLER_PATTERN = /(facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|whatsapp|twitterbot|slackbot|discordbot|linkedinbot|telegrambot|pinterest|googlebot|bingbot|applebot|redditbot|embedly|iframely|skypeuripreview|quora link preview|vkshare)/i;
 const DEFAULT_SITE_URL = "https://football-pisale.vercel.app";
+const path = require("path");
+const PREVIEW_FONT = path.join(__dirname, "..", "assets", "roboto-variable.ttf");
 const { Resvg } = require("@resvg/resvg-js");
 
 function escapeHtml(value) {
@@ -173,10 +175,10 @@ function renderSummaryImage(title, stats) {
   <circle cx="1020" cy="80" r="430" fill="url(#glow)"/>
   <rect width="1200" height="630" fill="url(#lines)"/>
   <rect x="52" y="42" width="1096" height="546" rx="32" fill="#071d36" fill-opacity=".42" stroke="#ffffff" stroke-opacity=".18"/>
-  <text x="600" y="111" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3">FOOTBALL PISALE</text>
-  <text x="600" y="206" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="48" font-weight="800">${safeTitle}</text>
-  <text x="600" y="266" text-anchor="middle" fill="#d5e4ec" font-family="Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="2">LE BILAN DU MOIS</text>
-  <g text-anchor="middle" font-family="Arial, sans-serif">
+  <text x="600" y="111" text-anchor="middle" fill="#65e8b3" font-family="Roboto, sans-serif" font-size="24" font-weight="700" letter-spacing="3">FOOTBALL PISALE</text>
+  <text x="600" y="206" text-anchor="middle" fill="#ffffff" font-family="Roboto, sans-serif" font-size="48" font-weight="800">${safeTitle}</text>
+  <text x="600" y="266" text-anchor="middle" fill="#d5e4ec" font-family="Roboto, sans-serif" font-size="21" font-weight="600" letter-spacing="2">LE BILAN DU MOIS</text>
+  <g text-anchor="middle" font-family="Roboto, sans-serif">
     <rect x="126" y="326" width="290" height="142" rx="22" fill="#ffffff" fill-opacity=".09" stroke="#ffffff" stroke-opacity=".15"/>
     <text x="271" y="397" fill="#65e8b3" font-size="58" font-weight="800">${stats.matches}</text>
     <text x="271" y="437" fill="#d5e4ec" font-size="20">MATCHS JOUÉS</text>
@@ -187,11 +189,16 @@ function renderSummaryImage(title, stats) {
     <text x="929" y="397" fill="#65e8b3" font-size="58" font-weight="800">${stats.assists}</text>
     <text x="929" y="437" fill="#d5e4ec" font-size="20">PASSES DÉCISIVES</text>
   </g>
-  <text x="600" y="535" text-anchor="middle" fill="#c6d6df" font-family="Arial, sans-serif" font-size="18">Résultats, joueurs et récompenses du mois</text>
+  <text x="600" y="535" text-anchor="middle" fill="#c6d6df" font-family="Roboto, sans-serif" font-size="18">Résultats, joueurs et récompenses du mois</text>
 </svg>`;
   return new Resvg(svg, {
     fitTo: { mode: "width", value: 1200 },
-    font: { loadSystemFonts: true, defaultFontFamily: "Arial" },
+    font: {
+      fontFiles: [PREVIEW_FONT],
+      loadSystemFonts: false,
+      defaultFontFamily: "Roboto",
+      sansSerifFamily: "Roboto",
+    },
   }).render().asPng();
 }
 

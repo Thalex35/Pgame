@@ -106,7 +106,7 @@ async function run() {
   assert.equal(scoreImage.statusCode, 200);
   assert.equal(scoreImage.headers["content-type"], "image/png");
   assert.deepEqual(Buffer.from(scoreImage.body).subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  assert.ok(scoreImage.body.length > 10000, "the image should render the existing team crests and score card");
+  assert.ok(scoreImage.body.length > 180000, "the score card text, date, and crests should all render into the PNG");
   assert.equal(logoRequests.length, 0, "missing uploaded logos should use bundled crests without network requests");
 
   matchRows = [matchWithoutGoals];
