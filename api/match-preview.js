@@ -1,6 +1,9 @@
 const MATCH_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SOCIAL_CRAWLER_PATTERN = /(facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|whatsapp|twitterbot|slackbot|discordbot|linkedinbot|telegrambot|pinterest|googlebot|bingbot|applebot|redditbot|embedly|iframely|skypeuripreview|quora link preview|vkshare)/i;
 const DEFAULT_SITE_URL = "https://football-pisale.vercel.app";
+const TEAM_LOGO_MAX_BYTES = 1024 * 1024;
+const fs = require("fs");
+const path = require("path");
 const { Resvg } = require("@resvg/resvg-js");
 
 function escapeHtml(value) {
@@ -12,12 +15,13 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function renderPage({ title, description, canonicalUrl, shareUrl, imageUrl, status = 200 }) {
+function renderPage({ title, description, canonicalUrl, shareUrl, imageUrl, imageAlt, status = 200 }) {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(description);
   const safeCanonicalUrl = escapeHtml(canonicalUrl);
   const safeShareUrl = escapeHtml(shareUrl);
   const safeImageUrl = escapeHtml(imageUrl);
+  const safeImageAlt = escapeHtml(imageAlt || "Football Pisale - apercu du match");
 
   return {
     status,
@@ -36,15 +40,16 @@ function renderPage({ title, description, canonicalUrl, shareUrl, imageUrl, stat
   <meta property="og:description" content="${safeDescription}">
   <meta property="og:url" content="${safeShareUrl}">
   <meta property="og:image" content="${safeImageUrl}">
+  <meta property="og:image:secure_url" content="${safeImageUrl}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Football Pisale - apercu du match">
+  <meta property="og:image:alt" content="${safeImageAlt}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${safeTitle}">
   <meta name="twitter:description" content="${safeDescription}">
   <meta name="twitter:image" content="${safeImageUrl}">
-  <meta name="twitter:image:alt" content="Football Pisale - apercu du match">
+  <meta name="twitter:image:alt" content="${safeImageAlt}">
 </head>
 <body>
   <main>
@@ -118,6 +123,79 @@ function formatMatchDate(value) {
   }).format(date);
 }
 
+function getDefaultTeamLogo(team) {
+  const aliases = [team && team.name, team && team.short_name]
+    .filter(Boolean)
+    .map((name) => String(name).toLocaleLowerCase("fr").replace(/[^a-z0-9]/g, ""));
+  let fileName;
+  if (aliases.some((alias) => ["chateam", "cha"].includes(alias))) fileName = "chateam-crest.png";
+  else if (aliases.some((alias) => ["cleeteam", "clee"].includes(alias))) fileName = "cleeteam-crest.png";
+  if (!fileName) return null;
+
+  try {
+    const filePath = path.join(__dirname, "..", "assets", fileName);
+    return `data:image/png;base64,${fs.readFileSync(filePath).toString("base64")}`;
+  } catch (error) {
+    console.error("Could not load a bundled match preview crest", error.message);
+    return null;
+  }
+}
+
+function getPublicTeamLogoUrl(value, config) {
+  if (typeof value !== "string" || !value) return null;
+  try {
+    const url = new URL(value);
+    const publicLogoPrefix = "/storage/v1/object/public/football-media/teams/";
+    if (
+      url.protocol !== "https:"
+      || url.origin !== config.url
+      || url.username
+      || url.password
+      || url.hash
+      || url.search
+      || !url.pathname.startsWith(publicLogoPrefix)
+    ) {
+      return null;
+    }
+    return url;
+  } catch (error) {
+    return null;
+  }
+}
+
+async function getTeamLogo(team, config) {
+  const url = getPublicTeamLogoUrl(team && team.logo_url, config);
+  if (url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    try {
+      const response = await fetch(url, {
+        redirect: "manual",
+        signal: controller.signal,
+      });
+      const contentType = String(response.headers.get("content-type") || "")
+        .split(";")[0]
+        .toLowerCase();
+      const contentLength = Number(response.headers.get("content-length"));
+      if (
+        response.ok
+        && ["image/png", "image/jpeg", "image/webp"].includes(contentType)
+        && (!Number.isFinite(contentLength) || contentLength <= TEAM_LOGO_MAX_BYTES)
+      ) {
+        const image = Buffer.from(await response.arrayBuffer());
+        if (image.length > 0 && image.length <= TEAM_LOGO_MAX_BYTES) {
+          return `data:${contentType};base64,${image.toString("base64")}`;
+        }
+      }
+    } catch (error) {
+      console.error("Could not fetch a public team logo for match preview", error.message);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  return getDefaultTeamLogo(team);
+}
+
 async function getMatchScore(match, config) {
   const homeScore = match.expected_home_score;
   const awayScore = match.expected_away_score;
@@ -157,7 +235,7 @@ async function getMatchScore(match, config) {
   return score;
 }
 
-function renderScoreImage(match, score) {
+function renderScoreImage(match, score, logos = {}) {
   const homeName = match.home && match.home.name ? match.home.name : "Équipe à confirmer";
   const awayName = match.away && match.away.name ? match.away.name : "Équipe à confirmer";
   const date = formatMatchDate(match.played_at);
@@ -168,6 +246,9 @@ function renderScoreImage(match, score) {
       : name.replace(/\s+/g, "").slice(0, 2).toUpperCase();
   };
   const teamFontSize = (name) => Math.max(21, Math.min(42, Math.floor(510 / Math.max(name.length, 1))));
+  const teamLogo = (logo, name, x) => logo
+    ? `<rect x="${x - 70}" y="222" width="140" height="140" rx="24" fill="#ffffff" fill-opacity=".96"/><image href="${escapeHtml(logo)}" x="${x - 62}" y="230" width="124" height="124" preserveAspectRatio="xMidYMid meet"/>`
+    : `<circle cx="${x}" cy="292" r="66" fill="#65e8b3" fill-opacity=".15" stroke="#65e8b3" stroke-opacity=".65" stroke-width="2"/><text x="${x}" y="307" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="32" font-weight="800">${escapeHtml(initials(name))}</text>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
@@ -188,10 +269,8 @@ function renderScoreImage(match, score) {
   <rect x="52" y="42" width="1096" height="546" rx="32" fill="#071d36" fill-opacity=".42" stroke="#ffffff" stroke-opacity=".18"/>
   <text x="600" y="103" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3">FOOTBALL PISALE</text>
   <text x="600" y="151" text-anchor="middle" fill="#d5e4ec" font-family="Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="2">LE SCORE DU MATCH</text>
-  <circle cx="250" cy="292" r="66" fill="#65e8b3" fill-opacity=".15" stroke="#65e8b3" stroke-opacity=".65" stroke-width="2"/>
-  <text x="250" y="307" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="32" font-weight="800">${escapeHtml(initials(homeName))}</text>
-  <circle cx="950" cy="292" r="66" fill="#65e8b3" fill-opacity=".15" stroke="#65e8b3" stroke-opacity=".65" stroke-width="2"/>
-  <text x="950" y="307" text-anchor="middle" fill="#65e8b3" font-family="Arial, sans-serif" font-size="32" font-weight="800">${escapeHtml(initials(awayName))}</text>
+  ${teamLogo(logos.home, homeName, 250)}
+  ${teamLogo(logos.away, awayName, 950)}
   <text x="600" y="319" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="104" font-weight="800">${score[0]}<tspan fill="#65e8b3"> – </tspan>${score[1]}</text>
   <text x="250" y="410" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="${teamFontSize(homeName)}" font-weight="700">${escapeHtml(homeName)}</text>
   <text x="950" y="410" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="${teamFontSize(awayName)}" font-weight="700">${escapeHtml(awayName)}</text>
@@ -200,27 +279,37 @@ function renderScoreImage(match, score) {
   <text x="600" y="545" text-anchor="middle" fill="#071d36" font-family="Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="1">DÉCOUVRIR LES FAITS DU MATCH</text>
 </svg>`;
 
-  return new Resvg(svg, {
-    fitTo: { mode: "width", value: 1200 },
-    font: { loadSystemFonts: true, defaultFontFamily: "Arial" },
-  }).render().asPng();
+  try {
+    return new Resvg(svg, {
+      fitTo: { mode: "width", value: 1200 },
+      font: { loadSystemFonts: true, defaultFontFamily: "Arial" },
+    }).render().asPng();
+  } catch (error) {
+    if (!logos.home && !logos.away) throw error;
+    console.error("Could not render a team logo in match preview", error.message);
+    return renderScoreImage(match, score);
+  }
 }
 
-function createMatchPage(match, canonicalUrl, shareUrl, imageUrl) {
+function createMatchPage(match, score, canonicalUrl, shareUrl, imageUrl) {
   const homeName = match.home && match.home.name ? match.home.name : "Équipe à confirmer";
   const awayName = match.away && match.away.name ? match.away.name : "Équipe à confirmer";
   const date = formatMatchDate(match.played_at);
-  const title = `${homeName} vs ${awayName} | Football Pisale`;
-  const dateText = date ? ` le ${date}` : "";
-  const description = `Un match de Football Pisale${dateText}. Découvrez le résultat, les buteurs et les moments forts.`;
+  const scoreText = `${score[0]}–${score[1]}`;
+  const title = `${homeName} ${scoreText} ${awayName} | Football Pisale`;
+  const description = date
+    ? `Match du ${date}. Découvrez les buteurs, les passeurs et les moments forts de cette rencontre.`
+    : "Découvrez les buteurs, les passeurs et les moments forts de cette rencontre.";
+  const imageAlt = `${homeName} ${scoreText} ${awayName} - Football Pisale`;
 
-  return renderPage({ title, description, canonicalUrl, shareUrl, imageUrl });
+  return renderPage({ title, description, canonicalUrl, shareUrl, imageUrl, imageAlt });
 }
 
 module.exports = async function matchPreview(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     res.statusCode = 405;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.end("Method not allowed");
     return;
   }
@@ -228,6 +317,8 @@ module.exports = async function matchPreview(req, res) {
   const matchId = new URL(req.url, "https://localhost").searchParams.get("matchId");
   if (!matchId || !MATCH_ID_PATTERN.test(matchId)) {
     res.statusCode = 400;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
     res.end("Invalid match id");
     return;
   }
@@ -238,6 +329,7 @@ module.exports = async function matchPreview(req, res) {
   } catch (error) {
     console.error("Invalid public site URL for match preview", error.message);
     res.statusCode = 500;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.end("Match preview is not configured");
     return;
   }
@@ -266,7 +358,7 @@ module.exports = async function matchPreview(req, res) {
     const query = new URL("/rest/v1/matches", config.url);
     query.searchParams.set(
       "select",
-      "id,played_at,home_team_id,away_team_id,expected_home_score,expected_away_score,home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name)"
+      "id,played_at,home_team_id,away_team_id,expected_home_score,expected_away_score,home:teams!matches_home_team_id_fkey(name,short_name,logo_url),away:teams!matches_away_team_id_fkey(name,short_name,logo_url)"
     );
     query.searchParams.set("id", `eq.${matchId}`);
     query.searchParams.set("status", "eq.published");
@@ -281,6 +373,7 @@ module.exports = async function matchPreview(req, res) {
     if (!response.ok) {
       console.error("Supabase match preview query failed", response.status);
       res.statusCode = 502;
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.end("Match preview could not be loaded");
       return;
     }
@@ -289,6 +382,7 @@ module.exports = async function matchPreview(req, res) {
     if (!Array.isArray(matches) || matches.length === 0) {
       if (wantsImage) {
         res.statusCode = 404;
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
         res.setHeader("Cache-Control", "no-store");
         res.end("Match not found");
         return;
@@ -308,9 +402,13 @@ module.exports = async function matchPreview(req, res) {
     }
 
     const match = matches[0];
+    const score = await getMatchScore(match, config);
     if (wantsImage) {
-      const score = await getMatchScore(match, config);
-      const image = renderScoreImage(match, score);
+      const [homeLogo, awayLogo] = await Promise.all([
+        getTeamLogo(match.home, config),
+        getTeamLogo(match.away, config),
+      ]);
+      const image = renderScoreImage(match, score, { home: homeLogo, away: awayLogo });
       res.setHeader("Content-Type", "image/png");
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
       res.setHeader("X-Content-Type-Options", "nosniff");
@@ -318,10 +416,11 @@ module.exports = async function matchPreview(req, res) {
       return;
     }
 
-    respond(res, createMatchPage(match, canonicalUrl.toString(), shareUrl.toString(), imageUrl.toString()));
+    respond(res, createMatchPage(match, score, canonicalUrl.toString(), shareUrl.toString(), imageUrl.toString()));
   } catch (error) {
     console.error("Match preview request failed", error.message);
     res.statusCode = 502;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.end("Match preview could not be loaded");
   }
 };
