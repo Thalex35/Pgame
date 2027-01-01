@@ -574,7 +574,7 @@
   const assistsForGoal=(goal,events=state.adminEvents)=>events.find(event=>event.event_type==="assist"&&event.related_goal_id===goal.id);
   const initials=name=>String(name||"FP").trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   function teamLinkMarkup(id){return `<a class="match-team-link ${teamIdentityClass(id)}" style="${teamIdentityStyle(id)}" href="?team=${encodeURIComponent(id)}" data-team="${esc(id)}">${teamBadgeMarkup(id)}<strong>${esc(teamName(id))}</strong></a>`;}
-  function matchUrl(id){const url=new URL("/api/match-preview",location.origin);url.searchParams.set("matchId",id);return url.toString();}
+  function matchUrl(id){const url=new URL("/api/match-preview",location.origin);url.searchParams.set("matchId",id);url.searchParams.set("preview","2");return url.toString();}
   function monthSummaryUrl(key){const url=new URL("/api/month-preview",location.origin);url.searchParams.set("month",key);return url.toString();}
   function setPublicRoute(key="",id="",push=true){
     const url=new URL(location.href);

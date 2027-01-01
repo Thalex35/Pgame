@@ -338,9 +338,11 @@ module.exports = async function matchPreview(req, res) {
   canonicalUrl.searchParams.set("match", matchId);
   const shareUrl = new URL("/api/match-preview", siteUrl);
   shareUrl.searchParams.set("matchId", matchId);
+  shareUrl.searchParams.set("preview", "2");
   const imageUrl = new URL("/api/match-preview", siteUrl);
   imageUrl.searchParams.set("matchId", matchId);
   imageUrl.searchParams.set("format", "image");
+  imageUrl.searchParams.set("v", "2");
   const wantsImage = new URL(req.url, "https://localhost").searchParams.get("format") === "image";
   const userAgent = String(req.headers && req.headers["user-agent"] || "");
 
