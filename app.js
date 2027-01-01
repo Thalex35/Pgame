@@ -575,6 +575,7 @@
   const initials=name=>String(name||"FP").trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   function teamLinkMarkup(id){return `<a class="match-team-link ${teamIdentityClass(id)}" style="${teamIdentityStyle(id)}" href="?team=${encodeURIComponent(id)}" data-team="${esc(id)}">${teamBadgeMarkup(id)}<strong>${esc(teamName(id))}</strong></a>`;}
   function matchUrl(id){const url=new URL("/api/match-preview",location.origin);url.searchParams.set("matchId",id);return url.toString();}
+  function monthSummaryUrl(key){const url=new URL("/api/month-preview",location.origin);url.searchParams.set("month",key);return url.toString();}
   function setPublicRoute(key="",id="",push=true){
     const url=new URL(location.href);
     ["admin","match","team","player","month"].forEach(param=>url.searchParams.delete(param));
@@ -709,10 +710,14 @@
     const publicationAdmin=state.role==="owner"
       ?`<section class="panel monthly-publication-panel"><div><span class="eyebrow">PUBLICATION ADMINISTRATEUR</span><h3>Date prévue : ${dateLabel(publicationDate)}</h3><p>Publier le bilan déclenche la campagne notification mensuelle une seule fois.</p></div><button type="button" class="btn btn-primary" data-publish-monthly-summary="${esc(summary.key)}">Publier le bilan mensuel</button></section>`
       :"";
+    const shareUrl=monthSummaryUrl(summary.key);
+    const shareText=`Résumé de ${summary.title} · ${summary.matches.length} matchs, ${summary.totalGoals} buts, ${summary.totalAssists} passes décisives · ${shareUrl}`;
+    const whatsappUrl=`https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    const shareActions=`<section class="panel monthly-share-panel"><div><span class="eyebrow">PARTAGER LE BILAN</span><p>Partagez le résumé de ${esc(summary.title)}.</p></div><div class="monthly-share-actions"><button class="btn btn-outline btn-small" type="button" data-copy-month-summary="${esc(summary.key)}">Copier le lien</button><a class="btn btn-whatsapp" href="${esc(whatsappUrl)}" target="_blank" rel="noopener noreferrer">Partager sur WhatsApp</a></div><p id="month-share-status" class="form-message" role="status"></p></section>`;
     const migrationWarning=state.monthlyAwardLoadError
       ?'<div class="monthly-award-error" role="alert">Le statut des récompenses officielles n’a pas pu être chargé. Vérifiez la connexion et appliquez la migration <code>20261216150000_monthly_award_selections.sql</code>, puis rechargez la page.</div>'
       :"";
-    content.innerHTML=`<p class="monthly-period-note">${periodNote}</p>${publicationAdmin}${migrationWarning}<section class="monthly-summary-stats" aria-label="Statistiques du mois"><article><span>${footballIcon("calendar-days")}</span><strong>${summary.matches.length}</strong><small>Matchs joués</small></article><article><span>${footballIcon("goal")}</span><strong>${summary.totalGoals}</strong><small>Buts marqués</small></article><article><span>${footballIcon("target")}</span><strong>${summary.totalAssists}</strong><small>Passes décisives</small></article></section><section class="monthly-awards-section"><div class="monthly-section-heading"><span class="eyebrow">LES DISTINCTIONS</span><h3>${awardHeading}</h3><p>${awardDescription}</p></div><div class="monthly-awards-grid">${awardCards}</div>${confirmation}</section><section class="panel monthly-data-panel"><div class="monthly-section-heading"><span class="eyebrow">BILAN DES ÉQUIPES</span><h3>Résultats du mois</h3></div><div class="table-wrap"><table><thead><tr><th>Équipe</th><th>Matchs</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th></tr></thead><tbody>${teamRows||'<tr><td colspan="7" class="empty-state">Aucun match publié ce mois-ci.</td></tr>'}</tbody></table></div></section><section class="panel monthly-data-panel"><div class="monthly-section-heading"><span class="eyebrow">PERFORMANCES INDIVIDUELLES</span><h3>Classement des joueurs</h3><p>Le meilleur joueur est déterminé par les points de match, les buts et les passes décisives additionnés.</p></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Total</th><th>Pts match</th><th>Buts</th><th>Passes</th><th>Matchs</th></tr></thead><tbody>${playerRows||'<tr><td colspan="8" class="empty-state">Aucune performance enregistrée.</td></tr>'}</tbody></table></div></section><section class="monthly-matches-section"><div class="monthly-section-heading"><span class="eyebrow">RENCONTRES</span><h3>Matchs de ${esc(summary.title)}</h3></div><div class="public-match-grid">${matches||'<div class="empty-state">Aucun match publié ce mois-ci.</div>'}</div></section>`;
+    content.innerHTML=`<p class="monthly-period-note">${periodNote}</p>${publicationAdmin}${migrationWarning}${shareActions}<section class="monthly-summary-stats" aria-label="Statistiques du mois"><article><span>${footballIcon("calendar-days")}</span><strong>${summary.matches.length}</strong><small>Matchs joués</small></article><article><span>${footballIcon("goal")}</span><strong>${summary.totalGoals}</strong><small>Buts marqués</small></article><article><span>${footballIcon("target")}</span><strong>${summary.totalAssists}</strong><small>Passes décisives</small></article></section><section class="monthly-awards-section"><div class="monthly-section-heading"><span class="eyebrow">LES DISTINCTIONS</span><h3>${awardHeading}</h3><p>${awardDescription}</p></div><div class="monthly-awards-grid">${awardCards}</div>${confirmation}</section><section class="panel monthly-data-panel"><div class="monthly-section-heading"><span class="eyebrow">BILAN DES ÉQUIPES</span><h3>Résultats du mois</h3></div><div class="table-wrap"><table><thead><tr><th>Équipe</th><th>Matchs</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th></tr></thead><tbody>${teamRows||'<tr><td colspan="7" class="empty-state">Aucun match publié ce mois-ci.</td></tr>'}</tbody></table></div></section><section class="panel monthly-data-panel"><div class="monthly-section-heading"><span class="eyebrow">PERFORMANCES INDIVIDUELLES</span><h3>Classement des joueurs</h3><p>Le meilleur joueur est déterminé par les points de match, les buts et les passes décisives additionnés.</p></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Total</th><th>Pts match</th><th>Buts</th><th>Passes</th><th>Matchs</th></tr></thead><tbody>${playerRows||'<tr><td colspan="8" class="empty-state">Aucune performance enregistrée.</td></tr>'}</tbody></table></div></section><section class="monthly-matches-section"><div class="monthly-section-heading"><span class="eyebrow">RENCONTRES</span><h3>Matchs de ${esc(summary.title)}</h3></div><div class="public-match-grid">${matches||'<div class="empty-state">Aucun match publié ce mois-ci.</div>'}</div></section>`;
     document.title=`Résumé de ${summary.title} | Football Pisale`;
     $('meta[name="description"]').content=`${summary.matches.length} matchs, ${summary.totalGoals} buts, ${summary.totalAssists} passes décisives et les récompenses de ${summary.title}.`;
   }
@@ -1840,9 +1845,7 @@
     if(error||typeof data!=="number"){countElement.textContent="—";return;}
     countElement.textContent=String(data);
   }
-  async function copyMatchLink(id,statusElement=null){
-    if(!id){msg(statusElement,"Lien du match indisponible.","error");return;}
-    const url=matchUrl(id);
+  async function copyShareUrl(url,statusElement,successMessage,toastMessage){
     try{
       if(!navigator.clipboard?.writeText)throw new Error("Clipboard API unavailable");
       await navigator.clipboard.writeText(url);
@@ -1855,8 +1858,16 @@
       input.remove();
       if(!copied){msg(statusElement,"Copie impossible dans ce navigateur. Sélectionnez le lien manuellement.","error");toast("Copie du lien impossible.");return;}
     }
-    msg(statusElement,"Lien copié dans le presse-papiers.","success");
-    toast("Lien du match copié.");
+    msg(statusElement,successMessage,"success");
+    toast(toastMessage);
+  }
+  async function copyMatchLink(id,statusElement=null){
+    if(!id){msg(statusElement,"Lien du match indisponible.","error");return;}
+    await copyShareUrl(matchUrl(id),statusElement,"Lien copié dans le presse-papiers.","Lien du match copié.");
+  }
+  async function copyMonthSummaryLink(key,statusElement=null){
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(key||"")){msg(statusElement,"Lien du résumé mensuel indisponible.","error");return;}
+    await copyShareUrl(monthSummaryUrl(key),statusElement,"Lien du résumé mensuel copié dans le presse-papiers.","Lien du résumé mensuel copié.");
   }
   function isAppInstalled(){
     return window.matchMedia("(display-mode: standalone)").matches||
@@ -2243,6 +2254,8 @@
       if(confirmAwards){confirmMonthlyAwards(confirmAwards.dataset.confirmMonthlyAwards,confirmAwards);return;}
       const publishSummary=e.target.closest("[data-publish-monthly-summary]");
       if(publishSummary){publishMonthlySummary(publishSummary.dataset.publishMonthlySummary,publishSummary);return;}
+      const copyMonth=e.target.closest("[data-copy-month-summary]");
+      if(copyMonth){e.preventDefault();copyMonthSummaryLink(copyMonth.dataset.copyMonthSummary,$("#month-share-status"));return;}
       const nav=e.target.closest("[data-admin-page]");if(nav){e.preventDefault();showAdminPage(nav.dataset.adminPage);}
       const publicView=e.target.closest("[data-go]");if(publicView){e.preventDefault();navigatePublicView(publicView.dataset.go);return;}
       const match=e.target.closest("[data-match]");if(match){e.preventDefault();openMatch(match.dataset.match);}

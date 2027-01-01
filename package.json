@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test": "node scripts/test-notifications.js"
+    "test": "node scripts/test-notifications.js && node scripts/test-match-preview.js && node scripts/test-month-preview.js"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2"
