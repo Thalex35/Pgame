@@ -106,8 +106,31 @@ async function run() {
   assert.equal(scoreImage.statusCode, 200);
   assert.equal(scoreImage.headers["content-type"], "image/png");
   assert.deepEqual(Buffer.from(scoreImage.body).subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  assert.deepEqual(
+    [scoreImage.body.readUInt32BE(16), scoreImage.body.readUInt32BE(20)],
+    [1200, 630],
+    "group previews should keep their landscape dimensions"
+  );
   assert.ok(scoreImage.body.length > 180000, "the score card text, date, and crests should all render into the PNG");
   assert.equal(logoRequests.length, 0, "missing uploaded logos should use bundled crests without network requests");
+
+  const statusPage = await request(`/api/match-preview?matchId=${matchWithScore.id}&preview=3&status=1`);
+  assert.equal(statusPage.statusCode, 200);
+  assert.match(statusPage.body, /<meta property="og:url" content="https:\/\/football-pisale\.vercel\.app\/api\/match-preview\?matchId=[^"]+&amp;preview=3&amp;status=1">/);
+  assert.match(statusPage.body, /<meta property="og:image" content="https:\/\/football-pisale\.vercel\.app\/api\/match-preview\?matchId=[^"]+&amp;format=image&amp;layout=portrait&amp;v=1">/);
+  assert.match(statusPage.body, /<meta property="og:image:width" content="1080">/);
+  assert.match(statusPage.body, /<meta property="og:image:height" content="1920">/);
+
+  const statusImage = await request(
+    `/api/match-preview?matchId=${matchWithScore.id}&format=image&layout=portrait&v=1`
+  );
+  assert.equal(statusImage.statusCode, 200);
+  assert.equal(statusImage.headers["content-type"], "image/png");
+  assert.deepEqual(
+    [statusImage.body.readUInt32BE(16), statusImage.body.readUInt32BE(20)],
+    [1080, 1920],
+    "Status previews should use a portrait 9:16 image"
+  );
 
   matchRows = [matchWithoutGoals];
   const drawPage = await request(`/api/match-preview?matchId=${matchWithoutGoals.id}`);
@@ -161,8 +184,17 @@ async function run() {
     browserClick.headers.location,
     `https://football-pisale.vercel.app/?match=${matchWithScore.id}`
   );
+  const statusBrowserClick = await request(
+    `/api/match-preview?matchId=${matchWithScore.id}&preview=3&status=1`,
+    "Mozilla/5.0"
+  );
+  assert.equal(statusBrowserClick.statusCode, 302);
+  assert.equal(
+    statusBrowserClick.headers.location,
+    `https://football-pisale.vercel.app/?match=${matchWithScore.id}`
+  );
 
-  console.log("Match preview checks passed (score metadata, 0–0, escaping, crests, uploaded logos, invalid/missing matches, click-through).");
+  console.log("Match preview checks passed (landscape and portrait images, metadata, 0–0, escaping, logos, invalid/missing matches, click-through).");
 }
 
 run()

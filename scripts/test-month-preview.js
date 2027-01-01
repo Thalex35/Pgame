@@ -69,11 +69,12 @@ async function run() {
   assert.match(page.headers["content-type"], /^text\/html; charset=utf-8$/);
   assert.match(page.body, /<meta property="og:title" content="Résumé de décembre 2026 \| Football Pisale">/);
   assert.match(page.body, /Bilan de décembre 2026 : 11 matchs, 34 buts et 20 passes décisives/);
-  assert.match(page.body, /<meta property="og:image" content="https:\/\/football-pisale\.vercel\.app\/api\/month-preview\?month=2026-12&amp;format=image">/);
+  assert.match(page.body, /<meta property="og:url" content="https:\/\/football-pisale\.vercel\.app\/api\/month-preview\?month=2026-12&amp;preview=2">/);
+  assert.match(page.body, /<meta property="og:image" content="https:\/\/football-pisale\.vercel\.app\/api\/month-preview\?month=2026-12&amp;format=image&amp;v=2">/);
   assert.match(page.body, /href="https:\/\/football-pisale\.vercel\.app\/\?month=2026-12"/);
   assert.match(page.body, /<meta name="twitter:card" content="summary_large_image">/);
 
-  const image = await request("/api/month-preview?month=2026-12&format=image");
+  const image = await request("/api/month-preview?month=2026-12&format=image&v=2");
   assert.equal(image.statusCode, 200);
   assert.equal(image.headers["content-type"], "image/png");
   assert.deepEqual(Buffer.from(image.body).subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
@@ -84,7 +85,7 @@ async function run() {
   const missingMonth = await request("/api/month-preview");
   assert.equal(missingMonth.statusCode, 400);
 
-  const browserClick = await request("/api/month-preview?month=2026-12", "Mozilla/5.0");
+  const browserClick = await request("/api/month-preview?month=2026-12&preview=2", "Mozilla/5.0");
   assert.equal(browserClick.statusCode, 302);
   assert.equal(browserClick.headers.location, "https://football-pisale.vercel.app/?month=2026-12");
 
