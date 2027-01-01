@@ -1,6 +1,7 @@
 const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const SOCIAL_CRAWLER_PATTERN = /(facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|whatsapp|twitterbot|slackbot|discordbot|linkedinbot|telegrambot|pinterest|googlebot|bingbot|applebot|redditbot|embedly|iframely|skypeuripreview|quora link preview|vkshare)/i;
 const DEFAULT_SITE_URL = "https://football-pisale.vercel.app";
+const PREVIEW_VERSION = "2";
 const path = require("path");
 const PREVIEW_FONT = path.join(__dirname, "..", "assets", "roboto-variable.ttf");
 const { Resvg } = require("@resvg/resvg-js");
@@ -237,9 +238,11 @@ module.exports = async function monthPreview(req, res) {
   canonicalUrl.searchParams.set("month", monthKey);
   const shareUrl = new URL("/api/month-preview", siteUrl);
   shareUrl.searchParams.set("month", monthKey);
+  shareUrl.searchParams.set("preview", PREVIEW_VERSION);
   const imageUrl = new URL("/api/month-preview", siteUrl);
   imageUrl.searchParams.set("month", monthKey);
   imageUrl.searchParams.set("format", "image");
+  imageUrl.searchParams.set("v", PREVIEW_VERSION);
   const wantsImage = params.get("format") === "image";
   const userAgent = String(req.headers && req.headers["user-agent"] || "");
 

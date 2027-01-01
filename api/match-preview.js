@@ -16,7 +16,17 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function renderPage({ title, description, canonicalUrl, shareUrl, imageUrl, imageAlt, status = 200 }) {
+function renderPage({
+  title,
+  description,
+  canonicalUrl,
+  shareUrl,
+  imageUrl,
+  imageAlt,
+  imageWidth = 1200,
+  imageHeight = 630,
+  status = 200,
+}) {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(description);
   const safeCanonicalUrl = escapeHtml(canonicalUrl);
@@ -43,8 +53,8 @@ function renderPage({ title, description, canonicalUrl, shareUrl, imageUrl, imag
   <meta property="og:image" content="${safeImageUrl}">
   <meta property="og:image:secure_url" content="${safeImageUrl}">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="${imageWidth}">
+  <meta property="og:image:height" content="${imageHeight}">
   <meta property="og:image:alt" content="${safeImageAlt}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${safeTitle}">
@@ -297,7 +307,73 @@ function renderScoreImage(match, score, logos = {}) {
   }
 }
 
-function createMatchPage(match, score, canonicalUrl, shareUrl, imageUrl) {
+function renderPortraitScoreImage(match, score, logos = {}) {
+  const homeName = match.home && match.home.name ? match.home.name : "Équipe à confirmer";
+  const awayName = match.away && match.away.name ? match.away.name : "Équipe à confirmer";
+  const date = formatMatchDate(match.played_at);
+  const initials = (name) => {
+    const parts = name.trim().split(/\s+/);
+    return parts.length > 1
+      ? parts.slice(0, 2).map((part) => part[0]).join("").toUpperCase()
+      : name.replace(/\s+/g, "").slice(0, 2).toUpperCase();
+  };
+  const teamFontSize = (name) => Math.max(20, Math.min(44, Math.floor(620 / Math.max(name.length, 1))));
+  const teamLogo = (logo, name, x) => logo
+    ? `<rect x="${x - 102}" y="500" width="204" height="204" rx="40" fill="#ffffff" fill-opacity=".96"/><image href="${escapeHtml(logo)}" x="${x - 90}" y="512" width="180" height="180" preserveAspectRatio="xMidYMid meet"/>`
+    : `<circle cx="${x}" cy="602" r="96" fill="#65e8b3" fill-opacity=".15" stroke="#65e8b3" stroke-opacity=".65" stroke-width="3"/><text x="${x}" y="619" text-anchor="middle" fill="#65e8b3" font-family="Roboto, sans-serif" font-size="48" font-weight="800">${escapeHtml(initials(name))}</text>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071d36"/>
+      <stop offset="1" stop-color="#0d4f53"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#65e8b3" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#65e8b3" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lines" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M54 0H0V54" fill="none" stroke="#ffffff" stroke-opacity=".04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#background)"/>
+  <circle cx="920" cy="480" r="560" fill="url(#glow)"/>
+  <rect width="1080" height="1920" fill="url(#lines)"/>
+  <rect x="48" y="48" width="984" height="1824" rx="42" fill="#071d36" fill-opacity=".40" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
+  <text x="540" y="190" text-anchor="middle" fill="#65e8b3" font-family="Roboto, sans-serif" font-size="30" font-weight="700" letter-spacing="5">FOOTBALL PISALE</text>
+  <text x="540" y="300" text-anchor="middle" fill="#ffffff" font-family="Roboto, sans-serif" font-size="52" font-weight="800">RÉSULTAT DU MATCH</text>
+  <text x="540" y="365" text-anchor="middle" fill="#c6d6df" font-family="Roboto, sans-serif" font-size="28">${escapeHtml(date || "Rencontre publiée")}</text>
+  ${teamLogo(logos.home, homeName, 300)}
+  ${teamLogo(logos.away, awayName, 780)}
+  <text x="300" y="770" text-anchor="middle" fill="#ffffff" font-family="Roboto, sans-serif" font-size="${teamFontSize(homeName)}" font-weight="700">${escapeHtml(homeName)}</text>
+  <text x="780" y="770" text-anchor="middle" fill="#ffffff" font-family="Roboto, sans-serif" font-size="${teamFontSize(awayName)}" font-weight="700">${escapeHtml(awayName)}</text>
+  <rect x="152" y="866" width="776" height="270" rx="40" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
+  <text x="540" y="1040" text-anchor="middle" fill="#ffffff" font-family="Roboto, sans-serif" font-size="150" font-weight="800">${score[0]}<tspan fill="#65e8b3"> – </tspan>${score[1]}</text>
+  <text x="540" y="1210" text-anchor="middle" fill="#65e8b3" font-family="Roboto, sans-serif" font-size="27" font-weight="700" letter-spacing="4">SCORE FINAL</text>
+  <path d="M240 1320H840" stroke="#65e8b3" stroke-opacity=".6" stroke-width="3"/>
+  <text x="540" y="1435" text-anchor="middle" fill="#d5e4ec" font-family="Roboto, sans-serif" font-size="30" font-weight="600">Buteurs · Passeurs · Moments forts</text>
+  <rect x="250" y="1540" width="580" height="82" rx="41" fill="#65e8b3"/>
+  <text x="540" y="1593" text-anchor="middle" fill="#071d36" font-family="Roboto, sans-serif" font-size="24" font-weight="800" letter-spacing="1">VOIR LE RÉSUMÉ DU MATCH</text>
+  <text x="540" y="1740" text-anchor="middle" fill="#c6d6df" font-family="Roboto, sans-serif" font-size="24">football-pisale.vercel.app</text>
+</svg>`;
+
+  try {
+    return new Resvg(svg, {
+      fitTo: { mode: "width", value: 1080 },
+      font: {
+        fontFiles: [PREVIEW_FONT],
+        loadSystemFonts: false,
+        defaultFontFamily: "Roboto",
+        sansSerifFamily: "Roboto",
+      },
+    }).render().asPng();
+  } catch (error) {
+    if (!logos.home && !logos.away) throw error;
+    console.error("Could not render a team logo in portrait match preview", error.message);
+    return renderPortraitScoreImage(match, score);
+  }
+}
+
+function createMatchPage(match, score, canonicalUrl, shareUrl, imageUrl, portrait = false) {
   const homeName = match.home && match.home.name ? match.home.name : "Équipe à confirmer";
   const awayName = match.away && match.away.name ? match.away.name : "Équipe à confirmer";
   const date = formatMatchDate(match.played_at);
@@ -308,7 +384,16 @@ function createMatchPage(match, score, canonicalUrl, shareUrl, imageUrl) {
     : "Découvrez les buteurs, les passeurs et les moments forts de cette rencontre.";
   const imageAlt = `${homeName} ${scoreText} ${awayName} - Football Pisale`;
 
-  return renderPage({ title, description, canonicalUrl, shareUrl, imageUrl, imageAlt });
+  return renderPage({
+    title,
+    description,
+    canonicalUrl,
+    shareUrl,
+    imageUrl,
+    imageAlt,
+    imageWidth: portrait ? 1080 : 1200,
+    imageHeight: portrait ? 1920 : 630,
+  });
 }
 
 module.exports = async function matchPreview(req, res) {
@@ -320,7 +405,12 @@ module.exports = async function matchPreview(req, res) {
     return;
   }
 
-  const matchId = new URL(req.url, "https://localhost").searchParams.get("matchId");
+  const requestUrl = new URL(req.url, "https://localhost");
+  const params = requestUrl.searchParams;
+  const matchId = params.get("matchId");
+  const portrait = params.get("status") === "1" || params.get("layout") === "portrait";
+  const imageWidth = portrait ? 1080 : 1200;
+  const imageHeight = portrait ? 1920 : 630;
   if (!matchId || !MATCH_ID_PATTERN.test(matchId)) {
     res.statusCode = 400;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
@@ -345,11 +435,13 @@ module.exports = async function matchPreview(req, res) {
   const shareUrl = new URL("/api/match-preview", siteUrl);
   shareUrl.searchParams.set("matchId", matchId);
   shareUrl.searchParams.set("preview", "3");
+  if (params.get("status") === "1") shareUrl.searchParams.set("status", "1");
   const imageUrl = new URL("/api/match-preview", siteUrl);
   imageUrl.searchParams.set("matchId", matchId);
   imageUrl.searchParams.set("format", "image");
-  imageUrl.searchParams.set("v", "3");
-  const wantsImage = new URL(req.url, "https://localhost").searchParams.get("format") === "image";
+  if (portrait) imageUrl.searchParams.set("layout", "portrait");
+  imageUrl.searchParams.set("v", portrait ? "1" : "3");
+  const wantsImage = params.get("format") === "image";
   const userAgent = String(req.headers && req.headers["user-agent"] || "");
 
   if (!wantsImage && !SOCIAL_CRAWLER_PATTERN.test(userAgent)) {
@@ -404,6 +496,8 @@ module.exports = async function matchPreview(req, res) {
           canonicalUrl: canonicalUrl.toString(),
           shareUrl: shareUrl.toString(),
           imageUrl: imageUrl.toString(),
+          imageWidth,
+          imageHeight,
         })
       );
       return;
@@ -416,7 +510,10 @@ module.exports = async function matchPreview(req, res) {
         getTeamLogo(match.home, config),
         getTeamLogo(match.away, config),
       ]);
-      const image = renderScoreImage(match, score, { home: homeLogo, away: awayLogo });
+      const logos = { home: homeLogo, away: awayLogo };
+      const image = portrait
+        ? renderPortraitScoreImage(match, score, logos)
+        : renderScoreImage(match, score, logos);
       res.setHeader("Content-Type", "image/png");
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
       res.setHeader("X-Content-Type-Options", "nosniff");
@@ -424,7 +521,10 @@ module.exports = async function matchPreview(req, res) {
       return;
     }
 
-    respond(res, createMatchPage(match, score, canonicalUrl.toString(), shareUrl.toString(), imageUrl.toString()));
+    respond(
+      res,
+      createMatchPage(match, score, canonicalUrl.toString(), shareUrl.toString(), imageUrl.toString(), portrait)
+    );
   } catch (error) {
     console.error("Match preview request failed", error.message);
     res.statusCode = 502;
